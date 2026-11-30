@@ -11,6 +11,8 @@ Input is a GitHub board as JSON (a list of issues):
     gh issue list --state all --limit 1000 --json number,title,state,milestone > board.json
     build_gates.py --from board.json --played M1 --max-open 20
 
+--from is read relative to the folder the script runs in, and a path outside it is refused.
+
 Without --from it reads stdin. Exits 1 when any gate is violated. stdlib only.
 """
 
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -32,6 +35,17 @@ CITATION = re.compile(r"#(\d{1,6})\b")
 MILESTONE_N = re.compile(r"(\d{1,3})")
 
 MAX_ROUNDS = 3
+
+
+def inside_work(p: str, what: str = "path") -> str:
+    """CLI paths come from an agent, so this script only reads inside the folder it runs from."""
+    root = os.path.realpath(os.getcwd())
+    full = os.path.realpath(os.path.join(root, os.path.expanduser(p)))
+    if full != root and not full.startswith(root + os.sep):
+        raise ValueError(
+            f"{what} {p!r} is outside the working folder {root}; run the script from that folder"
+        )
+    return full
 
 
 def _text(issue: dict) -> str:
@@ -141,18 +155,19 @@ def run(
     )
 
 
+SLICE = {"title": "M1 slice"}
+TOWN = {"title": "M3 town"}
+
 FIXTURE = [
-    {"number": 1, "title": "Route floats", "state": "CLOSED", "milestone": {"title": "M1 slice"}},
+    {"number": 1, "title": "Route floats", "state": "CLOSED", "milestone": SLICE},
     {"number": 2, "title": "Route still floats after round 4 (#1)", "state": "OPEN",
-     "milestone": {"title": "M1 slice"}},
+     "milestone": SLICE},
     {"number": 3, "title": "Grounding round 6: 19 parts still float", "state": "OPEN",
-     "milestone": {"title": "M1 slice"}},
-    {"number": 4, "title": "PR 791 r10: flags still float", "state": "OPEN",
-     "milestone": {"title": "M1 slice"}},
-    {"number": 5, "title": "Floats again (found in #1)", "state": "OPEN",
-     "milestone": {"title": "M1 slice"}},
-    {"number": 6, "title": "Another pass on #1", "state": "OPEN", "milestone": {"title": "M1 slice"}},
-    {"number": 7, "title": "Pet skill trees", "state": "OPEN", "milestone": {"title": "M3 town"}},
+     "milestone": SLICE},
+    {"number": 4, "title": "PR 791 r10: flags still float", "state": "OPEN", "milestone": SLICE},
+    {"number": 5, "title": "Floats again (found in #1)", "state": "OPEN", "milestone": SLICE},
+    {"number": 6, "title": "Another pass on #1", "state": "OPEN", "milestone": SLICE},
+    {"number": 7, "title": "Pet skill trees", "state": "OPEN", "milestone": TOWN},
 ]
 
 
@@ -186,7 +201,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.selftest:
         return selftest()
 
-    raw = open(args.src, encoding="utf-8").read() if args.src else sys.stdin.read()
+    if args.src:
+        with open(inside_work(args.src, "--from"), encoding="utf-8") as fh:
+            raw = fh.read()
+    else:
+        raw = sys.stdin.read()
     data = json.loads(raw)
     issues = data.get("issues", data) if isinstance(data, dict) else data
 

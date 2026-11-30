@@ -71,15 +71,16 @@ engine code, 708 issues and a core mechanic that did not work. Nothing counted a
 So count them before claiming work, and treat a violation as a stop, not a note:
 
 ```bash
-gh issue list --state all --limit 1000 --json number,title,state,milestone > /tmp/board.json
-uv run --no-project python scripts/build_gates.py --from /tmp/board.json --played M1 --max-open 20
+gh issue list --state all --limit 1000 --json number,title,state,milestone > board.json
+uv run --no-project python scripts/build_gates.py --from board.json --played M1 --max-open 20
 ```
 
 A tracking issue — the brief's vision issue, a milestone umbrella — is cited by many others for a
 good reason, so pass those to `--ignore 104,206` instead of raising the threshold: a real regress
 with four follow-ups still has to show.
 
-It names each violation and exits non-zero. The lead runs it every tick before assigning an issue;
+`--from` is read relative to the folder the script runs in, and a path outside it is refused, so
+write the board beside it. It names each violation and exits non-zero. The lead runs it every tick before assigning an issue;
 the reviewer runs it before moving a PR to ready-for-owner. Gates that cannot be counted still
 hold — a capture is still read by eye — but these four no longer depend on anyone remembering them.
 
