@@ -39,6 +39,36 @@ Do not substitute a generator for an authoring tool you cannot run. That substit
 progress for days, and it is the most expensive mistake available in this skill: it silently turns
 a modelling job into a procedural-geometry job that nobody chose.
 
+### Terrain is the edge case, and the test is not terrain-vs-mesh
+
+A mountain, an island, a valley belongs in the engine's **terrain**, not in a mesh. On Roblox that
+is not a preference: voxel Terrain is what players dig, mine and tunnel through, so a MeshPart
+mountain gives up caves and mining. The law above does not mean "model the mountain in Blender".
+
+The test is **who decided the shape, and whether that decision can be reviewed**:
+
+| How the shape is decided | Verdict |
+|---|---|
+| a noise or maths function evaluated at bake time | **No.** The shape exists nowhere a person can review, and it moves whenever the function changes — taking the ground out from under everything already placed on it. |
+| a heightmap a person authored — sculpted in Blender and baked to a displacement image, built in a terrain tool, or painted — committed to the repo and imported by a script | **Yes.** The script is a deterministic importer, not an author. The shape is an artifact, diffable as an image, and frozen between bakes. |
+| a mesh authored in Blender and exported | **Yes**, for everything that is not terrain. |
+
+A generator is still fine as an *authoring* tool: run it once, export the heightmap, commit the
+image, retire the generator from the build path. What is forbidden is a build that **recomputes**
+the shape, because then nothing placed on that shape can stay placed. One project kept its mountain
+as a pure height function and re-baked it, and spent twenty-one rounds fitting a route onto ground
+that would not hold still.
+
+Roblox specifics for that import path: the Terrain Editor's Import tool takes a grayscale heightmap
+plus an optional colormap as PNG, 1 pixel is 4 studs, and the image is capped at 4096x4096.
+Luminance drives height; colormap colours map to the nearest terrain material, and a heightmap
+alone imports with one default material. `HeightmapImporterService` is Studio-only and needs
+elevated security, so an experience script cannot call it — a plugin or the Studio MCP server can,
+which is how an agent automates it. Two trade-offs to measure, not assume: an import fills the
+volume under the surface, which removes the hollow-mountain class of bug but costs voxels and place
+size, and the height ceiling has moved since the importer shipped — **check the current limit**
+before committing to a tall map.
+
 ## 0b. Decide the route (ask once)
 
 | Route | When | Cost | Default |
