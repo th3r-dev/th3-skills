@@ -198,7 +198,16 @@ stylua --check src     # format
 lune run tests/run     # rules tests
 ```
 
+`lune run tests/run` covers rules modules that never touch `game`. For anything that needs a real
+DataModel, the headless tier is Open Cloud's Luau Execution API, not Studio — see
+[`agentic-playtest.md`](agentic-playtest.md) and the harness.
+
 Pin `luau-lsp` in `rokit.toml` next to Rojo, Selene and StyLua so CI and the agent use one version.
+**Verify this pin before relying on it:** Rokit installs GitHub release binaries, and Roblox's own
+tooling page introduces luau-lsp as an editor extension rather than a Rokit tool, so confirm the
+CLI resolves with `rokit add JohnnyMorganz/luau-lsp && luau-lsp --version` before putting it in CI.
+If it does not, run the analyzer from the editor extension's binary or a pinned release download —
+the gate is that types are checked in CI, not which installer provides the binary.
 
 Forbidden in `src/`, because each one is the escape hatch an agent reaches for when the checker
 refuses: `any` as a declared type, `--!nocheck`, a `-- selene: allow(...)` added to make a file
