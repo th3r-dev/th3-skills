@@ -34,6 +34,7 @@ description: >-
 | visual effects: particles, beams, trails, highlights, ability / power effects, the anime look (layers, timing, black layers, recolour), fill-rate budget | [`roblox-vfx/SKILL.md`](roblox-vfx/SKILL.md), [`roblox-vfx/references/particles.md`](roblox-vfx/references/particles.md), [`roblox-vfx/references/abilities.md`](roblox-vfx/references/abilities.md), [`roblox-vfx/references/look.md`](roblox-vfx/references/look.md) | none |
 | a thumbnail, key art or update thumbnail for the game (what it is, the loop, the goal in one image) | the design skill's [`thumbnail-keyart`](../design/thumbnail-keyart/SKILL.md) (its brief takes the game read from `design/game-brief.md`) | design's `banner.py`, `bench.py`, `critic.py` |
 | any engine's MCP server: pick it (official first), wire Claude/Codex/Cursor/Gemini/VS Code, prove the play-logs-screenshot loop | [`engine-mcp/SKILL.md`](engine-mcp/SKILL.md), `engine-mcp/references/<engine>.md` | `engine-mcp/scripts/engine_mcp.py` (stdlib, `--write`, `--selftest`) |
+| the build handed to a loop: issues from the brief, which role plays them, and the gates that get counted | [`references/agentic-build.md`](references/agentic-build.md) | `scripts/build_gates.py` (stdlib, `--from`, `--selftest`) |
 | 3D models: made in the open Blender (MCP add-on, a look per stage), craft from blender-skills, its QA gate, export, check against the engine's limits; Meshy only on opt-in | [`modeling/SKILL.md`](modeling/SKILL.md) | `modeling/scripts/mesh_check.py`, `bench_model.py` (stdlib, `--selftest`), `modeling/scripts/blender_export.py` (inside Blender, `--dry-run`) |
 
 ## The flow
@@ -87,7 +88,9 @@ spans weeks and several agents doesn't re-break what a past sitting fixed: [`ref
   is broken: planks counted from the design model when the real ground had other heights, a cave
   floor faked on a server with no terrain. Measure what the engine placed, in the engine.
 - **Three rounds, then change the approach.** After three fix rounds on one problem, stop and
-  redesign or ask, instead of a fourth round of the same idea. One grounding fix took 21. A fix to
+  redesign or ask, instead of a fourth round of the same idea. One grounding fix took 21. When the
+  build runs as a loop this is counted, not remembered: `scripts/build_gates.py`
+  ([`references/agentic-build.md`](references/agentic-build.md#gates-that-count)). A fix to
   a hot path is timed before and after; one that made a tool eight times slower had to be reverted.
 - **Scope stays put.** A new big idea goes into an issue, not into this build. Don't stack work
   on unmerged work. A change that removes a system lists everything that used it first (a removed
@@ -129,4 +132,5 @@ uv run --no-project python -m pytest -q
 uv run --no-project python roblox/scripts/roblox_setup.py --selftest
 uv run --no-project python engine-mcp/scripts/engine_mcp.py --selftest
 uv run --no-project python modeling/scripts/mesh_check.py --selftest
+uv run --no-project python scripts/build_gates.py --selftest
 ```
