@@ -24,7 +24,22 @@ Adapted from four MIT projects: [blender-skills](https://github.com/el4cteo/blen
 (bpy references and the Blender Lab MCP setup). Install either Blender plugin for its deeper
 per-topic references; this file is the route and the game-engine handoff.
 
-## 0. Decide the route (ask once)
+## 0. The authoring law
+
+Scripts place, transform, measure and validate. They never **synthesize** what ships as the game's
+shape or look: engine terrain, meshes, routes, props, particles. Geometry Nodes and build scripts
+*inside Blender* are authoring — they end in a mesh that is exported and checked. A script that
+emits engine primitives or terrain straight into the engine is not authoring, and its defects do
+not converge: they are measured in fractions of a unit, every fix perturbs a neighbour, and the
+validation loop never ends. One project generated its terrain and route this way and reached round
+ten of the same float check with the count still rising.
+
+If Blender — or the MCP add-on, or whatever the project pins — will not start, **stop and say so**.
+Do not substitute a generator for an authoring tool you cannot run. That substitution reads as
+progress for days, and it is the most expensive mistake available in this skill: it silently turns
+a modelling job into a procedural-geometry job that nobody chose.
+
+## 0b. Decide the route (ask once)
 
 | Route | When | Cost | Default |
 |---|---|---|---|
