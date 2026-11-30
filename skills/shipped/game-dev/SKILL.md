@@ -34,6 +34,7 @@ description: >-
 | visual effects: particles, beams, trails, highlights, ability / power effects, the anime look (layers, timing, black layers, recolour), fill-rate budget | [`roblox-vfx/SKILL.md`](roblox-vfx/SKILL.md), [`roblox-vfx/references/particles.md`](roblox-vfx/references/particles.md), [`roblox-vfx/references/abilities.md`](roblox-vfx/references/abilities.md), [`roblox-vfx/references/look.md`](roblox-vfx/references/look.md) | none |
 | a thumbnail, key art or update thumbnail for the game (what it is, the loop, the goal in one image) | the design skill's [`thumbnail-keyart`](../design/thumbnail-keyart/SKILL.md) (its brief takes the game read from `design/game-brief.md`) | design's `banner.py`, `bench.py`, `critic.py` |
 | any engine's MCP server: pick it (official first), wire Claude/Codex/Cursor/Gemini/VS Code, prove the play-logs-screenshot loop | [`engine-mcp/SKILL.md`](engine-mcp/SKILL.md), `engine-mcp/references/<engine>.md` | `engine-mcp/scripts/engine_mcp.py` (stdlib, `--write`, `--selftest`) |
+| setting the agent up before any Roblox work: the pinned toolchain, the three test tiers, and a doctor that stops a task whose capability is missing | [`harness/SKILL.md`](harness/SKILL.md), [`harness/references/tiers.md`](harness/references/tiers.md) | `harness/scripts/harness.py` (stdlib, `--for`, `--strict`, `--selftest`) |
 | the build handed to a loop: issues from the brief, which role plays them, and the gates that get counted | [`references/agentic-build.md`](references/agentic-build.md) | `scripts/build_gates.py` (stdlib, `--from`, `--selftest`) |
 | 3D models: made in the open Blender (MCP add-on, a look per stage), craft from blender-skills, its QA gate, export, check against the engine's limits; Meshy only on opt-in | [`modeling/SKILL.md`](modeling/SKILL.md) | `modeling/scripts/mesh_check.py`, `bench_model.py` (stdlib, `--selftest`), `modeling/scripts/blender_export.py` (inside Blender, `--dry-run`) |
 
@@ -52,6 +53,7 @@ Roblox route. **If the project is a copy of that template** (its `CLAUDE.md` nam
 | 2 | **Design pass** (`design-lens`): who plays, which motivation the game serves, the loop that delivers it | the motivation, the loop and the first minute are written in one paragraph each |
 | 3 | **One-page brief** at `design/game-brief.md`: the person's words kept, the scope and milestones from `design/idea-grill.md`, pitch, motivation, core loop, first minute, challenge, the features in build order, what is left for later | the person says "build it" |
 | 3b | **Council the brief** ([`references/council.md`](references/council.md)): five opposed lenses pressure-test `design/game-brief.md` before any engine; the chairman applies the verdict | the brief has a Council Review section and the loop survived it |
+| 3c | **Harness** (`harness`): the pinned toolchain, the three test tiers and `doctor --for <task>` before any task; a missing capability stops the work instead of being routed around | `doctor --strict` exits 0 for the task about to start |
 | 4 | **Engine.** Web (any browser, nothing to install) unless the brief needs more. Roblox (`roblox`) when the players are on Roblox or the game is multiplayer and social. Godot, Unity or Unreal for big 3D, consoles or stores | the engine is set up and an empty project runs |
 | 5 | **First build**: the core loop only, every value in one config file; placeholder shapes until the loop is fun, then models (`modeling`) | it was **run and looked at**: a browser screenshot, or a Studio playtest's output and capture |
 | 6 | **Grow**: one feature a sitting. Name it, build it, run it, look at it, commit it. Check it against the brief's "keep" and "avoid". A feature with a screen gets its UI brief approved first (`design-ui`) | the feature is in a commit, with what was checked |
@@ -133,4 +135,5 @@ uv run --no-project python roblox/scripts/roblox_setup.py --selftest
 uv run --no-project python engine-mcp/scripts/engine_mcp.py --selftest
 uv run --no-project python modeling/scripts/mesh_check.py --selftest
 uv run --no-project python scripts/build_gates.py --selftest
+uv run --no-project python harness/scripts/harness.py --selftest
 ```
