@@ -45,7 +45,8 @@ def test_citations_need_an_issue_that_exists():
     assert bg.check_citations(issues) == []
     issues.append({"number": 5, "title": "again #1", "state": "OPEN"})
     out = bg.check_citations(issues)
-    assert len(out) == 1 and "#1 has 3 follow-up" in out[0]
+    assert len(out) == 1
+    assert "#1 has 3 follow-up" in out[0]
 
 
 def test_ignore_drops_a_tracking_issue():
@@ -70,7 +71,8 @@ def test_milestone_blocks_work_two_ahead():
         {"number": 2, "title": "pets", "state": "OPEN", "milestone": {"title": "M3 town"}},
     ]
     out = bg.check_milestone(issues, "M1 slice")
-    assert len(out) == 1 and "#2" in out[0]
+    assert len(out) == 1
+    assert "#2" in out[0]
 
 
 def test_milestone_requires_a_played_record():
@@ -82,24 +84,38 @@ def test_milestone_accepts_plain_string_milestones():
     assert len(bg.check_milestone(issues, "Phase 1")) == 1
 
 
-def test_cli_exits_nonzero_on_violation(tmp_path):
-    board = tmp_path / "board.json"
-    board.write_text(json.dumps(bg.FIXTURE), encoding="utf-8")
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "--from", str(board), "--played", "M1"],
-        capture_output=True, text=True,
+def _run(cwd, *args):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True, text=True, cwd=str(cwd),
     )
+
+
+def test_cli_exits_nonzero_on_violation(tmp_path):
+    (tmp_path / "board.json").write_text(json.dumps(bg.FIXTURE), encoding="utf-8")
+    proc = _run(tmp_path, "--from", "board.json", "--played", "M1")
     assert proc.returncode == 1
     assert "violation" in proc.stdout
 
 
 def test_cli_clean_board_exits_zero(tmp_path):
-    board = tmp_path / "board.json"
-    board.write_text(json.dumps([
+    (tmp_path / "board.json").write_text(json.dumps([
         {"number": 1, "title": "orb pickup", "state": "OPEN", "milestone": {"title": "M1 slice"}},
     ]), encoding="utf-8")
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT), "--from", str(board), "--played", "M1"],
-        capture_output=True, text=True,
-    )
+    proc = _run(tmp_path, "--from", "board.json", "--played", "M1")
     assert proc.returncode == 0, proc.stdout
+
+
+def test_cli_refuses_a_path_outside_the_working_folder(tmp_path):
+    (tmp_path / "board.json").write_text(json.dumps(bg.FIXTURE), encoding="utf-8")
+    work = tmp_path / "work"
+    work.mkdir()
+    proc = _run(work, "--from", "../board.json", "--played", "M1")
+    assert proc.returncode != 0
+    assert "outside the working folder" in (proc.stderr + proc.stdout)
+
+
+def test_inside_work_allows_a_relative_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "board.json").write_text("[]", encoding="utf-8")
+    assert bg.inside_work("board.json", "--from").endswith("board.json")
