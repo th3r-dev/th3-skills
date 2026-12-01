@@ -1,9 +1,4 @@
 --!strict
--- Tokens (src/shared/Tokens.luau) for the UI code: colours as Color3, fonts as Font. Ui.tone is the
--- only place a colour is applied, so a token change or a theme swap is one table.
--- Universal styling (StyleSheet / StyleRule / StyleLink) is the documented home for tokens, but in a
--- November 2026 Studio playtest no sheet applied (five minimal cases: runtime and edit, parented or
--- not, class and tag selectors); see references/styling.md.
 
 local Tokens = require("@game/ReplicatedStorage/Shared/Tokens")
 

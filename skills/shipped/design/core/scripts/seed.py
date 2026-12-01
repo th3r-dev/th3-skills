@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-# Rolls a starting point from outside the model's own taste when a creative request is thin.
-# From mankidev/antialgorithm@8706a2d scripts/seed.py, unchanged below this header.
-# MIT License, Copyright (c) 2026 mankidev:
-# https://github.com/mankidev/antialgorithm/blob/8706a2d49511954d0d092f732eb5853497ad25fc/LICENSE
-# Usage: python3 seed.py [visual|text|idea] [--only <axis>]
+"""Roll a starting point from outside the model's own taste when a creative request is thin.
+
+From mankidev/antialgorithm@8706a2d scripts/seed.py: code unchanged, comments removed.
+MIT License, Copyright (c) 2026 mankidev:
+https://github.com/mankidev/antialgorithm/blob/8706a2d49511954d0d092f732eb5853497ad25fc/LICENSE
+
+Usage: python3 seed.py [visual|text|idea] [--only <axis>]
+"""
 import argparse
 import random
 import sys

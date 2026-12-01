@@ -1,8 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma. Read-only.
-// Finds the layers that correspond to code components (by layer name: captures keep DOM-derived names such as
-// "Button", "FormControl", "Badge"), groups them by structure (layer types + size), and splits every group by fill
-// token. Each group is one Figma component; each fill inside it is one variant (e.g. Variant=primary / success).
-// P: page, names {Component: "regex on layer name"}, min (copies needed to count as a duplicate, default 3)
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const vars = Object.fromEntries((await figma.variables.getLocalVariablesAsync('COLOR')).map(v => [v.id, v.name]));
@@ -14,7 +9,6 @@ const paintName = ps => {
 };
 const norm = t => (t === 'INSTANCE' || t === 'COMPONENT') ? 'FRAME' : t;
 const shape = n => [n, ...n.findAll(() => true)].map(d => norm(d.type)).join(',');
-// icons differ only in path data: same color + different icon must be a different variant (swap matches geometry)
 const geo = n => n.findAll(d => d.type === 'VECTOR').map(v => (v.vectorPaths || []).map(p => p.data.length).join(';')).join('/');
 const screens = figma.currentPage.children.filter(n => n.type === 'FRAME' && n.width >= 1000 && n.height >= 600);
 const out = {};
@@ -24,7 +18,7 @@ for (const [comp, re] of Object.entries(P.names)) {
   for (const s of screens) {
     for (const n of s.findAll(d => (d.type === 'FRAME' || d.type === 'INSTANCE') && rx.test(d.name))) {
       let inInst = false; for (let p = n.parent; p && p !== s; p = p.parent) if (p.type === 'INSTANCE') { inInst = true; break; }
-      if (inInst || n.type === 'INSTANCE') continue;   // already a component instance
+      if (inInst || n.type === 'INSTANCE') continue;
       const key = `${shape(n)}|${Math.round(n.height / 4) * 4}`;
       const g = groups[key] || (groups[key] = { count: 0, h: Math.round(n.height), w: Math.round(n.width), screens: new Set(), fills: {} });
       g.count++; g.screens.add(s.id);

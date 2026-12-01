@@ -69,7 +69,7 @@ def main():
         pg = b.new_page()
         pg.goto(src.as_uri())
         err = pg.evaluate("() => { const e = document.querySelector('parsererror'); return e ? e.textContent.slice(0, 200) : null; }")
-        if err:                                  # a broken SVG still half-renders in Chromium; never pass it
+        if err:
             print(f"{src.name}: not well-formed XML: {err}")
             return 1
         m = pg.evaluate(MEASURE)
@@ -83,7 +83,7 @@ def main():
         pg.evaluate("w => { const s = document.querySelector('svg'); s.setAttribute('width', w); s.removeAttribute('height'); }", 400)
         pg.wait_for_timeout(200)
         pg.screenshot(path=f"{stem}-400.png")
-        cw = min(round(H * 1.91), W)          # link unfurlers show 1.91:1, centred
+        cw = min(round(H * 1.91), W)
         pg = b.new_page(viewport={"width": cw, "height": H})
         pg.goto(src.as_uri())
         pg.evaluate("x => document.querySelector('svg').style.transform = `translateX(${-x}px)`", (W - cw) // 2)
@@ -91,7 +91,7 @@ def main():
         pg.screenshot(path=f"{stem}-crop.png")
         if a.safe_ratio:
             ra, rb = (int(v) for v in a.safe_ratio.split(":"))
-            sw, sh = min(round(H * ra / rb), W), min(round(W * rb / ra), H)   # a tall crop cuts the sides, a wide one the top and bottom
+            sw, sh = min(round(H * ra / rb), W), min(round(W * rb / ra), H)
             pg = b.new_page(viewport={"width": sw, "height": sh})
             pg.goto(src.as_uri())
             pg.evaluate("([x, y]) => document.querySelector('svg').style.transform = `translate(${-x}px, ${-y}px)`", [(W - sw) // 2, (H - sh) // 2])
@@ -99,14 +99,13 @@ def main():
             pg.screenshot(path=f"{stem}-safe.png")
         b.close()
 
-    # with a platform crop, the crop is what people see: size and margin rules are measured against it
     SW, SH = W, H
     if a.safe_ratio:
         ra, rb = (int(v) for v in a.safe_ratio.split(":"))
         SW, SH = min(round(H * ra / rb), W), min(round(W * rb / ra), H)
     mg = a.margin if a.margin is not None else round(SW * 0.05)
-    small_min = 14 * SW / 1280     # 14px at 1280, scaled with what is shown
-    left, right = (W - SW) / 2, (W + SW) / 2    # the visible span; the edge band applies inside it
+    small_min = 14 * SW / 1280
+    left, right = (W - SW) / 2, (W + SW) / 2
     top_, bot = (H - SH) / 2, (H + SH) / 2
     vm = mg if SH == H else round(SH * 0.05)
     for x0, y0, x1, y1 in m["core"]:
@@ -123,9 +122,6 @@ def main():
             fails.append(f"{t['s']!r} is {t['size']:.1f}px, under {small_min:.0f}px")
         if t["core"] and t["size"] * 400 / SW < 10:
             fails.append(f"core text {t['s']!r} is {t['size'] * 400 / SW:.1f}px at phone width")
-    # two lines of text drawn over each other. A text box is the font's whole line box, mostly empty above
-    # and below the letters (Kanit at 150px is far taller than its glyphs), so compare the middle half,
-    # where the letters sit
     core = lambda b: (b[0], b[1] + (b[3] - b[1]) / 4, b[2], b[3] - (b[3] - b[1]) / 4)
     T = m["texts"]
     for i in range(len(T)):
@@ -135,7 +131,7 @@ def main():
             oy = min(a1[3], b1[3]) - max(a1[1], b1[1])
             if ox > 6 and oy > 2:
                 fails.append(f"text overlaps: {T[i]['s']!r} and {T[j]['s']!r}")
-    if a.clear:                      # nothing readable under an avatar or other overlay
+    if a.clear:
         ccx, ccy, cr = (float(v) for v in a.clear.split(","))
         for t in m["texts"]:
             x0, y0, x1, y1 = t["box"]

@@ -8,6 +8,11 @@
             "type": "command",
             "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; case \"$f\" in */thai-mock-naming/*|*/README.md) exit 0;; esac; uv run --no-project python \"$CLAUDE_PROJECT_DIR/skills/shipped/thai-mock-naming/scripts/check_mock_names.py\" \"$f\" >&2 || exit 2; }",
             "statusMessage": "Checking mock names..."
+          },
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/skills/shipped/software-engineer/scripts/no_comments.py\" --hook",
+            "statusMessage": "Checking for code comments..."
           }
         ]
       }

@@ -12,7 +12,6 @@ _spec.loader.exec_module(em)
 
 @pytest.fixture(autouse=True)
 def _run_inside_tmp(tmp_path, monkeypatch):
-    # path arguments are refused outside the current directory, so each test runs inside its own
     monkeypatch.chdir(tmp_path)
 
 
@@ -54,7 +53,7 @@ def test_unity_points_at_this_project(tmp_path, capsys):
     assert em.main(["config", "--engine", "unity", "--client", "codex", "--root", str(tmp_path), "--os", "linux"]) == 0
     out = capsys.readouterr().out
     assert "[mcp_servers.unity-mcp]" in out and f'UNITY_PROJECT_PATH = "{tmp_path.resolve()}"' in out
-    assert list(tmp_path.iterdir()) == []  # codex is printed only
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_broken_json_is_refused(tmp_path, capsys):

@@ -1,6 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma. Read-only.
-// Deterministic extraction of one page for design_graph.py: screens, labels, components, tokens, flows,
-// and repeated-structure signatures (componentization candidates). No LLM, no guessing.
 const P = __PARAMS__;
 const page = await figma.getNodeByIdAsync(P.page);
 await figma.setCurrentPageAsync(page);
@@ -43,7 +40,6 @@ for (const n of kids) {
         const id = p.boundVariables?.color?.id; if (id) s.variables[id] = (s.variables[id] || 0) + 1; else s.rawPaints++;
       }
       if (d.type === 'TEXT') { const ts = d.textStyleId; if (typeof ts === 'string' && ts) s.textStyles[ts] = (s.textStyles[ts] || 0) + 1; else if (ts !== figma.mixed) s.rawTexts++; }
-      // repeated structures: small/medium frames that are not already instances
       if (d.type === 'FRAME' && d.children.length >= 2 && d.width <= (P.max_dupe_w ?? 700) && d.height <= (P.max_dupe_h ?? 400)) {
         let inInst = false; for (let p = d.parent; p && p !== n; p = p.parent) if (p.type === 'INSTANCE') { inInst = true; break; }
         if (inInst) continue;
@@ -55,7 +51,6 @@ for (const n of kids) {
   }
   out.screens.push(s);
 }
-// keep only real repeats
 for (const [k, v] of Object.entries(out.dupes)) if (v.count < (P.min_repeat ?? 3)) delete out.dupes[k];
 
 const cols = await figma.variables.getLocalVariableCollectionsAsync();

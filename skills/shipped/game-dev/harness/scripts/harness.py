@@ -27,7 +27,6 @@ PRESENT = "present"
 MISSING = "missing"
 UNASSESSED = "NOT ASSESSED"
 
-# A capability is only worth probing because something stops without it.
 TASKS: dict[str, list[str]] = {
     "luau": ["rokit", "rojo", "lune", "selene", "stylua", "typecheck", "eol"],
     "model": ["blender"],

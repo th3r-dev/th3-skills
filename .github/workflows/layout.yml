@@ -8,7 +8,7 @@ on:
 
 jobs:
   check:
-    name: skills/ buckets, manifest, README, links
+    name: skills/ buckets, manifest, README, links, no comments
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,7 @@ jobs:
         run: uv run --no-project python scripts/check_layout.py --selftest
       - name: Check
         run: uv run --no-project python scripts/check_layout.py
+      - name: No comments in code
+        run: |
+          uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py --selftest
+          uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py

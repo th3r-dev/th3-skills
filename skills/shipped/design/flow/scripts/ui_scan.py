@@ -20,14 +20,14 @@ from pathlib import Path
 
 SKIP_DIRS = {"node_modules", ".next", "dist", "build", ".turbo", "coverage", "__tests__", "__mocks__"}
 NOT_UI = re.compile(r"(Provider|Layout|Gate|Guard|Route|Router|Fragment|Suspense|Template|Context|Head|Script|Html|Body|Wrapper|Query|Boundary)$"
-                    r"|^(Col|Row|Container|Stack|Controller|Image|Link|Form|FormProvider|Trans)$")   # layout/plumbing, not visual parts
+                    r"|^(Col|Row|Container|Stack|Controller|Image|Link|Form|FormProvider|Trans)$")
 HTML_ONLY = {"button", "submit", "reset"}
 AXIS_NAMES = {"variant": "Variant", "size": "Size", "color": "Tone", "bg": "Tone", "tone": "Tone", "theme": "Tone", "status": "Status",
               "type": "Type", "kind": "Kind", "appearance": "Variant", "intent": "Tone", "mode": "Mode", "shape": "Shape"}
 STATE_FLAGS = {"disabled": "Disabled", "loading": "Loading", "active": "Active", "checked": "Checked",
                "isInvalid": "Invalid", "invalid": "Invalid", "readOnly": "Read only", "selected": "Selected", "isLoading": "Loading"}
 IMPORT = re.compile(r"import\s+(?:type\s+)?([\w\s{},*]+?)\s+from\s+['\"]([^'\"]+)['\"]")
-TAG = re.compile(r"(?<![\w.)\]])<([A-Z][\w]*(?:\.[A-Z][\w]*)?)(?=[\s/>])")   # not a TS generic like useState<T>
+TAG = re.compile(r"(?<![\w.)\]])<([A-Z][\w]*(?:\.[A-Z][\w]*)?)(?=[\s/>])")
 
 
 def imports(src):
@@ -74,8 +74,8 @@ ATTR = re.compile(r"""([A-Za-z_][\w-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|\{\s*(?:
 
 
 def attrs(text):
-    text = re.sub(r"\{\s*/\*.*?\*/\s*\}|/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)   # comments
-    text = re.sub(r"\{\s*\.\.\.[^{}]*\}", " ", text)                                    # {...spread}
+    text = re.sub(r"\{\s*/\*.*?\*/\s*\}|/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
+    text = re.sub(r"\{\s*\.\.\.[^{}]*\}", " ", text)
     out, i = {}, 0
     while i < len(text):
         m = ATTR.match(text, i)
@@ -83,7 +83,7 @@ def attrs(text):
             i += 1; continue
         name = m.group(1)
         lit = next((g for g in m.groups()[1:6] if g is not None), None)
-        if m.group(7):   # {expression}: skip to its matching brace
+        if m.group(7):
             depth, j = 0, m.end() - 1
             while j < len(text):
                 if text[j] == "{": depth += 1

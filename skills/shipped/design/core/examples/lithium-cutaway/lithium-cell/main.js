@@ -1,6 +1,3 @@
-// LITHE LC-21 on the green page: the cell from cell.js in the piranha's studio, the film from tour.js. Frame 0 and the
-// exit hold the hero pose and camera the still was approved in (posed like refs/R01).
-// Build: node "$SKILL_DIR/sims/build.mjs" <this folder>   (the kit and the shared stage resolve through cutaway-kit/)
 import {runSim} from 'cutaway-kit/runtime.js';
 import {createConsole} from 'cutaway-kit/../green/console.js';
 import {makeCursor, makeLabels, ORANGE_TO, PAPER_GREEN, retint, SHIFT} from 'cutaway-kit/../green/look.js';
@@ -11,8 +8,6 @@ import {attachManual} from '../../../cutaway/interactive.js';
 import {makeManual} from '../../../cutaway/manual.js';
 import {CAM, LABELS, makeTour, readouts, STATUS} from './tour.js';
 
-// the shell a cool white like R01's; retint() on the lights only: R01 keeps its copper foil, and every accent is
-// built green already
 Object.assign(PAL, {orange: ORANGE_TO, white: '#f3f6f4'});
 Object.assign(PAPER, PAPER_GREEN);
 const D2R = Math.PI / 180;
@@ -44,8 +39,6 @@ runSim({duration: TL.duration, fps: 60, theme: 'light', hud: {enabled: false, ti
   const ui = createConsole(app, {...PAGE, nav: [['overview', 'Overview'], ...ACTS], pills: ACTS});
   const cursorAt = makeCursor(ui, T.SCRIPT);
   const labels = makeLabels(st, cell.anchors);
-  // live page, the design-core default: the film plays until the viewer takes over, then they drive it by hand
-  // (../../../cutaway/manual.js + interactive.js). Capture skips this and films the pure script.
   const page = capture
     ? null
     : attachManual({
@@ -57,7 +50,7 @@ runSim({duration: TL.duration, fps: 60, theme: 'light', hud: {enabled: false, ti
           cams: CAM,
           labels: LABELS,
           status: STATUS,
-          closes: {cap: ['roll', 'mandrel']}, // the roll and the pin can't stay out under a closed cap
+          closes: {cap: ['roll', 'mandrel']},
           fromFilm: (s) => ({cap: s.cap, sleeve: s.sleeve, roll: s.roll, mandrel: s.mandrel, exploded: s.explode}),
           toState: (o, t, apart, keep) => ({
             spin: keep.spin ?? 0,
@@ -81,7 +74,6 @@ runSim({duration: TL.duration, fps: 60, theme: 'light', hud: {enabled: false, ti
   return {
     resize,
     render(t) {
-      // the viewer's state while they drive (wall-clock, live only); otherwise the film, a pure function of t
       const s = page ? page.state(t, T.stateAt) : T.stateAt(t);
       cell.pose(s);
       const c = s.cam;

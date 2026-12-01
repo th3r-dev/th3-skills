@@ -47,7 +47,7 @@ def gates(graph, qa, allow_markers=False):
         (graph.get("forced"), 8, f"forced {graph.get('forced')}"),
         (graph.get("backward"), 8, f"reads backward {graph.get('backward')}"),
         (graph.get("nested"), 8, f"anchors picked nested elements {graph.get('nested')}"),
-        (cross or other, 8, f"{cross} crossing(s), {other} with other flows"),  # a line crossing a line is a fail
+        (cross or other, 8, f"{cross} crossing(s), {other} with other flows"),
     ]
     failed = [(c, note) for hit, c, note in checks if hit]
     return min([10.0] + [c for c, _ in failed]), [note for _, note in failed]
@@ -121,5 +121,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except ValueError as exc:  # a path outside the working folder: a clear message, not a traceback
+    except ValueError as exc:
         sys.exit(f"error: {exc}")

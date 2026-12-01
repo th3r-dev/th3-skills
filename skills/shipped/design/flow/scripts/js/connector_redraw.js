@@ -1,10 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma.
-// Repairs connectors whose elbow route went stale. Figma stores an elbowed connector's route as fixed points, and
-// moving the glued layers through the Plugin API (or a large canvas move) doesn't recompute it, so the line
-// stretches back to the old position. Design mode can't create, clone or re-route connectors, so each stale
-// connector is redrawn as a vector with the same ends, magnets, stroke (variable bindings kept), weight, dashes,
-// caps and label, and the original is hidden (not deleted), so the change is reversible.
-// P: page, ids? (connector ids; default = every stale connector), slack? (px a route may extend past its ends, 400)
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const SLACK = P.slack ?? 400, J = P.jetty ?? 32;
@@ -25,14 +18,13 @@ for (const c of all) if (P.ids ? P.ids.includes(c.id) : await isStale(c)) target
 const DIR = { LEFT: [-1, 0], RIGHT: [1, 0], TOP: [0, -1], BOTTOM: [0, 1] };
 function port(b, magnet, other) {
   let m = magnet;
-  if (!DIR[m]) {   // AUTO / CENTER / NONE: the side facing the other end
+  if (!DIR[m]) {
     const cx = b.x + b.width / 2, cy = b.y + b.height / 2, dx = other[0] - cx, dy = other[1] - cy;
     m = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'RIGHT' : 'LEFT') : (dy >= 0 ? 'BOTTOM' : 'TOP');
   }
   const p = { LEFT: [b.x, b.y + b.height / 2], RIGHT: [b.x + b.width, b.y + b.height / 2], TOP: [b.x + b.width / 2, b.y], BOTTOM: [b.x + b.width / 2, b.y + b.height] }[m];
   return { p: p.map(Math.round), d: DIR[m] };
 }
-// orthogonal elbow between two ports, each leaving its side with a straight jetty (like an elbowed connector)
 function elbow(s, e) {
   const a = [s.p[0] + s.d[0] * J, s.p[1] + s.d[1] * J], b = [e.p[0] + e.d[0] * J, e.p[1] + e.d[1] * J];
   const hs = s.d[1] === 0, he = e.d[1] === 0;
@@ -45,7 +37,7 @@ function elbow(s, e) {
     const facing = s.d[1] !== e.d[1] && Math.sign(b[1] - a[1]) === s.d[1];
     const my = facing ? (a[1] + b[1]) / 2 : (s.d[1] > 0 ? Math.max(a[1], b[1]) : Math.min(a[1], b[1]));
     mid = [[a[0], my], [b[0], my]];
-  } else if (hs) {   // horizontal out, vertical in: one corner if it lies ahead of both jetties
+  } else if (hs) {
     const ok = Math.sign(b[0] - a[0]) !== -s.d[0] && Math.sign(a[1] - b[1]) !== -e.d[1];
     mid = ok ? [[b[0], a[1]]] : [[a[0], b[1]]];
   } else {
@@ -74,13 +66,13 @@ for (const c of targets) {
     segments: pts.slice(1).map((_, i) => ({ start: i, end: i + 1 })),
   });
   v.x = minX; v.y = minY; v.fills = [];
-  v.strokes = JSON.parse(JSON.stringify(c.strokes));   // keeps boundVariables on the paints
+  v.strokes = JSON.parse(JSON.stringify(c.strokes));
   v.strokeWeight = c.strokeWeight; v.strokeJoin = 'ROUND';
   if (c.dashPattern && c.dashPattern.length) v.dashPattern = c.dashPattern;
   v.name = `${c.name} · redrawn ${c.id}`;
   made.push(v);
   const label = c.text && c.text.characters.trim();
-  if (label) {   // label centered on the longest run, same font and fill as the connector's own label
+  if (label) {
     let best = -1, at = pts[0];
     for (let i = 1; i < pts.length; i++) { const L = Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); if (L > best) { best = L; at = [(pts[i][0] + pts[i - 1][0]) / 2, (pts[i][1] + pts[i - 1][1]) / 2]; } }
     const t = figma.createText();
@@ -92,7 +84,7 @@ for (const c of targets) {
     t.name = `${c.name} · label ${c.id}`;
     made.push(t);
   }
-  c.visible = false;   // keep the original for undo
+  c.visible = false;
   fixed.push(c.id);
 }
 return { stale: targets.length, fixed, skipped, createdNodeIds: made.map(n => n.id) };

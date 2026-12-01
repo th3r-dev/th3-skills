@@ -39,23 +39,22 @@ STEM = "wizard-cat-rigged"
 RIG = "WizardCatRig"
 FPS = 24
 
-# name: (parent, head, collection). Tail = head + (0, 0.15, 0): rest rotation 0 for every bone.
 BONES = {
-    "Root": (None, (0, 0, 0), "Root"),  # at the origin, never weighted
+    "Root": (None, (0, 0, 0), "Root"),
     "Hips": ("Root", (0, 0.45, 0.6), "Torso"),
-    "Spine": ("Hips", (0, 0.42, 0.6), "Torso"),  # hinges between the body's rings 2 and 3
-    "Chest": ("Spine", (0, 0.1, 0.62), "Torso"),  # hinges between rings 1 and 2
-    "Neck": ("Chest", (0, -0.3, 0.9), "Torso"),  # a joint only: the head sits on the body, no neck mesh
-    "Head": ("Neck", (0, -0.38, 1.0), "Torso"),  # ears, face and fur cheeks ride it
-    "Hat": ("Head", (0, -0.4, 1.66), "Outfit"),  # its own bone so it can tip and fall off
-    "Leg_F.L": ("Chest", (0.12, -0.195, 0.36), "Legs"),  # pivots at the middle of the leg's top ring
+    "Spine": ("Hips", (0, 0.42, 0.6), "Torso"),
+    "Chest": ("Spine", (0, 0.1, 0.62), "Torso"),
+    "Neck": ("Chest", (0, -0.3, 0.9), "Torso"),
+    "Head": ("Neck", (0, -0.38, 1.0), "Torso"),
+    "Hat": ("Head", (0, -0.4, 1.66), "Outfit"),
+    "Leg_F.L": ("Chest", (0.12, -0.195, 0.36), "Legs"),
     "Leg_F.R": ("Chest", (-0.12, -0.195, 0.36), "Legs"),
     "Leg_B.L": ("Hips", (0.125, 0.42, 0.335), "Legs"),
     "Leg_B.R": ("Hips", (-0.125, 0.42, 0.335), "Legs"),
     "Tail1": ("Hips", (0, 0.62, 0.78), "Tail"),
     "Tail2": ("Tail1", (0, 0.95, 1.1), "Tail"),
-    "Cape": ("Hips", (0, 0.56, 0.9), "Outfit"),  # hinge over the rump, moves the trailing hem
-    "Prop": ("Root", (0.58, -0.55, 0), "Outfit"),  # staff, crystal and spark
+    "Cape": ("Hips", (0, 0.56, 0.9), "Outfit"),
+    "Prop": ("Root", (0.58, -0.55, 0), "Outfit"),
 }
 HEAD_PARTS = "Head Nose Eye_L Eye_R Ear_L Ear_R EarInner_L EarInner_R FurCheek_L FurCheek_R".split()
 PART_BONE = {
@@ -65,10 +64,10 @@ PART_BONE = {
     "Tail": "Tail1", "TailUpper": "Tail2", "FurTailTip": "Tail2",
     "Staff": "Prop", "Crystal": "Prop", "Sparks": "Prop",
 }
-LEG_BONE = {"Leg_FL": "Leg_F.L", "Leg_FR": "Leg_F.R", "Leg_BL": "Leg_B.L", "Leg_BR": "Leg_B.R"}  # Body's groups
-SPINE = (("Chest", -0.05), ("Spine", 0.28), ("Hips", 0.56))  # the body's rings 1, 2, 3: one bone each
-SHOULDER = 0.25  # how much of a leg's top-ring corner follows the leg bone
-HAT_DOWN = Matrix.Translation((-0.5, -1.1, 0.33)) @ Matrix.Rotation(math.radians(113), 4, "X")  # on its side
+LEG_BONE = {"Leg_FL": "Leg_F.L", "Leg_FR": "Leg_F.R", "Leg_BL": "Leg_B.L", "Leg_BR": "Leg_B.R"}
+SPINE = (("Chest", -0.05), ("Spine", 0.28), ("Hips", 0.56))
+SHOULDER = 0.25
+HAT_DOWN = Matrix.Translation((-0.5, -1.1, 0.33)) @ Matrix.Rotation(math.radians(113), 4, "X")
 
 
 def args():
@@ -84,7 +83,7 @@ def args():
 def load_wizard():
     spec = importlib.util.spec_from_file_location("build_wizard_cat", os.path.join(HERE, "build_wizard_cat.py"))
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)  # guarded main(): builds nothing by itself
+    spec.loader.exec_module(mod)
     return mod
 
 
@@ -104,23 +103,23 @@ def weigh(part):
     world = [part.matrix_world @ v.co for v in part.data.vertices]
     weights = [{} for _ in world]
     if part.name == "Body":
-        paws = {}  # vertex -> leg bone, from the groups build_cat.py leaves on the Body
+        paws = {}
         names = {g.index: g.name for g in part.vertex_groups}
         for v in part.data.vertices:
             for e in v.groups:
                 paws[v.index] = LEG_BONE[names[e.group]]
-        part.vertex_groups.clear()  # the bones' names replace them below
+        part.vertex_groups.clear()
         for i, p in enumerate(world):
             weights[i] = {paws[i]: 1.0} if i in paws else spine_weights(p.y)
-        for a, b in part.data.edge_keys:  # a leg's top ring: the body vertices its paw connects to
+        for a, b in part.data.edge_keys:
             for paw, top in ((a, b), (b, a)):
-                if paw in paws and top not in paws and abs(world[top].x) > 0.1:  # the centre line stays put
+                if paw in paws and top not in paws and abs(world[top].x) > 0.1:
                     weights[top] = {**{k: w * (1 - SHOULDER) for k, w in spine_weights(world[top].y).items()},
                                     paws[paw]: SHOULDER}
-    elif part.name == "Cape":  # over the body it follows the body's rings; the trailing hem has its bone
+    elif part.name == "Cape":
         weights = [{"Cape": 1.0} if p.y > 0.7 else spine_weights(p.y) for p in world]
     else:
-        weights = [{PART_BONE[part.name]: 1.0}] * len(world)  # KeyError = a part this rig does not know
+        weights = [{PART_BONE[part.name]: 1.0}] * len(world)
     for i, ws in enumerate(weights):
         for bone, w in ws.items():
             if w > 1e-4:
@@ -138,7 +137,7 @@ def build_armature():
         b.head = head
         b.tail = Vector(head) + Vector((0, 0.15, 0))
         b.roll = 0
-        b.parent = data.edit_bones[parent] if parent else None  # not connected: heads are the pivots
+        b.parent = data.edit_bones[parent] if parent else None
     bpy.ops.object.mode_set(mode="OBJECT")
     data.bones["Root"].use_deform = False
     for name, (_, _, coll) in BONES.items():
@@ -149,13 +148,13 @@ def build_armature():
 
 def skin(cat, kit, arm):
     """Join every part into one mesh, weighted part by part, and bind it to the armature."""
-    bpy.context.view_layer.update()  # matrix_world of the parts
+    bpy.context.view_layer.update()
     parts = [o for o in cat.children if o.type == "MESH"]
-    parts.sort(key=lambda o: o.name != "Body")  # the join keeps the first one's object
+    parts.sort(key=lambda o: o.name != "Body")
     for p in parts:
         weigh(p)
     mesh = kit.join("WizardCat", parts)
-    mesh.parent = None  # the empty sat at the origin with no transform
+    mesh.parent = None
     bpy.data.objects.remove(cat)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     mesh.parent = arm
@@ -180,8 +179,6 @@ def track(t, *keys):
     return keys[-1][1]
 
 
-# A pose is {bone: ((rx, ry, rz) degrees, (x, y, z) studs)}; t runs 0..1 over the action.
-# +X rotation carries a paw back and a tail or staff tip forward; +Y rolls the top toward +X.
 
 def idle(t):
     """A breath (the chest rises, the front paws stay down) and a slow tail sway."""
@@ -207,32 +204,32 @@ def walk(t):
         "Cape": ((4 + 4 * wave(t, times=2), 0, 0), (0, 0, 0)),
         "Tail1": ((0, 0, 14 * wave(t)), (0, 0, 0)),
         "Tail2": ((0, 0, 18 * wave(t, -0.15)), (0, 0, 0)),
-        "Prop": ((5 * wave(t), 0, 0), (0, 0, 0.1 + 0.04 * wave(t, times=2))),  # the staff hovers along
+        "Prop": ((5 * wave(t), 0, 0), (0, 0, 0.1 + 0.04 * wave(t, times=2))),
     }
     for leg, phase in (("Leg_B.L", 0), ("Leg_F.L", 0.25), ("Leg_B.R", 0.5), ("Leg_F.R", 0.75)):
-        lift = 0.07 * max(0.0, -math.cos(2 * math.pi * (t + phase)))  # up while it comes forward
+        lift = 0.07 * max(0.0, -math.cos(2 * math.pi * (t + phase)))
         pose[leg] = ((28 * wave(t, phase), 0, 0), (0, 0, lift))
     return pose
 
 
 def run(t):
     """A bound: both back paws push, the cat stretches in the air, both front paws land, it gathers."""
-    e = wave(t)  # +1 stretched and airborne, -1 gathered with the back arched
+    e = wave(t)
     pose = {
         "Hips": ((10 * e, 0, 0), (0, 0, 0.09 + 0.09 * e)),
         "Spine": ((-10 * e, 0, 0), (0, 0, 0)),
         "Chest": ((-8 * e, 0, 0), (0, 0, 0)),
-        "Head": ((8 * e, 0, 0), (0, 0, 0)),  # stays level
+        "Head": ((8 * e, 0, 0), (0, 0, 0)),
         "Hat": ((-5 + 3 * e, 0, 0), (0, 0, 0)),
-        "Cape": ((14 + 8 * e, 0, 0), (0, 0, 0)),  # streams behind
+        "Cape": ((14 + 8 * e, 0, 0), (0, 0, 0)),
         "Tail1": ((-25 - 10 * e, 0, 0), (0, 0, 0)),
         "Tail2": ((-20 - 10 * wave(t, -0.15), 0, 0), (0, 0, 0)),
-        "Prop": ((18 + 4 * e, 0, 0), (0, 0, 0.22 + 0.06 * e)),  # flies alongside, crystal first
+        "Prop": ((18 + 4 * e, 0, 0), (0, 0, 0.22 + 0.06 * e)),
     }
     for leg, sign in (("Leg_F", -1), ("Leg_B", 1)):
-        for side, lag in ((".L", 0.0), (".R", 0.04)):  # the pair lands a beat apart, as in a gallop
+        for side, lag in ((".L", 0.0), (".R", 0.04)):
             swing = wave(t, -lag)
-            forward = sign * math.cos(2 * math.pi * (t - lag)) < 0  # this paw is coming forward
+            forward = sign * math.cos(2 * math.pi * (t - lag)) < 0
             lift = 0.09 * abs(math.cos(2 * math.pi * (t - lag))) if forward else 0.0
             pose[leg + side] = ((sign * 42 * swing, 0, 0), (0, 0, lift))
     return pose
@@ -240,10 +237,10 @@ def run(t):
 
 def attack(t):
     """One shot: crouch back, pounce with the right front paw and the staff, recover to rest."""
-    c = track(t, (0, 0), (0.3, 1), (0.45, 0))  # the crouch
-    k = track(t, (0, 0), (0.3, 0), (0.45, 1), (0.6, 1), (1, 0))  # the strike
+    c = track(t, (0, 0), (0.3, 1), (0.45, 0))
+    k = track(t, (0, 0), (0.3, 0), (0.45, 1), (0.6, 1), (1, 0))
     hy, hz = 0.10 * c - 0.26 * k, -0.07 * c + 0.03 * k
-    planted = ((0, 0, 0), (0, -hy, -hz))  # a paw that stays where it stood while the body moves
+    planted = ((0, 0, 0), (0, -hy, -hz))
     return {
         "Hips": ((6 * c - 9 * k, 0, 0), (0, hy, hz)),
         "Chest": ((6 * c - 10 * k, 0, 0), (0, 0, 0)),
@@ -251,39 +248,38 @@ def attack(t):
         "Hat": ((-7 * k, 0, 0), (0, 0, 0)),
         "Leg_B.L": planted,
         "Leg_B.R": planted,
-        "Leg_F.L": ((-15 * k, 0, 0), (0, -0.10 * c, 0.07 * c - hz * k)),  # steps into the pounce
-        "Leg_F.R": ((20 * c - 80 * k, 0, 0), (0, -0.10 * c - 0.06 * k, 0.07 * c + 0.16 * k)),  # the swipe
+        "Leg_F.L": ((-15 * k, 0, 0), (0, -0.10 * c, 0.07 * c - hz * k)),
+        "Leg_F.R": ((20 * c - 80 * k, 0, 0), (0, -0.10 * c - 0.06 * k, 0.07 * c + 0.16 * k)),
         "Tail1": ((-22 * k, 0, 10 * c * wave(t, times=5)), (0, 0, 0)),
         "Tail2": ((-15 * k, 0, 0), (0, 0, 0)),
         "Cape": ((16 * k, 0, 0), (0, 0, 0)),
-        "Prop": ((-14 * c + 48 * k, 0, 0), (0, -0.12 * k, 0.14 * k + 0.04 * c)),  # back, then the crystal leads
+        "Prop": ((-14 * c + 48 * k, 0, 0), (0, -0.12 * k, 0.14 * k + 0.04 * c)),
     }
 
 
 def dead(t):
     """One shot: a stagger, a fall onto its right side, the hat and the staff to the ground, held."""
     stagger = math.sin(math.pi * t / 0.3) * wave(t / 0.3) if t < 0.3 else 0.0
-    s = ease((t - 0.3) / 0.4)  # the fall
+    s = ease((t - 0.3) / 0.4)
     bounce = 0.04 * math.sin(math.pi * min(1.0, max(0.0, (t - 0.7) / 0.12)))
-    p = ease((t - 0.25) / 0.4)  # the staff, let go a moment earlier
+    p = ease((t - 0.25) / 0.4)
     return {
         "Hips": ((0, 13 * stagger - 75 * s, 6 * stagger), (-0.08 * stagger - 0.1 * s, 0, -0.18 * s + bounce)),
         "Spine": ((0, 0, -4 * stagger), (0, 0, 0)),
         "Chest": ((0, 6 * stagger + 10 * s, 0), (0, 0, 0)),
         "Head": ((12 * abs(stagger) + 8 * s, 8 * stagger + 20 * s, 0), (0, 0, 0)),
-        "Leg_F.L": ((-20 * s, 25 * s, 0), (0, 0, 0)),  # the upper pair hangs
+        "Leg_F.L": ((-20 * s, 25 * s, 0), (0, 0, 0)),
         "Leg_B.L": ((20 * s, 25 * s, 0), (0, 0, 0)),
-        "Leg_F.R": ((-10 * s, -12 * s, 0), (0, 0, 0)),  # the lower pair rests on the ground
+        "Leg_F.R": ((-10 * s, -12 * s, 0), (0, 0, 0)),
         "Leg_B.R": ((10 * s, -6 * s, 0), (0, 0, 0)),
         "Tail1": ((0, -20 * s, 8 * stagger), (0, 0, 0)),
         "Tail2": ((0, -15 * s, 0), (0, 0, 0)),
-        "Cape": ((70 * s, 0, 0), (0, 0, 0)),  # the long hem trails behind instead of spearing the ground
-        "Prop": ((-88 * p, 4 * stagger, -35 * p), (0, 0, 0.05 * p)),  # falls back and outward, clear of the paws
-        "Hat": ("world", HAT_DOWN, ease((t - 0.35) / 0.4), 0.25),  # leaves the head and lands in front
+        "Cape": ((70 * s, 0, 0), (0, 0, 0)),
+        "Prop": ((-88 * p, 4 * stagger, -35 * p), (0, 0, 0.05 * p)),
+        "Hat": ("world", HAT_DOWN, ease((t - 0.35) / 0.4), 0.25),
     }
 
 
-# name, frames, pose, loop. A loop keys 1..frames+1 (the last repeats the first); a one-shot 1..frames.
 ACTIONS = (("Idle", 48, idle, True), ("Walk", 24, walk, True), ("Run", 16, run, True),
            ("Attack", 20, attack, False), ("Dead", 30, dead, False))
 WANT = {name: (1, frames + loop) for name, frames, _, loop in ACTIONS}
@@ -295,14 +291,14 @@ def rest(arm):
     for pb in arm.pose.bones:
         pb.location = (0, 0, 0)
         pb.rotation_euler = (0, 0, 0)
-        pb.rotation_quaternion = (1, 0, 0, 0)  # what the FBX importer keys
+        pb.rotation_quaternion = (1, 0, 0, 0)
         pb.scale = (1, 1, 1)
 
 
 def animate(arm, name, frames, pose_at, loop):
     rest(arm)
     action = bpy.data.actions.new(name)
-    action.use_fake_user = True  # kept in the .blend while another action is assigned
+    action.use_fake_user = True
     arm.animation_data_create().action = action
     span = frames if loop else frames - 1
     keys = range(1, WANT[name][1] + 1)
@@ -318,13 +314,11 @@ def animate(arm, name, frames, pose_at, loop):
                 pb.rotation_euler = [math.radians(a) for a in value[0]]
                 pb.location = value[1]
                 key(pb, f)
-    # ("world", target, k, arc): the bone leaves its parent for a place in the world. k blends from
-    # riding the parent (0) to the target matrix (1), with a hop of `arc` studs on the way.
     for f in keys:
         for bone, value in pose_at((f - 1) / span).items():
             if value[0] == "world":
                 _, target, k, arc = value
-                bpy.context.scene.frame_set(f)  # the parents, from the keys above
+                bpy.context.scene.frame_set(f)
                 pb = arm.pose.bones[bone]
                 riding = pb.parent.matrix @ Matrix.Translation(pb.bone.head_local - pb.parent.bone.head_local)
                 goal = riding.lerp(target, k)
@@ -360,7 +354,7 @@ def motion(arm, mesh, action):
 
 def report_motion(arm, mesh, action):
     moved, low, rest_low = motion(arm, mesh, action)
-    ok = moved > 0.01 and moved < 4.0 and low > rest_low - 0.15  # it deforms; nothing flies off or sinks
+    ok = moved > 0.01 and moved < 4.0 and low > rest_low - 0.15
     print(f"check\tdeforms\t{'ok' if ok else 'FAIL'}\t{action.name.split('|')[-1]}: a vertex moves up to {moved:.3f} "
           f"studs from rest, lowest z {low:.3f} (rest {rest_low:.3f})")
     return not ok
@@ -368,13 +362,9 @@ def report_motion(arm, mesh, action):
 
 def export_fbx(path, arm, action=None):
     """Every action as a take, or with `action` that one alone."""
-    # create.roblox.com/docs/art/modeling/export-requirements, same as scripts/blender_export.py.
-    # The bone nodes are written from the pose at export time, so the armature is at rest for it.
     rest(arm)
     track = None
     if action:
-        # One action alone goes out as an NLA strip: like an action take it starts at time 0 (a
-        # scene take would start one frame in). Frame 0 is before the strip, so the pose is rest.
         track = arm.animation_data.nla_tracks.new()
         strip = track.strips.new(action.name, 1, action)
         strip.extrapolation = "NOTHING"
@@ -393,9 +383,9 @@ def render(out, size, arm, shots):
     """build_cat.py's framing (ortho, the rest bounding box), held still across poses. shots: (action, frame, views)."""
     scene = bpy.context.scene
     try:
-        scene.render.engine = "BLENDER_EEVEE"  # Blender 5.x
+        scene.render.engine = "BLENDER_EEVEE"
     except TypeError:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"  # Blender 4.2-4.x
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))
     bpy.context.active_object.data.energy = 1.6
     scene.render.resolution_x = scene.render.resolution_y = size
@@ -412,8 +402,8 @@ def render(out, size, arm, shots):
     bpy.ops.object.camera_add()
     cam = bpy.context.active_object
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = max(hi - lo) * 1.7  # room for a pounce and a fallen staff
-    bpy.ops.mesh.primitive_plane_add(size=40)  # the ground, so a jump and a fall read
+    cam.data.ortho_scale = max(hi - lo) * 1.7
+    bpy.ops.mesh.primitive_plane_add(size=40)
     scene.camera = cam
     offsets = {"side": Vector((8, 0, 1.4)), "back": Vector((-4, 7, 2.6)), "front": Vector((5.5, -5.5, 4))}
     for action, frame, views in shots:
@@ -458,7 +448,6 @@ def checks(arm, mesh, fbx=None):
     max_inf = max(len(names) for names in per_vertex)
     unweighted = sum(1 for names in per_vertex if not names)
     on_root = sum(1 for names in per_vertex if "Root" in names)
-    # matrix_local is the rest pose in armature space: identity rotation, scale 1 wanted.
     bad_rot = [b.name for b in bones if not near(b.matrix_local.to_euler(), 0)]
     bad_scale = [b.name for b in bones if not near(b.matrix_local.to_scale(), 1)]
     posed = [pb.name for pb in arm.pose.bones if not near(pb.scale, 1)]
@@ -494,7 +483,7 @@ def report_actions(want):
     found = {}
     for a in bpy.data.actions:
         first, last = (int(round(f)) for f in a.frame_range)
-        found[a.name.split("|")[-1]] = (first, last)  # the FBX importer prefixes the armature's name
+        found[a.name.split("|")[-1]] = (first, last)
         print(f"action\t{a.name}\tframes={first}-{last}\tfps={bpy.context.scene.render.fps}")
     ok = found == want
     print(f"check\tactions\t{'ok' if ok else 'FAIL'}\twanted {' '.join(f'{n} {a}-{b}' for n, (a, b) in want.items())}")
@@ -507,7 +496,7 @@ def verify(path):
     bpy.ops.import_scene.fbx(filepath=path)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     mesh = next(o for o in bpy.data.objects if o.type == "MESH")
-    name = os.path.basename(path)[len("wizard-cat-"):-len(".fbx")]  # "rigged", or one action's name
+    name = os.path.basename(path)[len("wizard-cat-"):-len(".fbx")]
     want = WANT if name == "rigged" else {name: WANT[name]}
     print(f"verify\t{path}")
     print(f"objects\t{' '.join(f'{o.name}:{o.type}' for o in bpy.data.objects)}")
@@ -526,21 +515,21 @@ def main():
         sys.exit(1 if failed else 0)
     out = kit.inside_cwd(a.out)
     os.makedirs(out, exist_ok=True)
-    cat = kit.build(out)  # writes palette.png into <out>
+    cat = kit.build(out)
     wizard.dress(cat)
     arm = build_armature()
     mesh = skin(cat, kit, arm)
-    assert bpy.utils.flip_name("Leg_F.L") == "Leg_F.R"  # Blender mirrors these names
+    assert bpy.utils.flip_name("Leg_F.L") == "Leg_F.R"
     bpy.context.scene.render.fps = FPS
     act = {name: animate(arm, name, frames, fn, loop) for name, frames, fn, loop in ACTIONS}
     rest(arm)
     failed = checks(arm, mesh) + report_actions(WANT) + sum(report_motion(arm, mesh, x) for x in act.values())
 
     export_fbx(os.path.join(out, f"{STEM}.fbx"), arm)
-    for name, action in act.items():  # Roblox's importer may read one take per file
+    for name, action in act.items():
         export_fbx(os.path.join(out, f"wizard-cat-{name}.fbx"), arm, action)
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, 48
-    play(arm, act["Idle"], 1)  # the .blend opens on the idle
+    play(arm, act["Idle"], 1)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f"{STEM}.blend"))
     render(out, a.size, arm, (

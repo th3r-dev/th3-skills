@@ -39,7 +39,7 @@ def selftest():
     def agent(**ti):
         return {"tool_name": "Agent", "tool_input": dict(prompt="find the config loader", **ti)}
     assert check(agent())["hookSpecificOutput"]["additionalContext"] == NUDGE
-    assert check(agent(subagent_type="Explore"))  # no model: nudge
+    assert check(agent(subagent_type="Explore"))
     assert check(agent(model="haiku")) is None
     assert check(agent(subagent_type="fork")) is None
     assert check({"tool_name": "Bash", "tool_input": {}}) is None
@@ -53,7 +53,7 @@ def main():
     try:
         payload = json.load(sys.stdin)
     except ValueError:
-        return  # a broken payload must not block the tool call
+        return
     out = check(payload)
     if out:
         print(json.dumps(out))

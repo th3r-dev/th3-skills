@@ -69,7 +69,7 @@ def _file_errs(root):
         if flat:
             for m in flat.finditer(text):
                 yield f"{rel}: flat path skills/{m.group(1)}/ (missing bucket)"
-        if f.suffix == ".md" and rel.parts[0] == "skills" and "template" not in f.name.lower():  # templates link the output's files
+        if f.suffix == ".md" and rel.parts[0] == "skills" and "template" not in f.name.lower():
             for err in _broken_links(f, text):
                 yield f"{rel.parent}/{err}"
 

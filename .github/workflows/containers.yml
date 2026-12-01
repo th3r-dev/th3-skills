@@ -4,17 +4,17 @@ on:
   push:
     branches: [main]
     paths:
-      - 'skills/shipped/containers/**'
+      - 'skills/shipped/software-engineer/containers/**'
       - '.github/workflows/containers.yml'
   pull_request:
     paths:
-      - 'skills/shipped/containers/**'
+      - 'skills/shipped/software-engineer/containers/**'
       - '.github/workflows/containers.yml'
   workflow_dispatch:
 
 defaults:
   run:
-    working-directory: skills/shipped/containers
+    working-directory: skills/shipped/software-engineer/containers
 
 jobs:
   test:
@@ -35,4 +35,7 @@ jobs:
       - name: Run tests
         run: uv run --no-project python -m pytest -q
       - name: Script self-checks
-        run: uv run --no-project python podman/scripts/reclaim.py --help > /dev/null
+        run: |
+          uv run --no-project python podman/scripts/reclaim.py --help > /dev/null
+          uv run --no-project python setup/scripts/doctor.py --selftest
+          uv run --no-project python security-audit/scripts/audit.py --selftest

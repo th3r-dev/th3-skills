@@ -1,6 +1,3 @@
-# Step 3: one watertight mesh. Roblox wants a closed MeshPart; five overlapping shells would import as
-# one mesh with hidden inner faces. Boolean union (exact) on a copy of the bow, applied through the
-# evaluated mesh (data API), then the parts this session made are removed.
 import bpy
 
 col = bpy.data.collections["DungeonKey"]
@@ -19,14 +16,12 @@ me.name = "DungeonKey"
 for m in [m.name for m in key.modifiers]:
     key.modifiers.remove(key.modifiers[m])
 key.data = me
-# the parts were made in step 2 by this session; collect names first, then remove (blender-core: freed data)
 for name in ["KeyBow"] + parts:
     ob = bpy.data.objects[name]
     mesh = ob.data
     bpy.data.objects.remove(ob)
     if mesh.users == 0:
         bpy.data.meshes.remove(mesh)
-# origin at the bow's centre, so the key turns around the grip
 key.location = (0, 0, 0)
 bpy.context.view_layer.update()
 result = {"object": key.name, "verts": len(me.vertices), "faces": len(me.polygons),

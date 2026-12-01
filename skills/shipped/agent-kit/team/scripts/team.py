@@ -48,7 +48,6 @@ def load_config(root="."):
     return cfg
 
 
-# ---------- rules ----------
 
 def names(item):
     return {lab["name"] for lab in item.get("labels", [])}
@@ -118,7 +117,6 @@ def pr_stage(pr):
     return "blocked" if "blocked" in labels else ("draft (working)" if pr.get("isDraft") else "no status")
 
 
-# ---------- gh ----------
 
 def gh_json(args):
     r = subprocess.run(["gh", *args], text=True, capture_output=True)
@@ -146,7 +144,6 @@ def have_tool(t):
     return shutil.which(t) is not None
 
 
-# ---------- commands ----------
 
 def cmd_doctor(cfg, _):
     bad = 0

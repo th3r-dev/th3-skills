@@ -199,7 +199,7 @@ def selftest() -> int:
         assert not r["parts"][0] and "Tail" in r["parts"][1]
         assert r["fur"][0] and not r["source"][0] and not r["renders"][0]
         assert r["look"][0] is None
-        assert r["materials"][0] and r["textures"][0]  # no materials, no images: nothing over
+        assert r["materials"][0] and r["textures"][0]
         _tetra_glb(glb, open_one=True)
         assert not run(case, glb)["closed"][0]
         case["rubric"].append({"id": "nope", "check": "x"})

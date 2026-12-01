@@ -1,6 +1,4 @@
 --!strict
--- Puts one Pickup in the world as a Part and pays whoever touches it. Owns its Part and its
--- connections, and destroy() removes both: anything this creates, it can clean up.
 
 local Players = game:GetService("Players")
 
@@ -43,7 +41,6 @@ function PickupSpawner.new(kind: string, position: Vector3, wallets: Wallets): P
 		_connections = {},
 	}
 
-	-- The server decides: it sees the touch, checks the pickup, and writes the wallet.
 	table.insert(self._connections, part.Touched:Connect(function(hit: BasePart)
 		local character = hit:FindFirstAncestorOfClass("Model")
 		local player = character and Players:GetPlayerFromCharacter(character)

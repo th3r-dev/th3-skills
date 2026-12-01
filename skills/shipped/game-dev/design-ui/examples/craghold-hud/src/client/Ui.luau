@@ -1,6 +1,4 @@
 --!strict
--- The factory every surface builds from: plates, text and buttons sized in Scale only (every Offset
--- is 0), shaped by aspect constraints, coloured by Theme tags, with press feedback on buttons.
 
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
@@ -13,8 +11,6 @@ local Ui = {}
 local CLICK = "rbxasset://sounds/clickfast.wav"
 local QUICK = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
--- Colours an instance from a token: "Text" sets TextColor3, "Fill" the background (opaque), "Stroke"
--- a UIStroke's colour. The one place a colour is applied; the token name is kept as an attribute.
 function Ui.tone(inst: Instance, prefix: "Text" | "Fill" | "Stroke", token: string)
 	local c = Theme.color(token)
 	if prefix == "Text" then
@@ -36,7 +32,7 @@ end
 
 function Ui.corner(inst: Instance, px: number)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, px) -- a radius is a token in px; it is a shape, not a position
+	c.CornerRadius = UDim.new(0, px)
 	c.Parent = inst
 end
 
@@ -84,7 +80,6 @@ function Ui.frame(parent: Instance, name: string, size: UDim2, fill: string?): F
 	return f
 end
 
--- A rounded, outlined plate: the surface every text sits on (Tokens.Panel unless told otherwise).
 function Ui.plate(
 	parent: Instance,
 	name: string,
@@ -101,8 +96,6 @@ function Ui.plate(
 	return f
 end
 
--- TextScaled between a floor and a ceiling: the floor (14 px unless told) keeps secondary lines
--- readable on a phone, where Scale alone shrank them to about 8 px (the review found it).
 function Ui.text(
 	parent: Instance,
 	name: string,
@@ -128,8 +121,6 @@ function Ui.text(
 	return t
 end
 
--- A button with a floor at Tokens.minTap px, a press scale and a click; `onClick` runs only when
--- the button is Active.
 function Ui.button(
 	parent: Instance,
 	name: string,
@@ -193,15 +184,12 @@ function Ui.button(
 	return b
 end
 
--- Enables or disables a button and gives it the matching fill and text tones.
 function Ui.enable(b: TextButton, on: boolean, fill: string?, tone: string?)
 	b.Active = on
 	Ui.tone(b, "Fill", if on then fill or "Accent" else "Disabled")
 	Ui.tone(b, "Text", if on then tone or "OnAccent" else "OnDisabled")
 end
 
--- A spinner for a button's loading state: a ring whose stroke fades along a gradient, turning.
--- Hidden until shown with .Visible.
 function Ui.spinner(parent: Instance, size: UDim2): Frame
 	local ring = Ui.frame(parent, "Spinner", size)
 	ring.AnchorPoint = Vector2.new(0, 0.5)
@@ -213,7 +201,7 @@ function Ui.spinner(parent: Instance, size: UDim2): Frame
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 3
 	stroke.Parent = ring
-	Ui.tone(stroke, "Stroke", "OnPanel") -- cream: the review found OnDisabled too faint on a disabled button
+	Ui.tone(stroke, "Stroke", "OnPanel")
 	local fade = Instance.new("UIGradient")
 	fade.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0),
@@ -237,8 +225,6 @@ function Ui.spinner(parent: Instance, size: UDim2): Frame
 	return ring
 end
 
--- A drawn coin (a circle in Accent with the outline), not an emoji: emoji glyphs are missing on
--- some platforms (the coin emoji rendered as an empty box in Studio).
 function Ui.coin(parent: Instance, size: UDim2): Frame
 	local c = Ui.frame(parent, "Coin", size, "Accent")
 	local round = Instance.new("UICorner")
@@ -260,7 +246,7 @@ function Ui.sound(id: string)
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = 0.5
-	s.SoundGroup = SoundService:FindFirstChild("Effects") :: SoundGroup? -- the Settings slider's group
+	s.SoundGroup = SoundService:FindFirstChild("Effects") :: SoundGroup?
 	SoundService:PlayLocalSound(s)
 	s:Destroy()
 end

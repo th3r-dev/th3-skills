@@ -1,7 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run the output as the `code` of use_figma / run_script (allowRemove).
-// Replaces layers under P.roots that structurally match a variant of P.component with instances of it.
-// Match = same descendant type sequence, same rounded height, corner radius and first fill (variable id or hex),
-// plus an optional name filter. Width, position, sizing and every text are carried over; nothing else is guessed.
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const set = await figma.getNodeByIdAsync(P.component);
@@ -15,13 +11,10 @@ const paintKey = ps => {
   if (f.type !== 'SOLID') return f.type;
   return f.boundVariables?.color?.id || hex(f.color) + '@' + (f.opacity ?? 1);
 };
-// fill + stroke of the root and the colors of its icon vectors: an outline button (stroke only) or a recolored icon
-// is a different variant, else blue and orange pager arrows collapse onto whichever variant was listed last
 const fillKey = n => [n, ...(n.findAll ? n.findAll(d => d.type === 'VECTOR') : [])]
   .map(d => paintKey(d.fills) + '~' + paintKey(d.strokes)).join('/');
-const norm = t => (t === 'INSTANCE' || t === 'COMPONENT') ? 'FRAME' : t;  // a variant root is a COMPONENT, its source a FRAME
+const norm = t => (t === 'INSTANCE' || t === 'COMPONENT') ? 'FRAME' : t;
 const shape = n => [n, ...(n.findAll ? n.findAll(() => true) : [])].map(d => norm(d.type)).join(',');
-// icons differ only in path data, so vectors contribute their geometry (else every card would get the first card's icon)
 const geo = n => [n, ...(n.findAll ? n.findAll(d => d.type === 'VECTOR') : [])].filter(d => d.type === 'VECTOR')
   .map(v => (v.vectorPaths || []).map(p => p.data.length + ':' + p.data.slice(0, 24)).join(';')).join('/');
 const sig = n => [shape(n), Math.round(n.height), typeof n.cornerRadius === 'number' ? Math.round(n.cornerRadius) : 'mix', fillKey(n), geo(n)].join('|');
@@ -59,7 +52,6 @@ for (const rootId of P.roots) {
           if (i === 0 && labelKey) inst.setProperties({ [labelKey]: src[i].characters });
           else dst[i].characters = src[i].characters;
         }
-        // the text's color is per copy too: a field holding a value is dark, the same field's placeholder is grey
         if (src[i].fills !== figma.mixed && JSON.stringify(src[i].fills) !== JSON.stringify(dst[i].fills)) dst[i].fills = src[i].fills;
       }
       inst.name = c.name;

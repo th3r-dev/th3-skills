@@ -41,7 +41,7 @@ DROP = ("content-security-policy", "content-security-policy-report-only", "conte
 SUBMIT = """(c) => Promise.race([
   window.figma.captureForDesign({captureId: c, selector: SEL,
     endpoint: `https://mcp.figma.com/mcp/capture/${c}/submit?bindVariables=true`}).then(() => 'submitted'),
-  new Promise(r => setTimeout(() => r('timeout-60s'), 60000))])"""  # the promise often never settles; the submit still lands
+  new Promise(r => setTimeout(() => r('timeout-60s'), 60000))])"""
 
 
 def inside_work(p, what="path"):
@@ -70,13 +70,6 @@ def html_figma_bundle():
     return patch_bundle(out.read_text(encoding="utf-8"))
 
 
-# Patches to html-figma 0.3.1, applied to the bundle as text (each hook must exist, else the upgrade broke it):
-#  - it keeps a text's family and size but not its weight, so every bold label imports as Regular; the bridge
-#    plugin already maps a numeric fontWeight to Bold/SemiBold/Medium.
-#  - it names every layer "Frame", but ui-samples / swap find components by layer name ("Button", "Badge",
-#    "Input"…). Name each frame from the DOM: data-figma-name, then common framework class words, role, tag.
-#  - it drops any element under 1px together with its whole subtree, so a fixed sidebar inside a 0px-high
-#    wrapper (common in app shells) vanishes. Keep such an element when it has children, as a 1px frame.
 LAYER_NAMER = r"""
   var __layerName = (el) => {
     if (el.dataset && el.dataset.figmaName) return el.dataset.figmaName;
@@ -120,8 +113,6 @@ def patch_bundle(bundle):
     return bundle
 
 
-# next/font serves a family as `__Prompt_a1b2c3, __Prompt_Fallback_a1b2c3`: no installed font has that name,
-# so the plugin falls back to Roboto. Map the hashed names back to the real family and drop the metric fallback.
 NEXT_FONT = re.compile(r"^__(.+?)_[0-9a-f]{6}$")
 
 
@@ -157,15 +148,12 @@ def fix_layers(node):
         if isinstance(node.get("fontFamily"), str):
             node["fontFamily"] = real_families(node["fontFamily"])
         if node.get("type") == "TEXT" and is_one_line(node) and node.get("textAlignHorizontal", "LEFT") == "LEFT":
-            # Figma's metrics run a little wider than Chrome's, so a fixed-width one-line label wraps in Figma, and
-            # in Thai the break can land inside a cluster (tofu). Let it size to its text; left edge stays put.
             node["textAutoResize"] = "WIDTH_AND_HEIGHT"
         for c in node.get("children") or []:
             fix_layers(c)
     return node
 
 
-# html-figma drops CSS gradients; give such elements a solid fill (first color stop) in our copy of the page
 FLATTEN_GRADIENTS = r"""() => { let n = 0;
   for (const el of document.querySelectorAll('*')) {
     const cs = getComputedStyle(el);
@@ -178,8 +166,6 @@ FLATTEN_GRADIENTS = r"""() => { let n = 0;
   return n; }"""
 
 
-# html-figma ignores CSS transforms, so a chevron rotated to point left imports pointing down. Bake a pure
-# rotation/flip on the svg or on an icon-only wrapper (no text) into the svg as a <g transform> about its centre.
 BAKE_ROTATIONS = r"""() => { let n = 0;
   for (const svg of document.querySelectorAll('svg')) {
     if (svg.parentElement && svg.parentElement.closest('svg')) continue;
@@ -216,7 +202,6 @@ def inline_images(node, fetch, cache):
                     cache[url] = fetch(url)
                 if cache[url]:
                     f["url"] = cache[url]
-        # Figma's createImage takes PNG/JPEG/GIF only: an <img src="*.svg"> becomes an SVG layer instead
         svgs = [f for f in node.get("fills") or [] if isinstance(f, dict) and f.get("type") == "IMAGE"
                 and str(f.get("url", "")).startswith("data:image/svg+xml;base64,")]
         for f in svgs:
@@ -306,7 +291,7 @@ def open_page(page, j, wait):
     try:
         page.wait_for_load_state("networkidle", timeout=30_000)
     except Exception:
-        pass  # long-polling apps never go idle
+        pass
     page.wait_for_timeout(wait)
     run_steps(page, j.get("steps") or [])
 
@@ -334,7 +319,7 @@ def layers_row(page, ctx, j, selector, out_dir):
     if images:
         img_path = path.with_suffix(".images.json")
         img_path.write_text(json.dumps(images), encoding="utf-8")
-        row["images"] = str(img_path)  # after import: figma_js.py images --root <frame> --images this
+        row["images"] = str(img_path)
     return row
 
 
@@ -350,7 +335,7 @@ def capture_job(page, ctx, j, to, script, selector, out_dir, wait):
             row["result"] = page.evaluate(SUBMIT.replace("SEL", json.dumps(j.get("selector") or selector)), j["captureId"])
         else:
             row.update(layers_row(page, ctx, j, selector, out_dir))
-    except Exception as exc:  # one bad step or selector must not stop the rest of the batch
+    except Exception as exc:
         row = {"url": j["url"], "name": j.get("name"), "error": str(exc).splitlines()[0][:300]}
     print(json.dumps(row, ensure_ascii=False), flush=True)
     return row
@@ -407,7 +392,7 @@ def serve(target):
     p = Path(target).resolve()
     root, name = (p, "") if p.is_dir() else (p.parent, p.name)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(root))
-    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)  # route.fetch needs a 2nd connection
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://127.0.0.1:{httpd.server_address[1]}/{name}"
 
@@ -450,12 +435,12 @@ def self_test():
     assert '" fill=' in good and ">>" not in good and 'stroke="rgb(1, 2, 3)"' in good, good
     blocked, calls = [], []
 
-    class R:  # minimal stand-ins for Playwright Route/Request
+    class R:
         def __init__(s, url, method="GET", rtype="xhr"): s.url, s.method, s.resource_type = url, method, rtype
         def continue_(s): calls.append("continue")
         def abort(s): calls.append("abort")
     h = router({"app.test"}, False, blocked, re.compile(r"/report/[^/]+/data$"))
-    req = R("https://app.test/api/report/x/data", "POST"); h(req, req)   # read-only POST allowed
+    req = R("https://app.test/api/report/x/data", "POST"); h(req, req)
     calls.clear()
     for url, m in [("https://app.test/api/x", "POST"), ("https://mcp.figma.com/x", "POST"), ("https://cdn.test/a.js", "GET")]:
         req = R(url, m); h(req, req)
@@ -504,7 +489,7 @@ def main():
     if a.to == "layers" and not a.out:
         sys.exit("--to layers needs --out DIR")
     out_dir = inside_work(a.out, "--out") if a.out else None
-    json.loads(a.fake_body)  # fail early on a bad body
+    json.loads(a.fake_body)
     capture(build_jobs(a), a.to, out_dir, a.viewport, a.selector, a.wait, a.allow_writes, a.headed, a.allow_post,
             a.fake_ok, a.fake_body)
 
@@ -512,5 +497,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except ValueError as exc:  # a path outside the working folder: a clear message, not a traceback
+    except ValueError as exc:
         sys.exit(f"error: {exc}")

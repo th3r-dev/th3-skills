@@ -19,30 +19,25 @@ import argparse, csv, importlib.util, json, math, os, re, sys
 from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CORE = os.path.join(HERE, "..", "..", "core", "assets", "hero.py")   # fonts, width(), text helper
+CORE = os.path.join(HERE, "..", "..", "core", "assets", "hero.py")
 _spec = importlib.util.spec_from_file_location("dc_hero", CORE)
 dc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(dc)
 Y, INK, INK2, INK3 = dc.Y, dc.INK, dc.INK2, dc.INK3
 
-DW, M = 1280, 64            # design grid width and edge band; the canvas scales from these
+DW, M = 1280, 64
 
-#   ground, brand panel, text on panel, text, secondary, numbers, rules, CTA ground, CTA text, panel edge
-#   optional: pattern (grid|dots) + pattern_color, shadow (layer depth), accent (the request line),
-#   accent_text (text set in the accent role, when the accent is too light to read)
 STYLES = {
     "flat":    dict(bg=Y, panel=INK, on_panel=Y, fg=INK, fg2=INK2, fg3=INK3, rule=INK,
-                    cta=INK, on_cta=Y, edge=None),                        # 20 flat / solid color
+                    cta=INK, on_cta=Y, edge=None),
     "dark":    dict(bg="#111113", panel=Y, on_panel=INK, fg="#F2F2F0", fg2="#B4B4AE", fg3=Y, rule=Y,
-                    cta=Y, on_cta=INK, edge=None),                        # 19 dark / moody
+                    cta=Y, on_cta=INK, edge=None),
     "minimal": dict(bg="#FAFAF7", panel="#FAFAF7", on_panel=INK, fg=INK, fg2="#3D3D3A", fg3="#6B6B66",
-                    rule="#D9D9D2", cta=INK, on_cta="#FAFAF7", edge=Y),   # 1 minimalist
+                    rule="#D9D9D2", cta=INK, on_cta="#FAFAF7", edge=Y),
 }
 TOKENS = set(STYLES["flat"])
 
 
-# ---- TOON: the reader marketing/scripts/offer.py and marketing/social-media/scripts/bench_post.py also carry
-# ponytail: a copy per script, since each skill installs on its own; a shared module if they ever ship together
 HEAD = re.compile(r"^(\w[\w-]*)(?:\[(\d+)\])?(?:\{([^}]*)\})?:\s?(.*)$")
 
 
@@ -95,7 +90,7 @@ def keyart_spec(o):
     s = {"size": [int(v) for v in o["size"]], "id": o["id"]}
     if o.get("sizes"):
         s["sizes"] = [[int(v) for v in z.split("x")] for z in o["sizes"]]
-    if o.get("colors"):                       # a game palette over a preset, named after the game
+    if o.get("colors"):
         s["styles"] = {o["id"]: dict(STYLES[style], **{c["token"]: c["value"] for c in o["colors"]})}
         style = o["id"]
     if o.get("fonts"):
@@ -114,7 +109,6 @@ def keyart_spec(o):
     return s
 
 
-# ---- spec
 
 def load(path):
     with open(path, encoding="utf-8") as fh:
@@ -122,7 +116,7 @@ def load(path):
     base = os.path.dirname(os.path.abspath(path))
     rel = lambda p: os.path.normpath(os.path.join(base, p)) if p else None
     s["_dir"] = base
-    for part in [s] + s.get("pages", []):      # a page spec carries its own brand, steps and cover
+    for part in [s] + s.get("pages", []):
         if "brand" in part:
             part["brand"]["mark"] = rel(part["brand"].get("mark"))
         for st in part.get("steps", []):
@@ -130,11 +124,11 @@ def load(path):
                 it["icon"] = rel(it.get("icon"))
         if "hook" in part:
             part["hook"]["image"] = rel(part["hook"].get("image"))
-        if "keyart" in part:                   # the scene, and each variant's own scene
+        if "keyart" in part:
             part["keyart"]["art"] = rel(part["keyart"].get("art"))
             for v in part["keyart"].get("variants", []):
                 v["art"] = rel(v.get("art"))
-        if "showcase" in part:                 # work-sample screenshots, relative to the spec
+        if "showcase" in part:
             sc = part["showcase"]
             sc["image"] = rel(sc.get("image"))
             sc["images"] = [rel(x) for x in sc.get("images", [])]
@@ -149,7 +143,6 @@ def load(path):
     return s
 
 
-# ---- pieces
 
 def key(d, role):
     """The font (family-weight) a text role uses in this banner: the spec's "fonts", else the defaults."""
@@ -176,7 +169,7 @@ def embed(path, x, y, size, t=None):
     svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.S)
     svg = re.sub(r'\s(width|height)="[^"]*"', "", svg.split(">", 1)[0], count=2) + ">" + svg.split(">", 1)[1]
     svg = svg.replace("<svg ", f'<svg x="{x:.1f}" y="{y:.1f}" width="{size}" height="{size}" ', 1)
-    if t:  # icons are drawn in the repo's ink on yellow; map them onto this style's text and ground
+    if t:
         svg = svg.replace(INK, "\0").replace(Y, t["bg"]).replace("\0", t["fg"])
     return svg
 
@@ -186,7 +179,7 @@ def brand(d, s, t, x, y, w, h, pad, r=0):
     b = s["brand"]
     cx, cy, cw = x + pad, y + pad, w - pad - 24
     top = ""
-    if b.get("badge"):                         # availability, e.g. "Open for freelance": a status pill
+    if b.get("badge"):
         bw = dc.width(b["badge"], 15, key(d, "mono")) + 56
         top = (f'<rect x="{cx}" y="{cy}" width="{bw:.0f}" height="40" rx="20" fill="none" stroke="{t["on_panel"]}" stroke-width="2"/>'
                f'<circle cx="{cx + 22}" cy="{cy + 20}" r="6" fill="{t["on_panel"]}"/>'
@@ -194,12 +187,12 @@ def brand(d, s, t, x, y, w, h, pad, r=0):
         cy += 72
     sizes = (64, 60, 56, 52, 48, 44) if b.get("mark") else (120, 104, 96, 88, 80, 72, 64, 56, 48)
     nz = next(z for z in sizes if dc.width(b["name"], z, key(d, "title")) <= cw)
-    ny = cy + 184 if b.get("mark") else cy + round(nz * 0.88)   # no mark: the ascent box (~0.88 em) starts on the pad
+    ny = cy + 184 if b.get("mark") else cy + round(nz * 0.88)
     edge = (f'<rect x="{x}" y="{y}" width="12" height="{h}" fill="{t["edge"]}"/>'
             f'<rect x="{x + w - 1}" y="{y}" width="1" height="{h}" fill="{t["rule"]}"/>') if t["edge"] and not r else ""
     stroke = f' stroke="{t["rule"]}" stroke-width="2"' if r and t["panel"] == t["bg"] else ""
     return (f'<g data-bg="{t["panel"]}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{t["panel"]}"{stroke}/>{edge}'
-            f'{top}<g data-zone="core">{embed(b.get("mark"), cx, cy, 96)}'   # the badge is support: read second
+            f'{top}<g data-zone="core">{embed(b.get("mark"), cx, cy, 96)}'
             + d.t(cx, ny, b["name"], nz, t["on_panel"], 800, maxw=cw)
             + "".join(d.t(cx, ny + 68 + i * 40, line, 32, t["on_panel"], 500, maxw=cw) for i, line in enumerate(b["promise"]))
             + "</g>"
@@ -241,7 +234,6 @@ def item_row(d, t, x, y, items, maxw, size=24):
     return "".join(out)
 
 
-# ---- layouts: drawn on a DW x DH grid
 
 def columns(d, s, t, DH):
     """Four equal columns beside the brand, a numbered rule over each, the CTA under them."""
@@ -309,7 +301,7 @@ def stairs(d, s, t, DH):
             + d.t(x + TAB + 22, c - 8, " ".join(st["line"]), 18, t["fg2"], 500, maxw=room)
             + (d.t(x + TAB + 22, c + 22, names, 14, t["fg"], 500, mono=True, maxw=room) if names else "")
             + "</g>")
-    out.append(cta(d, s, t, X0, X1, DH - M - 64))   # the floor the stairs land on: full width
+    out.append(cta(d, s, t, X0, X1, DH - M - 64))
     return out
 
 
@@ -321,11 +313,11 @@ def bento(d, s, t, DH):
     TW = (X1 - X0 - G) / 2
     TH = (DH - 2 * M - CH - 2 * G) / 2
     lists = [wrap(", ".join(i["name"] for i in st.get("items", [])), TW - 48, 14, key(d, "mono"), sep=r"[^ ]+ ?") for st in s["steps"]]
-    tall = max(map(len, lists))                    # one divider height for every tile
+    tall = max(map(len, lists))
     for k, st in enumerate(s["steps"]):
         x, y = X0 + (k % 2) * (TW + G), M + (k // 2) * (TH + G)
         first = next((i["icon"] for i in st.get("items", []) if i.get("icon")), None)
-        foot = y + TH - 24 - 20 * (tall - 1)       # the proof sits at the foot of the tile
+        foot = y + TH - 24 - 20 * (tall - 1)
         g = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{TW:.1f}" height="{TH:.1f}" rx="{R}" fill="none" stroke="{t["rule"]}" stroke-width="2"/>',
              d.t(x + 24, y + 40, st["num"], 15, t["fg3"], 500, mono=True),
              d.t(x + 58, y + 42, st["verb"], 32, t["fg"], 800, maxw=TW - 130),
@@ -356,13 +348,13 @@ def stack(d, s, t, DH):
     BW = 416
     out = [brand(d, s, t, 0, 0, BW, DH, M)]
     X0, X1 = BW + 48, DW - M
-    RX, SX = X0 + 34, X0 + 76                  # the request line (room for its label), the layers' left edge
-    GAP, SH, LX = 18, 8, 236                   # gap, depth offset, where the description starts
+    RX, SX = X0 + 34, X0 + 76
+    GAP, SH, LX = 18, 8, 236
     cta_y = DH - M - 64
     BH = (cta_y - 28 - M - 3 * GAP - SH) / 4
     shadow = t.get("shadow", t["rule"])
     acc = t.get("accent", t["fg"])
-    through = s.get("through")                 # optional label along the line: what carries the request
+    through = s.get("through")
     if through:
         ly = M + (cta_y - 28 - M) / 2
         out.append(f'<g data-zone="support" transform="rotate(-90 {RX - 20} {ly:.1f})">'
@@ -386,7 +378,6 @@ def stack(d, s, t, DH):
     return out
 
 
-# ---- cover: title-led, for a blog post or an article (no steps, no CTA)
 
 ROLE = {"title": "arc-800", "text": "arc-500", "strong": "arc-800", "accent": "arc-500", "mono": "jbm-500"}
 
@@ -405,8 +396,8 @@ def mini(kind, x, y, w, h, ink, acc):
     r = lambda a, b, c, e, f=ink, rx=2: f'<rect x="{x + a:.1f}" y="{y + b:.1f}" width="{c:.1f}" height="{e:.1f}" rx="{rx}" fill="{f}"/>'
     o = lambda a, b, c, e, rx=4: (f'<rect x="{x + a:.1f}" y="{y + b:.1f}" width="{c:.1f}" height="{e:.1f}" rx="{rx}" '
                                   f'fill="none" stroke="{ink}" stroke-width="2"/>')
-    out = [r(0, 0, w * .28, h)]                # the brand side, every layout has it
-    R = w * .34                                # where the right side starts
+    out = [r(0, 0, w * .28, h)]
+    R = w * .34
     if kind == "columns":
         cw = (w - R) / 4 - 6
         out += [r(R + i * (cw + 6), 4, cw, 3) + r(R + i * (cw + 6), 14, cw * .8, 8) + r(R + i * (cw + 6), 28, cw * .6, 4, acc)
@@ -433,7 +424,6 @@ def cover(d, s, t, DH):
     c = s["cover"]
     ink, acc = t["fg"], t.get("accent", t["rule"])
     out = []
-    # the motif first, so the text column sits above any overlap
     MX0, MX1, CW, CH = 770, DW - M, 250, 150
     kinds = c.get("motif", [])
     if kinds:
@@ -451,9 +441,8 @@ def cover(d, s, t, DH):
                        f'<rect x="{x:.1f}" y="{y:.1f}" width="{CW}" height="{CH}" rx="6" fill="{t["bg"]}" stroke="{ink}" stroke-width="3"/>'
                        + T(d, s, "mono", x + 16, y + 30, kind, 14, ink)
                        + mini(kind, x + 16, y + 44, CW - 32, CH - 60, ink, acc) + "</g>")
-    # the text column; inset a little because Thai ascenders and Kanit's overhang reach past the box
     TX, TW = M + 8, 652
-    out.append('<g data-zone="support">'           # the kicker is a label, read after the title
+    out.append('<g data-zone="support">'
                + f'<rect x="{TX}" y="{M + 26}" width="28" height="10" fill="{acc}"/>'
                + T(d, s, "strong", TX + 40, M + 40, c["kicker"], 22, ink, maxw=TW - 40) + "</g>")
     lines = c["title"]
@@ -482,12 +471,12 @@ def visual(d, s, t, v, x, y, w, h):
     """The right-hand picture of one step: code lines, a checklist, or a size diagram."""
     ink, acc, out = t["fg"], t.get("accent", t["rule"]), []
     if v["kind"] == "code":
-        top = y + max(0, (h - len(v["lines"]) * 32) / 2)          # centred in the card
+        top = y + max(0, (h - len(v["lines"]) * 32) / 2)
         for i, line in enumerate(v["lines"]):
             out.append(T(d, s, "mono", x, top + 22 + i * 32, line, 18, ink, maxw=w))
     elif v["kind"] == "checks":
         rh = min(72, h / len(v["rows"]))
-        top = y + (h - rh * len(v["rows"])) / 2                    # centred in the card
+        top = y + (h - rh * len(v["rows"])) / 2
         for i, r in enumerate(v["rows"]):
             cy = top + rh * i + rh / 2
             if r["mark"] == "fail":
@@ -498,7 +487,6 @@ def visual(d, s, t, v, x, y, w, h):
                            f'<path d="M{x + 8} {cy:.0f}l6 6l11-12" stroke="{ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
             out.append(T(d, s, "text", x + 48, cy + 8, r["text"], 22, ink, maxw=w - 48))
     elif v["kind"] == "size":
-        # the outer frame is the file, the inner one what the page shows; both labelled
         ow, oh = w, w * 9 / 16
         iw, ih = ow * .44, oh * .44
         oy = y + (h - oh) / 2 + 10
@@ -529,7 +517,6 @@ def step(d, s, t, DH):
     out.append("".join(T(d, s, "text", TX, cy + i * 34, l, 22, t["fg2"], maxw=TW) for i, l in enumerate(st.get("caption", []))))
     if st.get("author"):
         out.append(T(d, s, "mono", TX, DH - M, st["author"], 16, t["fg2"], maxw=TW))
-    # the card
     CX, CY, CW, CH = 620, M + 10, DW - M - 620, DH - 2 * M - 20
     out.append(f'<g data-zone="support"><rect x="{CX + 12}" y="{CY + 12}" width="{CW}" height="{CH}" rx="10" fill="{acc}"/>'
                f'<rect x="{CX}" y="{CY}" width="{CW}" height="{CH}" rx="10" fill="{t["bg"]}" stroke="{ink}" stroke-width="3"/>'
@@ -556,22 +543,19 @@ def showcase(d, s, t, DH):
     cx = DW / 2
     out = ['<g data-zone="support">' + T(d, s, "strong", cx, M + 30, sc["kicker"], 22, t["fg3"], anchor="middle", maxw=DW - 2 * M) + "</g>",
            '<g data-zone="core">' + T(d, s, "title", cx, M + 92, sc["title"], 52, ink, anchor="middle", maxw=DW - 2 * M) + "</g>"]
-    FH = DH - M - 120 - (M + 160)                   # the window fills what the text leaves
+    FH = DH - M - 120 - (M + 160)
     FW = FH * 16 / 9
     fx, fy = cx - FW / 2, M + 120
     out.append(f'<rect x="{fx + 12:.1f}" y="{fy + 12:.1f}" width="{FW:.1f}" height="{FH:.1f}" rx="14" fill="{t.get("shadow", acc)}"/>'
                f'<rect x="{fx:.1f}" y="{fy:.1f}" width="{FW:.1f}" height="{FH:.1f}" rx="14" fill="{t["bg"]}" stroke="{ink}" stroke-width="3"/>')
     img, imgs = sc.get("image"), sc.get("images") or []
     if imgs:
-        # several pages of one work: the first large, the rest stacked beside it, each at its own
-        # proportions (a fixed frame would crop logos and headings off real screenshots)
-        out.pop()                                    # no single window
-        ar = sc.get("aspect", 1.8)                   # width / height of the screenshots
+        out.pop()
+        ar = sc.get("aspect", 1.8)
         G, top = 18, M + 120
-        avail_h = DH - top - 200                     # room below for the caption, tags and author
+        avail_h = DH - top - 200
         rest = len(imgs) - 1
         avail_w = DW - 2 * M
-        # total width = B + G + (B - G * ar * (rest - 1)) / rest, solved for B
         Bw = (avail_w - G + G * ar * (rest - 1) / rest) / (1 + 1 / rest) if rest else avail_w
         B = min(avail_h * ar, Bw)
         bh = B / ar
@@ -599,7 +583,6 @@ def showcase(d, s, t, DH):
                    + T(d, s, "title", cx, fy + FH / 2 + 4, sc.get("placeholder", "Coming soon"), 56, ink, anchor="middle", maxw=FW - 80)
                    + T(d, s, "text", cx, fy + FH / 2 + 50, sc.get("placeholder_note", ""), 22, t["fg2"], anchor="middle", maxw=FW - 80))
     if sc.get("client"):
-        # who the work was for: a sticker on the work's top-left corner, in the CTA colours
         cl = sc["client"]
         lx, ly = (lx, ly) if imgs else (fx, fy)
         lab = cl.get("label", "ผลงานสำหรับ")
@@ -659,7 +642,7 @@ def _aspect(path):
         w, h = int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
         return w / h
     i = 2
-    while i < len(b) - 9:                       # JPEG: walk the markers to the first SOF
+    while i < len(b) - 9:
         if b[i] != 0xFF:
             i += 1
             continue
@@ -672,7 +655,6 @@ def _aspect(path):
 
 
 FLOW_ICONS = {
-    # line icons in a 48 x 48 box, centred on (0, 0); drawn in one colour
     "chat": 'M-17 -15H17Q21 -15 21 -11V7Q21 11 17 11H-3L-13 19V11H-17Q-21 11 -21 7V-11Q-21 -15 -17 -15Z|c-9 -2|c0 -2|c9 -2',
     "brief": 'M-15 -20H9L17 -12V20H-15Z|M9 -20V-12H17|M-8 -4H10|M-8 4H10|M-8 12H4',
     "build": 'M-21 -16H21V10H-21Z|M-6 20H6|M0 10V20|M-6 -9L-12 -3L-6 3|M6 -9L12 -3L6 3',
@@ -754,7 +736,7 @@ def orbit(d, s, t, DH):
     out = [f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{acc}" stop-opacity=".28"/>'
            f'<stop offset="1" stop-color="{acc}" stop-opacity="0"/></radialGradient></defs>'
            f'<ellipse cx="{cx}" cy="{cy}" rx="330" ry="230" fill="url(#glow)"/>']
-    for k, a in ((1.0, .55), (1.32, .22), (1.7, .1)):         # the orbit and two fainter rings beyond it
+    for k, a in ((1.0, .55), (1.32, .22), (1.7, .1)):
         out.append(f'<ellipse cx="{cx}" cy="{cy}" rx="{rx * k:.0f}" ry="{ry * k:.0f}" fill="none" stroke="{t["rule"]}" '
                    f'stroke-width="1.6" stroke-dasharray="3 9" opacity="{a}"/>')
     if ob.get("circuits"):
@@ -762,9 +744,8 @@ def orbit(d, s, t, DH):
     nodes = ob["nodes"]
     angles = ob.get("angles") or [180 + i * (360 - 100) / (len(nodes) - 1) for i in range(len(nodes))]
     pos = [(cx + rx * math.cos(math.radians(a)), cy + ry * math.sin(math.radians(a))) for a in angles]
-    for (x, y) in pos:                                          # spokes first, under everything
+    for (x, y) in pos:
         out.append(f'<path d="M{cx} {cy}L{x:.1f} {y:.1f}" stroke="{acc}" stroke-width="1.6" opacity=".35"/>')
-    # the centre: name, tagline, facts
     nz = 150
     out.append('<g data-zone="core">' + T(d, s, "title", cx, cy + 22, ob["name"], nz, ink, anchor="middle") + "</g>")
     out.append('<g data-zone="support">'
@@ -774,7 +755,6 @@ def orbit(d, s, t, DH):
         cw = dc.width(ob["chip"], 18, key(d, "strong")) + 48
         out.append(f'<g data-zone="support" data-bg="{t["cta"]}"><rect x="{cx - cw / 2:.1f}" y="{cy - 150}" width="{cw:.1f}" height="40" rx="20" fill="{t["cta"]}"/>'
                    + T(d, s, "strong", cx, cy - 124, ob["chip"], 18, t["on_cta"], anchor="middle") + "</g>")
-    # the nodes: an icon disc, the label, the platform's own skill names under it
     for (x, y), nd in zip(pos, nodes):
         lw = max(dc.width(nd["label"], 20, key(d, "strong")), dc.width(nd.get("sub", ""), 14, key(d, "mono"))) + 70
         bx, by = x - lw / 2, y - 30
@@ -783,12 +763,11 @@ def orbit(d, s, t, DH):
                    f'<circle cx="{bx + 30:.1f}" cy="{y:.1f}" r="22" fill="{acc}"/>' + flow_icon(nd["icon"], bx + 30, y, t["bg"], 0.62)
                    + T(d, s, "strong", bx + 60, y - 2, nd["label"], 20, ink)
                    + (T(d, s, "mono", bx + 60, y + 18, nd["sub"], 14, t["fg2"]) if nd.get("sub") else "") + "</g>")
-    if ob.get("cat") is not None:                            # a cat sitting on top of one node's card
+    if ob.get("cat") is not None:
         i = ob["cat"]["node"]
         (x, y), nd = pos[i], nodes[i]
         lw = max(dc.width(nd["label"], 20, key(d, "strong")), dc.width(nd.get("sub", ""), 14, key(d, "mono"))) + 70
         out.append(cat(x - lw / 2 + lw * ob["cat"].get("at", 0.75), y - 30, t, ob["cat"].get("scale", 0.8), ob["cat"].get("flip", False)))
-    # desktop-only corners: who, availability, where to hire
     if ob.get("top_left"):
         out.append(T(d, s, "mono", M, M + 10, ob["top_left"], 18, t["fg2"]))
     if ob.get("badge"):
@@ -819,13 +798,13 @@ def halo(d, s, t, DH):
                    f'stroke-width="{2.5 if r == 130 else 1.6}" stroke-dasharray="{dash}" opacity="{a}"/>')
     if hl.get("hub_mark"):
         out.append('<g data-zone="support">' + T(d, s, "title", hx, hy + 26, hl["hub_mark"], 72, ink, anchor="middle") + "</g>")
-    for nd in hl["nodes"]:                                   # icon discs on the rings, a label under each
+    for nd in hl["nodes"]:
         r, ang = nd["ring"], math.radians(nd["angle"])
         x, y = hx + r * math.cos(ang), hy + r * math.sin(ang)
         out.append(f'<g data-zone="support"><circle cx="{x:.1f}" cy="{y:.1f}" r="34" fill="{t["bg"]}" stroke="{acc}" stroke-width="2.5"/>'
                    f'<circle cx="{x:.1f}" cy="{y:.1f}" r="27" fill="{acc}"/>' + flow_icon(nd["icon"], x, y, t["bg"], 0.78)
                    + T(d, s, "strong", x, y + 58, nd["label"], 18, ink, anchor="middle", maxw=190) + "</g>")
-    L = hl["left"]                                           # name, tagline, site
+    L = hl["left"]
     out.append('<g data-zone="core">' + T(d, s, "title", M + 8, L.get("y", 250), L["name"], 112, ink) + "</g>")
     out.append('<g data-zone="support">' + "".join(T(d, s, "strong", M + 8, L.get("y", 250) + 52 + i * 36, l, 26, ink, maxw=400)
                                                     for i, l in enumerate(L["tagline"])) + "</g>")
@@ -834,7 +813,7 @@ def halo(d, s, t, DH):
         sw = dc.width(L["site"], 20, key(d, "strong")) + 44
         out.append(f'<g data-zone="support" data-bg="{t["cta"]}"><rect x="{M + 8}" y="{sy}" width="{sw:.1f}" height="44" rx="22" fill="{t["cta"]}"/>'
                    + T(d, s, "strong", M + 30, sy + 29, L["site"], 20, t["on_cta"]) + "</g>")
-    R = hl["right"]                                          # one big number and what it means
+    R = hl["right"]
     rx = DW - M - 8
     out.append('<g data-zone="support">' + T(d, s, "title", rx, R.get("y", 250), R["big"], 112, acc, anchor="end")
                + "".join(T(d, s, "strong", rx, R.get("y", 250) + 44 + i * 32, l, 22, ink, anchor="end", maxw=360)
@@ -858,7 +837,7 @@ def hook(d, s, t, DH):
     ink, acc = t["fg"], t.get("accent", t["rule"])
     TX, TW = M + 8, 560
     out = ['<g data-zone="support">' + T(d, s, "strong", TX, M + 40, hk["kicker"], 24, t["fg3"], maxw=TW) + "</g>"]
-    start = len(out) - 1                     # the text block, centred vertically once its height is known
+    start = len(out) - 1
     fam, w = key(d, "title").rsplit("-", 1)
     tz = next(z for z in (96, 88, 80, 72, 64, 56) if all(dc.width(l, z, f"{fam}-{w}") <= TW for l in hk["title"]))
     lh = round(tz * 1.15)
@@ -884,14 +863,12 @@ def hook(d, s, t, DH):
     else:
         bottom = cy + len(hk.get("checks", [])) * 52
     top = M + 12
-    # the workflow strip sits above the footer; everything else centres in the space above it
     flow = hk.get("flow")
     area = DH - 40 - (190 if flow else 0)
     dy = (area - (bottom - top)) / 2 - top
     out[start:] = [f'<g transform="translate(0 {dy:.1f})">' + "".join(out[start:]) + "</g>"]
     if hk.get("author"):
         out.append(T(d, s, "mono", TX, DH - M, hk["author"], 18, t["fg2"], maxw=TW))
-    # the proof: real work in a browser window, vertically centred on the right
     BX, BW = TX + TW + 56, DW - M - (TX + TW + 56)
     frame, fh = browser(0, 0, BW, hk.get("image"), t, "hookshot")
     by = (area - fh) / 2 + 10
@@ -919,12 +896,12 @@ def pointer(cx, cy, w, h, tx, ty, fill, dark):
     """A bent arrow from a callout plate's edge to the prop it names (the level bar to its enemy, the price
     to the key): a callout that floats free of its prop reads as UI, not as part of the scene."""
     import math
-    sx, sy = min(max(tx, cx - w / 2), cx + w / 2), min(max(ty, cy - h / 2), cy + h / 2)   # nearest point on the plate
+    sx, sy = min(max(tx, cx - w / 2), cx + w / 2), min(max(ty, cy - h / 2), cy + h / 2)
     dx, dy = tx - sx, ty - sy
     n = math.hypot(dx, dy) or 1
     ux, uy = dx / n, dy / n
-    mx, my = (sx + tx) / 2 - uy * n * 0.25, (sy + ty) / 2 + ux * n * 0.25    # bend a quarter of the length sideways
-    hx, hy = tx - ux * 26, ty - uy * 26                                       # the shaft stops where the head starts
+    mx, my = (sx + tx) / 2 - uy * n * 0.25, (sy + ty) / 2 + ux * n * 0.25
+    hx, hy = tx - ux * 26, ty - uy * 26
     head = f"{tx:.1f},{ty:.1f} {hx - uy * 18:.1f},{hy + ux * 18:.1f} {hx + uy * 18:.1f},{hy - ux * 18:.1f}"
     shaft = f'M{sx:.1f} {sy:.1f} Q{mx:.1f} {my:.1f} {hx:.1f} {hy:.1f}'
     return (f'<g aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'
@@ -949,7 +926,6 @@ def keyart(d, s, t, DH):
     left = ka.get("title_at", "top-center") == "top-left"
     TW = 560 if left else 760
     fk = key(d, "title")
-    # title_max caps the size: the scene, not the name, should be the first thing seen (the critic checks)
     tz = next((z for z in (100, 92, 84, 76, 68, 64, 56) if z <= ka.get("title_max", 100)
                and all(dc.width(l, z, fk) <= TW for l in lines)), None)
     assert tz, f"title {lines} does not fit {TW}px at 56px: shorten it or break the line"
@@ -963,7 +939,6 @@ def keyart(d, s, t, DH):
         side += [T(d, s, "title", x, y + k * 2, l, tz, dark, anchor=anchor) for k in range(depth, 0, -1)]
         face.append(T(d, s, "title", x, y, l, tz, fills[i % 2], anchor=anchor, maxw=TW))
     sw = f'stroke="{dark}" stroke-width="{stroke}" stroke-linejoin="round" paint-order="stroke"'
-    # ponytail: contrast is measured against the outline, the only colour sure to sit behind the letters
     out.append(f'<g data-zone="decor" aria-hidden="true" {sw}>' + "".join(side) + "</g>")
     out.append(f'<g data-zone="core" data-bg="{dark}" {sw}>' + "".join(face) + "</g>")
     if ka.get("kicker"):
@@ -972,15 +947,14 @@ def keyart(d, s, t, DH):
         kw = dc.width(ka["kicker"], kz, key(d, "strong")) + 56
         kx = M + notch if left else DW / 2 - kw / 2
         pts = [(kx - notch, ky), (kx + kw + notch, ky), (kx + kw, ky + rh / 2), (kx + kw + notch, ky + rh),
-               (kx - notch, ky + rh), (kx, ky + rh / 2)]          # a ribbon with swallowtail ends
+               (kx - notch, ky + rh), (kx, ky + rh / 2)]
         out.append(f'<g data-zone="support" data-bg="{t["cta"]}">'
                    f'<polygon points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}" fill="{t["cta"]}" '
                    f'stroke="{dark}" stroke-width="4" stroke-linejoin="round"/>'
                    + T(d, s, "strong", kx + kw / 2, ky + rh / 2 + kz * 0.36, ka["kicker"], kz, t["on_cta"], anchor="middle")
                    + "</g>")
-    # callout type is 28px on the 1280 grid (42px at 1920, about 9px at phone width): smaller is lost at 400px
     for i, c in enumerate(ka.get("callouts", [])):
-        cx, cy = c["x"] * DW, c["y"] * DH                     # the callout's centre, as fractions of the scene
+        cx, cy = c["x"] * DW, c["y"] * DH
         if c["kind"] == "bar":
             bw = 170
             w, h = bw + 36, 86
@@ -1003,13 +977,11 @@ def keyart(d, s, t, DH):
 
 
 LAYOUTS["keyart"] = keyart
-BRAND_LEFT = ("columns", "rail", "stairs", "stack")    # layouts whose brand panel runs from x = 0
+BRAND_LEFT = ("columns", "rail", "stairs", "stack")
 
 
 def build(s, layout, style):
     W, H = s["size"]
-    # "content_ratio": [4, 3] draws everything inside the centred 4:3 area of the canvas, for places
-    # that crop the image (Fastwork's service card shows a 4:3 centre crop of a 16:9 upload)
     ratio = s.get("content_ratio")
     CW = round(H * ratio[0] / ratio[1]) if ratio else W
     assert CW <= W, f"content_ratio {ratio} is wider than the {W}x{H} canvas"
@@ -1021,8 +993,6 @@ def build(s, layout, style):
     d = dc.Doc()
     d.fonts = s.get("fonts", {})
     if d.fonts:
-        # layouts written for Archivo / JetBrains Mono call d.t directly; with "fonts" set, map those calls
-        # to roles by weight (mono, bold = title, regular = text) so Thai text gets a Thai family
         plain = d.t
         def themed(x, y, text, size, fill, w=500, mono=False, family=None, **kw):
             if family:
@@ -1076,14 +1046,10 @@ def build(s, layout, style):
 def jobs(s, picked=()):
     """(spec, layout, style, file prefix) for every image a spec makes."""
     if "pages" in s:
-        # a post: every page names its layout; "render" lists the styles (a page may override it)
         return [(dict(s, **pg), pg["layout"], st, pg["id"]) for pg in s["pages"]
                 for st in pg.get("render", s["render"])]
     if "keyart" in s:
-        # a thumbnail set: one image per variant row, each its own scene and ribbon (Roblox tests 2-5 at once)
         ka = s["keyart"]
-        # a callout with `only` set belongs to those variants, space-separated (no key price in the summit scene)
-        # a variant aimed at another motivation may promise another goal (`goal` column), so its critic scores that
         return [(dict(s, keyart=dict(ka, art=v.get("art") or ka["art"], kicker=v.get("kicker") or ka["kicker"],
                                      goal=v.get("goal") or ka["goal"], loop=v.get("loop") or ka["loop"],
                                      callouts=[c for c in ka["callouts"] if not c.get("only") or v["id"] in c["only"].split()])),
@@ -1107,7 +1073,7 @@ def selftest():
              fonts={"title": "kanit-700", "strong": "anuphan-700", "text": "anuphan-500", "accent": "mali-600"})
     svg = build(c, "cover", "flat")
     import xml.dom.minidom
-    xml.dom.minidom.parseString(svg)            # every layout must be well-formed XML
+    xml.dom.minidom.parseString(svg)
     assert "@font-face{font-family:kanit" in svg and 'data-zone="decor"' in svg, "cover: Thai fonts and decor zone"
     from fontTools.ttLib import TTFont
     import base64, io, re as _re
@@ -1124,7 +1090,7 @@ def selftest():
                                                 "tags": ["Cloud"], "author": "a"})
     assert "Coming soon" in build(sh, "showcase", "flat")
     import tempfile, struct, zlib
-    png = tempfile.NamedTemporaryFile(suffix=".png", delete=False)    # a 2x1 PNG, enough to embed
+    png = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
     raw = b"\x00" + b"\xff\x00\x00" * 2
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
     png.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 1, 8, 2, 0, 0, 0))
@@ -1185,7 +1151,7 @@ if __name__ == "__main__":
         ap.error("give a spec file or --selftest")
     s = load(a.spec)
     for spec, layout, style, pid in jobs(s, a.variants):
-        for W, H in spec.get("sizes") or [spec["size"]]:   # one spec, several placements (OG card, 16:9 post)
+        for W, H in spec.get("sizes") or [spec["size"]]:
             spec = dict(spec, size=[W, H])
             path = os.path.join(s["_dir"], f"{pid or layout}-{style}-{W}x{H}.svg")
             with open(path, "w", encoding="utf-8") as fh:

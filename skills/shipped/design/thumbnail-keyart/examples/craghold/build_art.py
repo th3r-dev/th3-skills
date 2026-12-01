@@ -61,20 +61,20 @@ def pine(x, y, s, dark="#24492F", light="#2F6140"):
 
 def bridge():
     """The stone walkway from the bottom-left corner to the gate: the leading line into the goal."""
-    near, far = (0, 1080, 1180, 1080), (1330, 792, 1660, 792)     # left, y, right, y
+    near, far = (0, 1080, 1180, 1080), (1330, 792, 1660, 792)
     out = [f'<polygon points="0,1080 {near[2]},1080 {far[2]},{far[1]} {far[0]},{far[1]}" fill="#9A9EA6"/>',
            f'<polygon points="0,1080 {far[0]},{far[1]} {far[0]},{far[1] + 30} 0,1110" fill="#5B5F67"/>']
-    for i in range(1, 9):                       # rows of stones, closer together toward the gate
+    for i in range(1, 9):
         t = 1 - (1 - i / 9) ** 1.6
         y = 1080 + (far[1] - 1080) * t
         xl = near[0] + (far[0] - near[0]) * t
         xr = near[2] + (far[2] - near[2]) * t
         out.append(f'<line x1="{xl:.0f}" y1="{y:.0f}" x2="{xr:.0f}" y2="{y:.0f}" stroke="#6D7178" stroke-width="{4 - 2.5 * t:.1f}"/>')
-    for j in range(1, 6):                       # joints along the walk, converging on the gate
+    for j in range(1, 6):
         f = j / 6
         out.append(f'<line x1="{near[0] + (near[2] - near[0]) * f:.0f}" y1="1080" x2="{far[0] + (far[2] - far[0]) * f:.0f}" '
                    f'y2="{far[1]}" stroke="#6D7178" stroke-width="2.5"/>')
-    for x0, x1 in ((0, far[0]), (near[2], far[2])):           # snow drifted against both kerbs
+    for x0, x1 in ((0, far[0]), (near[2], far[2])):
         out.append(f'<line x1="{x0}" y1="1080" x2="{x1}" y2="{far[1]}" stroke="#F4F8FC" stroke-width="16" stroke-linecap="round"/>')
     return "".join(out)
 
@@ -82,7 +82,6 @@ def bridge():
 def gate(cx=1495, base=792):
     """Two stone pillars, a lintel, a dark arch lit from inside, a torch on each pillar."""
     pw, ph, gw = 86, 330, 220
-    # the arch is near-black so the key is the brightest thing on screen; a lit arch competes with it
     out = ['<radialGradient id="glow" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#3A1A12"/>'
            '<stop offset="1" stop-color="#0B0607"/></radialGradient>']
     out.append(f'<path d="M{cx - gw / 2} {base} V{base - ph + 110} A{gw / 2} {gw / 2} 0 0 1 {cx + gw / 2} {base - ph + 110} '
@@ -126,17 +125,16 @@ def blocky(x, y, s, skin, shirt, pants, flip=False, hood=None, eyes="#1B1B1B", r
         r = f' transform="rotate({rot * k} {x + (px + ox) * s * k} {y + (py + oy) * s})"' if rot else ""
         x0 = x + (px if not flip else -px - w) * s
         g = f'<rect x="{x0:.0f}" y="{y + py * s:.0f}" width="{w * s:.0f}" height="{h * s:.0f}" fill="{fill}" stroke="#1C1A1A" stroke-width="{5 * s:.1f}"{r}/>'
-        if rim:                                   # a warm rim on the side facing the gate's light
+        if rim:
             rx = x0 + (w * s - 7 * s if not flip else 0)
             g += f'<rect x="{rx:.0f}" y="{y + py * s + 5 * s:.0f}" width="{7 * s:.0f}" height="{h * s - 10 * s:.0f}" fill="#FFD9A0" opacity=".55"{r}/>'
         return g
-    out = [part(-34, -330, 62, 150, shirt, rot=40 * run, ox=31, oy=10, rim=False),     # back arm, swung back
-           part(-30, -175, 66, 175, pants, rot=-32 * run, ox=33, oy=0, rim=False),     # back leg
-           part(-62, -340, 124, 170, shirt),                                           # torso
+    out = [part(-34, -330, 62, 150, shirt, rot=40 * run, ox=31, oy=10, rim=False),
+           part(-30, -175, 66, 175, pants, rot=-32 * run, ox=33, oy=0, rim=False),
+           part(-62, -340, 124, 170, shirt),
            f'<rect x="{x - 62 * s:.0f}" y="{y - 205 * s:.0f}" width="{124 * s:.0f}" height="{18 * s:.0f}" fill="#3A2618"/>',
-           part(-36, -175, 66, 175, pants, rot=30 * run, ox=33, oy=0)]                 # front leg
-    out.append(part(-52, -450, 104, 104, skin))                                        # head
-    # the face carries the emotion at phone size: big eyes, brows angled in, gritted teeth
+           part(-36, -175, 66, 175, pants, rot=30 * run, ox=33, oy=0)]
+    out.append(part(-52, -450, 104, 104, skin))
     ex = x + (4 if not flip else -50) * s
     L = lambda a, b, c, e, w: f'<line x1="{ex + a * s:.0f}" y1="{y + b * s:.0f}" x2="{ex + c * s:.0f}" y2="{y + e * s:.0f}" stroke="#1C1A1A" stroke-width="{w * s:.1f}" stroke-linecap="round"/>'
     out.append(f'<rect x="{ex:.0f}" y="{y - 420 * s:.0f}" width="{18 * s:.0f}" height="{24 * s:.0f}" fill="{eyes}"/>'
@@ -152,8 +150,7 @@ def blocky(x, y, s, skin, shirt, pants, flip=False, hood=None, eyes="#1B1B1B", r
                    f'H{hx + 26 * s:.0f} V{y - 346 * s:.0f}Z" {st}/>'
                    f'<path d="M{hx + 10 * s:.0f} {y - 352 * s:.0f} L{hx - 150 * s:.0f} {y - 380 * s:.0f} '
                    f'L{hx - 130 * s:.0f} {y - 348 * s:.0f} L{hx + 10 * s:.0f} {y - 326 * s:.0f}Z" {st}/>')
-    out.append(part(26, -330, 62, 150, shirt if hood else skin, rot=reach * run, ox=31, oy=10))   # front arm (reach: -70 forward, -140 up)
-    # the hand: the arm's far end, rotated about the shoulder like the arm itself (a prop placed by eye floats)
+    out.append(part(26, -330, 62, 150, shirt if hood else skin, rot=reach * run, ox=31, oy=10))
     a = math.radians(reach * run * k)
     sx, sy = x + 57 * s * k, y - 320 * s
     hand = (sx - 135 * s * math.sin(a), sy + 135 * s * math.cos(a))
@@ -205,9 +202,9 @@ def animal(x, y, s, kind):
     body, head, nose = (("#F2A7B5", "#F2A7B5", "#E07C92") if kind == "pig" else ("#F4F4F0", "#F4F4F0", "#F2A7B5"))
     bw, bh = (120, 70) if kind == "pig" else (150, 84)
     out = [f'<rect x="{x + dx * s:.0f}" y="{y - 30 * s:.0f}" width="{16 * s:.0f}" height="{30 * s:.0f}" fill="{body}" {o}/>'
-           for dx in (8, 34, bw - 52, bw - 26)]                                                      # legs
+           for dx in (8, 34, bw - 52, bw - 26)]
     out.append(f'<rect x="{x:.0f}" y="{y - (30 + bh) * s:.0f}" width="{bw * s:.0f}" height="{bh * s:.0f}" fill="{body}" {o}/>')
-    if kind == "cow":                                                                                 # patches
+    if kind == "cow":
         out += [f'<rect x="{x + px * s:.0f}" y="{y - (30 + bh - py) * s:.0f}" width="{w * s:.0f}" height="{h * s:.0f}" fill="#1C1A1A"/>'
                 for px, py, w, h in ((30, 10, 36, 26), (90, 34, 30, 30), (60, 56, 22, 18))]
     hx, hy = x - 44 * s, y - (30 + bh + 14) * s
@@ -231,12 +228,11 @@ def pen(x0, x1, y):
 
 def scene(variant, seed=7):
     rnd = random.Random(seed)
-    sunrise = variant == "summit"               # the summit is its own moment: dawn on the peak, not the dungeon's noon
+    sunrise = variant == "summit"
     sky = (('#33397F', '.45', '#E7836C', '#FFE2B5') if sunrise else ('#2F63C4', '.55', '#9CC3E8', '#E6F0F8'))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
            f'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky[0]}"/>'
            f'<stop offset="{sky[1]}" stop-color="{sky[2]}"/><stop offset="1" stop-color="{sky[3]}"/></linearGradient>'
-           # haze: soft stops at both ends, or the band draws a hard shelf across the sky
            '<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>'
            '<stop offset=".5" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
            '<radialGradient id="sun" cx=".18" cy=".08" r=".45"><stop offset="0" stop-color="#FFF8E0" stop-opacity=".95"/>'
@@ -247,7 +243,7 @@ def scene(variant, seed=7):
            '<stop offset="1" stop-color="#FFC060" stop-opacity="0"/></linearGradient></defs>',
            f'<rect width="{W}" height="{H}" fill="url(#sky)"/>' + ('' if sunrise else f'<rect width="{W}" height="{H}" fill="url(#sun)"/>')]
     crag_peak = (1580, 230, 420) if sunrise else (1500, 150, 430)
-    if sunrise:                                  # the sun just behind the peak: the rim light that makes it the goal
+    if sunrise:
         out.append('<circle cx="1640" cy="300" r="150" fill="#FFF2C8" opacity=".55"/><circle cx="1640" cy="300" r="95" fill="#FFF6DA"/>')
     far = ridge([(420, 250, 420), (980, 360, 360), (1560, 420, 380)], 820)
     rock = (("#A79BCB", "#C3B8E0", "#F6E9F0", "#D8C7DE"), ("#5A5C96", "#7779B2", "#FBE7DA", "#D9C3D0")) if sunrise else \
@@ -259,29 +255,28 @@ def scene(variant, seed=7):
     out.append('<rect x="0" y="760" width="1920" height="140" fill="url(#haze)" opacity=".6"/>')
     trees = ((1840, 1.3),) if variant == "loop" else ((60, 1.35), (170, 1.05), (1840, 1.3))
     out += [pine(x, 900 + rnd.randint(-10, 10), s) for x, s in trees] + [bridge()]
-    if variant == "loop":                        # the farm: where every run starts and you level up to 10
+    if variant == "loop":
         out.extend(['<polygon points="0,812 600,836 600,968 0,1092" fill="#86AE63"/>'
                     '<polygon points="0,812 600,836 600,846 0,824" fill="#F4F8FC"/>',
                     pen(20, 560, 935), animal(110, 990, 1.0, "pig") + animal(330, 975, 0.95, "cow")])
     if variant in ("dungeon", "loop"):
         out.append(gate())
-        out.append('<polygon points="1395,792 1595,792 1250,1080 600,1080" fill="url(#spill)"/>')   # the key's light down the bridge
+        out.append('<polygon points="1395,792 1595,792 1250,1080 600,1080" fill="url(#spill)"/>')
         out.append(key(1495, 610, 1.4))
-        # the first enemy, between the hero and the gate and facing him: the fight is the loop
         out.append(blocky(1270, 905, 0.95, "#6FAE4E", "#5B4A36", "#3E4A3A", flip=True, eyes="#FF3B30", run=0.7)[0])
-    else:                                       # a path cut up the slope from the bridge's end to the flag
+    else:
         top = min(y for x, y in mid if 1550 <= x <= 1610)
         out.append(switchback(1490, 800, 1580, top + 6, legs=6, swing=120))
         out.append(flag(1580, top))
-    up = variant == "summit"                     # on the summit he points the blade at the flag: the eye follows it
+    up = variant == "summit"
     hero, hand = blocky(900, 1075, 1.4, "#E8B98A", "#6B4A2F", "#3F5A3A", hood="#2F6FD0", reach=-140 if up else -70)
     out.append(hero)
     out.append(sword(*hand, 1.25, angle=-50 if up else -24))
-    if variant in ("dungeon", "loop"):                    # where the blade meets the enemy: a spark and the gold it drops
-        out.append(spark(1236, 648, 50))          # on the chest, clear of the face that sells the threat
+    if variant in ("dungeon", "loop"):
+        out.append(spark(1236, 648, 50))
         out += [coin(cx, cy, r) for cx, cy, r in ((1080, 520, 20), (1135, 475, 17), (1190, 505, 22), (1050, 585, 15))]
     out += [f'<rect x="{rnd.randint(0, W)}" y="{rnd.randint(0, H)}" width="{z}" height="{z}" fill="#FFFFFF" opacity=".85"/>'
-            for z in (rnd.choice((4, 6, 8)) for _ in range(70))]                                           # falling snow
+            for z in (rnd.choice((4, 6, 8)) for _ in range(70))]
     out.append(f'<rect width="{W}" height="{H}" fill="url(#vignette)"/></svg>')
     return "".join(out)
 

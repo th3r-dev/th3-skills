@@ -226,5 +226,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except ValueError as exc:  # a path outside the working folder: a clear message, not a traceback
+    except ValueError as exc:
         sys.exit(f"error: {exc}")

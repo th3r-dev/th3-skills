@@ -25,13 +25,9 @@ import re
 import sys
 from collections import defaultdict
 
-# "round 4", "Round 10", "round10"
 ROUND = re.compile(r"\bround\s*(\d{1,3})\b", re.I)
-# "PR 791 r9", "PR 791 r10"
 PR_ROUND = re.compile(r"\bPR\s*\d+\s*r(\d{1,3})\b", re.I)
-# "#791", "(found in #865)"
 CITATION = re.compile(r"#(\d{1,6})\b")
-# the first integer in a milestone title: "M2 the full mountain" -> 2, "Phase 3" -> 3
 MILESTONE_N = re.compile(r"(\d{1,3})")
 
 MAX_ROUNDS = 3
@@ -173,7 +169,7 @@ FIXTURE = [
 
 def selftest() -> int:
     rounds = check_rounds(FIXTURE)
-    assert len(rounds) == 3, rounds                     # round 4, round 6, r10
+    assert len(rounds) == 3, rounds
     assert any("round 10" in r for r in rounds), rounds
     cites = check_citations(FIXTURE)
     assert len(cites) == 1 and "#1 has 3 follow-up" in cites[0], cites

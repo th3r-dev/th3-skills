@@ -21,7 +21,6 @@ import random
 import re
 import sys
 
-# ---------------------------------------------------------------- token banks
 
 GIVEN_MARKERS = [
     "ทดสอบ",
@@ -53,7 +52,6 @@ ROLES = [
     "ผู้ใช้ทั่วไป",
 ]
 
-# (title, given-name suffix) — suffix is appended to the marker
 TITLES = [
     ("นาย", "ชาย"),
     ("นาง", "หญิง"),
@@ -86,7 +84,6 @@ def to_thai_digits(s):
     return "".join(THAI_DIGITS[int(c)] if c.isdigit() else c for c in str(s))
 
 
-# ------------------------------------------------------------------ edge cases
 
 EDGE_CASES = [
     ("ก", "ข", "minimum length — single character each"),
@@ -108,7 +105,6 @@ EDGE_CASES = [
 ]
 
 
-# ------------------------------------------------------- national ID utilities
 
 
 def id_check_digit(first12):
@@ -141,7 +137,6 @@ def format_id(d):
     return "{} {} {} {} {}".format(d[0], d[1:5], d[5:10], d[10:12], d[12])
 
 
-# ----------------------------------------------------------------- generation
 
 
 def gen_people(count, rng, use_roles=False, use_titles=False,
@@ -198,7 +193,6 @@ def gen_edge_cases():
     ]
 
 
-# -------------------------------------------------------------------- output
 
 
 def emit_table(rows):
@@ -222,7 +216,6 @@ def _dwidth(s):
 
 def _combining(ch):
     o = ord(ch)
-    # Thai above/below vowels and tone marks, plus ZWSP
     return (o == 0x0E31 or 0x0E34 <= o <= 0x0E3A or 0x0E47 <= o <= 0x0E4E
             or o == 0x200B)
 
@@ -245,9 +238,6 @@ def emit_csv(rows):
     return buf.getvalue().rstrip("\n")
 
 
-# A SQL identifier: a bare name, or schema-qualified. Anything else is
-# rejected rather than escaped — this tool builds statements as text, so the
-# table name must never be able to carry syntax of its own.
 SQL_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$")
 
 
@@ -282,8 +272,7 @@ def emit_sql(rows, table):
     lines = []
     for r in rows:
         vals = ", ".join(quote_sql_literal(r.get(c, "")) for c in cols)
-        # Identifiers are validated above and values are quoted literals.
-        stmt = "INSERT INTO {} ({}) VALUES ({});".format(table, col_list, vals)  # noqa: S608  # nosec B608  # NOSONAR - identifiers validated, values quoted
+        stmt = "INSERT INTO {} ({}) VALUES ({});".format(table, col_list, vals)  # noqa: S608
         lines.append(stmt)
     return "\n".join(lines)
 
@@ -291,7 +280,6 @@ def emit_sql(rows, table):
 EMITTERS = {"table": emit_table, "json": emit_json, "csv": emit_csv}
 
 
-# ---------------------------------------------------------------------- main
 
 
 def main(argv=None):
@@ -321,13 +309,7 @@ def main(argv=None):
                    help="emit the QA stress-test set instead of normal names")
     args = p.parse_args(argv)
 
-    # A seedable PRNG is the correct choice here, not a weakness. Everything
-    # this tool emits is deliberately fake and deliberately public, and
-    # `--seed` exists so regenerating a fixture produces a stable diff rather
-    # than churn. `secrets` would make that impossible and protects nothing:
-    # there is no secret to protect in a row that announces itself as a test
-    # record. Security scanners flag the import on sight, hence the markers.
-    rng = random.Random(args.seed)  # noqa: S311  # nosec B311  # NOSONAR - mock data
+    rng = random.Random(args.seed)  # noqa: S311
 
     if args.edge_cases:
         rows = gen_edge_cases()
@@ -342,7 +324,7 @@ def main(argv=None):
         try:
             out = emit_sql(rows, args.table)
         except ValueError as exc:
-            p.error(str(exc))  # exits 2 with a clean message, no traceback
+            p.error(str(exc))
         print(out)
     else:
         print(EMITTERS[args.format](rows))

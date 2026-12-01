@@ -86,7 +86,6 @@ def score(strings, read, beats):
 
 def ask(messages, model, key):
     body = json.dumps({"model": model, "messages": messages, "temperature": 0}).encode()
-    # a named client: Cloudflare-fronted gateways (Tokenme among them) refuse urllib's default signature, error 1010
     req = urllib.request.Request(f"{BASE}/chat/completions", body, {"Content-Type": "application/json",
                                  "Authorization": f"Bearer {key}", "User-Agent": "th3-skills-keyart-critic/1.0"})
     try:
@@ -94,13 +93,13 @@ def ask(messages, model, key):
             text = json.load(r)["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as e:
         sys.exit(f"critic endpoint {e.code}: {e.read()[:200]!r} (NOT ASSESSED)")
-    m = re.search(r"\{.*\}", text, re.S)                 # models wrap JSON in prose or fences
+    m = re.search(r"\{.*\}", text, re.S)
     assert m, f"no JSON in the critic's answer: {text[:200]!r}"
     return json.loads(m.group(0))
 
 
 def selftest():
-    os.chdir(os.path.join(HERE, ".."))       # the guard below admits paths inside the working directory only
+    os.chdir(os.path.join(HERE, ".."))
     try:
         inside_cwd("/etc/hosts")
         raise AssertionError("a path outside the working directory must be refused")

@@ -1,8 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma. Read-only.
-// Rule check: a component exists to be used. Counts the instances of every local component (per variant) on the
-// design pages and lists the ones nothing uses yet, so they get swapped in (swap.js) or removed, never left idle.
-// P: pages? (ids to count instances on; default every page except the one holding the component), section? (only
-//    components inside a section with this name), ignore? (regex on component names, e.g. "^\\.|^Flow/")
 const P = __PARAMS__;
 const ignore = P.ignore ? new RegExp(P.ignore) : null;
 const pages = P.pages ? await Promise.all(P.pages.map(id => figma.getNodeByIdAsync(id))) : figma.root.children;

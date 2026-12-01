@@ -1,32 +1,28 @@
 --!strict
--- The layout lint's rules, on plain rectangles so Lune can test them. client/LayoutLint turns the
--- live ScreenGuis into these nodes. Each rule is a defect a game built with this skill shipped and
--- its owner found by eye: plates overlapping, a sheet whose body had no height, labels wider than
--- their buttons, 10 px counts, an 18 px icon half under its keycap.
 
 local LayoutRules = {}
 
-LayoutRules.MIN_TEXT = 14 -- px
-LayoutRules.MIN_ICON = 0.6 -- an icon's shorter side, as a share of its button's shorter side
+LayoutRules.MIN_TEXT = 14
+LayoutRules.MIN_ICON = 0.6
 
 export type Node = {
-	path: string, -- full name, also the identity used for ancestry
+	path: string,
 	x: number,
 	y: number,
 	w: number,
 	h: number,
-	ancestors: { string }, -- paths of every GuiObject above it
-	text: number?, -- rendered text height in px, for text
-	textWidth: number?, -- rendered text width in px, for text
-	iconOf: string?, -- the path of the button an image sits in
+	ancestors: { string },
+	text: number?,
+	textWidth: number?,
+	iconOf: string?,
 	hasChildren: boolean?,
-	free: boolean?, -- may overlap anything (a backdrop, a toast); set with the LintFree attribute
+	free: boolean?,
 }
 
 export type Finding = { rule: string, path: string, detail: string }
 
 local function overlap(a: Node, b: Node): boolean
-	local TOUCH = 1 -- px: edges that touch are not an overlap
+	local TOUCH = 1
 	return a.x + a.w - TOUCH > b.x
 		and b.x + b.w - TOUCH > a.x
 		and a.y + a.h - TOUCH > b.y
@@ -66,7 +62,6 @@ function LayoutRules.check(nodes: { Node }): { Finding }
 		end
 	end
 
-	-- ponytail: every pair, O(n²); a HUD has tens of nodes. Sweep by x if a screen reaches thousands.
 	for i = 1, #nodes do
 		local a = nodes[i]
 		for j = i + 1, #nodes do

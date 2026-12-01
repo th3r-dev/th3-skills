@@ -1,6 +1,4 @@
 --!strict
--- Client entry: builds the HUD and the key shop. Both only show what the server publishes; the
--- shop asks the server to buy and waits for its answer.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -27,5 +25,5 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt)
 end)
 
 if RunService:IsStudio() then
-	task.delay(5, LayoutLint.run) -- once the server's first values have drawn the HUD
+	task.delay(5, LayoutLint.run)
 end

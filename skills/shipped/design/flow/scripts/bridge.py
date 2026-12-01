@@ -49,7 +49,7 @@ def running(e):
 
 def run_args(e, work, run_script):
     return [e, "run", "-d", "--name", NAME, "--restart", "unless-stopped",
-            "-p", f"127.0.0.1:{PORT}:{PORT}",          # loopback only: the plugin is on this machine
+            "-p", f"127.0.0.1:{PORT}:{PORT}",
             "-v", f"{work}:/work",
             "-e", f"FIGMA_BRIDGE_ENABLE_RUN_SCRIPT={'1' if run_script else '0'}",
             IMAGE]
@@ -79,7 +79,6 @@ def up(work=None, run_script=None):
 
 def mcp():
     e = up()
-    # stdio passthrough; stdout must stay clean JSON-RPC, so nothing else is printed here
     os.execvp(e, [e, "exec", "-i", NAME, "figma-mcp-bridge"])
 
 
@@ -182,13 +181,13 @@ def main():
     a = ap.parse_args()
     if a.cmd == "mcp":
         return mcp()
-    if a.cmd == "hold":  # stdin never closes, so this exec stays the bridge leader
+    if a.cmd == "hold":
         e = up()
         os.execvp("sh", ["sh", "-c", f"tail -f /dev/null | {e} exec -i {NAME} figma-mcp-bridge >/dev/null"])
     if a.cmd == "ensure":
         return ensure(a.file)
     if a.cmd in ("call", "run"):
-        if a.cmd == "run":  # `tool` holds the JS file path here
+        if a.cmd == "run":
             args = {"code": Path(a.tool).read_text(encoding="utf-8"), "allowRemove": a.allow_remove}
             a.tool = "run_script"
         else:
@@ -205,7 +204,7 @@ def main():
     e = engine()
     if a.cmd == "up":
         if (a.work or a.run_script is not None) and running(e):
-            sh(e, "rm", "-f", NAME)  # settings changed: recreate
+            sh(e, "rm", "-f", NAME)
         up(a.work, a.run_script)
     elif a.cmd == "down":
         sh(e, "rm", "-f", NAME, check=False)

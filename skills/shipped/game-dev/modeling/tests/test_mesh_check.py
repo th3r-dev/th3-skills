@@ -12,7 +12,6 @@ _spec.loader.exec_module(mc)
 
 @pytest.fixture(autouse=True)
 def _run_inside_tmp(tmp_path, monkeypatch):
-    # path arguments are refused outside the current directory, so each test runs inside its own
     monkeypatch.chdir(tmp_path)
 
 
