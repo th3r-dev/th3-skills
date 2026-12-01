@@ -17,10 +17,10 @@ jobs:
           version: '0.12.5'
           python-version: '3.12'
       - name: Self-test
-        run: uv run --no-project python scripts/check_layout.py --selftest
+        run: uv run --no-build --locked --no-project python scripts/check_layout.py --selftest
       - name: Check
-        run: uv run --no-project python scripts/check_layout.py
+        run: uv run --no-build --locked --no-project python scripts/check_layout.py
       - name: No comments in code
         run: |
-          uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py --selftest
-          uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py
+          uv run --no-build --locked --no-project python skills/shipped/software-engineer/scripts/no_comments.py --selftest
+          uv run --no-build --locked --no-project python skills/shipped/software-engineer/scripts/no_comments.py

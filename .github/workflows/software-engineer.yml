@@ -37,8 +37,8 @@ jobs:
       - name: Install
         run: "uv venv && uv pip install --no-build pytest==9.2.0"
       - name: Run tests
-        run: uv run --no-project python -m pytest -q release-docs
+        run: uv run --no-build --locked --no-project python -m pytest -q release-docs
       - name: Script self-checks
         run: |
-          uv run --no-project python release-docs/scripts/check_report.py --selftest
-          uv run --no-project python scripts/no_comments.py --selftest
+          uv run --no-build --locked --no-project python release-docs/scripts/check_report.py --selftest
+          uv run --no-build --locked --no-project python scripts/no_comments.py --selftest

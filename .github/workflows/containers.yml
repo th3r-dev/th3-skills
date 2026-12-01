@@ -33,9 +33,9 @@ jobs:
       - name: Install
         run: "uv venv && uv pip install --no-build pytest==9.2.0"
       - name: Run tests
-        run: uv run --no-project python -m pytest -q
+        run: uv run --no-build --locked --no-project python -m pytest -q
       - name: Script self-checks
         run: |
-          uv run --no-project python podman/scripts/reclaim.py --help > /dev/null
-          uv run --no-project python setup/scripts/doctor.py --selftest
-          uv run --no-project python security-audit/scripts/audit.py --selftest
+          uv run --no-build --locked --no-project python podman/scripts/reclaim.py --help > /dev/null
+          uv run --no-build --locked --no-project python setup/scripts/doctor.py --selftest
+          uv run --no-build --locked --no-project python security-audit/scripts/audit.py --selftest
