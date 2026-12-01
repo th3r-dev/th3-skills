@@ -55,7 +55,7 @@ illustration that only fills space is still slop.
 Run [`scripts/glance.py`](../scripts/glance.py) on every view at phone and desktop width:
 
 ```bash
-uv run --script scripts/glance.py --out work/glance <url> [<url> ...]
+uv run --script scripts/glance.py --out work/glance <url> [<url> ...]   # --out must sit inside the current folder
 ```
 
 It writes a normal and a **text-blurred** screenshot per view and a `glance.toon` with the counts.

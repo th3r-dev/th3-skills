@@ -15,6 +15,7 @@ Run:
 Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget.
 """
 import argparse
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -111,6 +112,14 @@ def measure(urls, widths, out, wait):
     return rows
 
 
+def inside_cwd(path):
+    base = os.path.realpath(os.getcwd())
+    full = os.path.realpath(path)
+    if full != base and not full.startswith(base + os.sep):
+        raise SystemExit(f"{path}: outside the current directory ({base}); run from a folder that contains it")
+    return Path(full)
+
+
 def selftest():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
@@ -143,8 +152,9 @@ def main(argv):
         return 0
     if not a.urls or not a.out:
         ap.error("give --out and at least one url")
-    rows = measure(a.urls, [int(w) for w in a.widths.split(",")], a.out, a.wait)
-    print((a.out / "glance.toon").read_text(encoding="utf-8"), end="")
+    out = inside_cwd(a.out)
+    rows = measure(a.urls, [int(w) for w in a.widths.split(",")], out, a.wait)
+    print((out / "glance.toon").read_text(encoding="utf-8"), end="")
     return 1 if any(r["over"] != "-" for r in rows) else 0
 
 
