@@ -27,7 +27,6 @@ HERE = Path(__file__).resolve().parent
 SCAFFOLD = HERE.parent / "scaffold"
 TOOLS = ("rokit", "rojo", "selene", "stylua", "lune")
 
-# The MCP config writer is shared by every engine: it lives in the engine-mcp sub-skill.
 _spec = importlib.util.spec_from_file_location("engine_mcp", HERE.parents[1] / "engine-mcp/scripts/engine_mcp.py")
 engine_mcp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(engine_mcp)
@@ -132,7 +131,7 @@ def cmd_scaffold(args) -> int:
 
 
 def selftest() -> int:
-    assert engine_mcp.selftest() == 0  # the MCP config writer
+    assert engine_mcp.selftest() == 0
     assert MAC_MCP.name == "StudioMCP"
     with tempfile.TemporaryDirectory() as d:
         ns = argparse.Namespace(root=d, title='a "quoted" game', dry_run=False)
@@ -140,7 +139,7 @@ def selftest() -> int:
         proj = json.loads((Path(d) / "default.project.json").read_text())
         assert proj["name"] == 'a "quoted" game'
         assert (Path(d) / "tests/run.luau").exists()
-        assert cmd_scaffold(ns) == 3  # never over an existing project
+        assert cmd_scaffold(ns) == 3
     print("selftest ok")
     return 0
 
@@ -154,7 +153,6 @@ def main(argv=None) -> int:
         p.add_argument("--root", default=".", help="the game project (default: here)")
         p.add_argument("--os", choices=("macos", "windows", "linux"), help="override the detected OS")
         if name == "mcp":
-            # any agent the skill runs in; Claude Code is the default, the others are one flag away
             p.add_argument("--client", default="claude", choices=CLIENTS, help="the agent to wire (default: claude)")
             p.add_argument("--write", action="store_true", help="write the project config (default: show it)")
         if name == "scaffold":

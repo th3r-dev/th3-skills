@@ -21,7 +21,7 @@ th3-skill that already owns that job, so nothing here re-implements what another
 |---|---|---|---|
 | 0 · Prereqs & team | [`agent-kit`](../agent-kit/SKILL.md): [`cost`](../agent-kit/cost/SKILL.md) routes every agent to the cheapest tier, [`team`](../agent-kit/team/SKILL.md) stands up the board, [`prompt-cache`](../agent-kit/prompt-cache/SKILL.md) shares the cached brief prefix. Run `poc-spec-driven-builder/scripts/check_prereqs.sh`; copy the [`templates/`](templates/) into the target repo's `.claude/`. | 0–0.5 | tiers chosen, tracker picked, team board + role rule + command + MCP config in place |
 | 1 · Clean the requirement | [`design`](../design/SKILL.md) when there are real screens or flows; the engine writes the SRS and a five-advisor council pressure-tests it | 1–2.2 | `SRS.md`, council verdict |
-| 2 · Build cheap & fast | [`qa`](../qa/SKILL.md) for the test matrix (and a `--selftest` on anything stateful), [`devops`](../devops/SKILL.md) for infra and release-scope, agent-kit `cost` for the routing | 3–4 | test matrix green, every script self-checks |
+| 2 · Build cheap & fast | [`qa`](../software-engineer/qa/SKILL.md) for the test matrix (and a `--selftest` on anything stateful), [`devops`](../software-engineer/devops/SKILL.md) for infra and release-scope, agent-kit `cost` for the routing | 3–4 | test matrix green, every script self-checks |
 | 3 · Ship | the engine files the ticket, writes the report, opens the PR | 2.5, 5, 6 | ticket, report, PR into `dev` |
 
 The engine runs autonomously — an unspecified choice is logged as an SRS assumption, never a question

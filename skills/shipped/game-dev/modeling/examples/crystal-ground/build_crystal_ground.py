@@ -36,17 +36,17 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("build_cat", os.path.join(HERE, "..", "lowpoly-cat", "build_cat.py"))
 cat_kit = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cat_kit)  # for render(): the same four views as the cat
+_spec.loader.exec_module(cat_kit)
 
 STEM = "crystal-ground"
 MAX_TRIS = 600
-TEX, EMIT_TEX = 256, 128  # powers of two; the object is 4 studs wide (Roblox: about 256 px at 5 studs)
-CRYSTALS, ROCKS = 6, 8  # the caps: at most this many of each, whatever the seed
-RADIUS = 2.0  # the tile's top
-CLEAR, EDGE = 0.95, 1.7  # scatter only between these radii: the cat stands inside CLEAR
-SPACING = 0.48  # Poisson minimum distance between any two pieces
-GAP = 0.03  # between UV islands, as a fraction of the texture: 7 px at 256, 3 px at 128
-SINK = 0.06  # how far a piece's base sits under z = 0, so nothing floats
+TEX, EMIT_TEX = 256, 128
+CRYSTALS, ROCKS = 6, 8
+RADIUS = 2.0
+CLEAR, EDGE = 0.95, 1.7
+SPACING = 0.48
+GAP = 0.03
+SINK = 0.06
 
 
 def args():
@@ -59,7 +59,6 @@ def args():
     return ap.parse_args(argv)
 
 
-# ---------------------------------------------------------------- meshes
 
 def ring(n, r, z, turn=0.0):
     return [(r * math.cos(turn + 2 * math.pi * k / n), r * math.sin(turn + 2 * math.pi * k / n), z) for k in range(n)]
@@ -83,7 +82,7 @@ def loft(sections):
                 faces.append((a + k, a + j, b + j, b + k))
     for a, s in ((start[0], sections[0]), (start[-1], sections[-1])):
         if len(s) > 1:
-            faces.append(tuple(range(a, a + n)))  # a ring at an end is capped
+            faces.append(tuple(range(a, a + n)))
     return verts, faces
 
 
@@ -131,13 +130,12 @@ def kit(root):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.17)
     rock = bpy.context.active_object
     rock.name = rock.data.name = "KitRock"
-    rnd = random.Random(1)  # the rock's own shape: fixed, not the layout seed
+    rnd = random.Random(1)
     for v in rock.data.vertices:
         v.co = Vector((v.co.x * 1.25, v.co.y * 0.95, v.co.z * 0.6)) * rnd.uniform(0.82, 1.12) + Vector((0, 0, 0.035))
     return ground, cluster, rock
 
 
-# ---------------------------------------------------------------- node helpers
 
 def pin(sockets, name):
     """The live socket with this name. Compare, Mix, Map Range and Random Value keep one per data type."""
@@ -161,7 +159,7 @@ def add(tree, kind, inputs=None, **props):
 def material(name):
     m = bpy.data.materials.new(name)
     if not (m.node_tree and m.node_tree.nodes.get("Principled BSDF")):
-        m.use_nodes = True  # Blender 4.x; 5.x materials always have nodes and the flag is going away
+        m.use_nodes = True
     return m, m.node_tree, m.node_tree.nodes["Principled BSDF"]
 
 
@@ -175,11 +173,9 @@ def ramp(tree, factor, stops):
     return n.outputs["Color"]
 
 
-# ---------------------------------------------------------------- procedural materials
 
 def procedural_materials(ground, cluster, rock):
     """Node trees that exist only in Blender: no engine reads them, so they are baked below."""
-    # Ground: noisy moss on top, earth darkening downward on the sides.
     m, t, bsdf = material("ProcGround")
     obj_co = add(t, "ShaderNodeTexCoord").outputs["Object"]
     noise = add(t, "ShaderNodeTexNoise", {"Vector": obj_co, "Scale": 1.7, "Detail": 3.0})
@@ -193,7 +189,6 @@ def procedural_materials(ground, cluster, rock):
     t.links.new(pin(mix.outputs, "Result"), bsdf.inputs["Base Color"])
     ground.data.materials.append(m)
 
-    # Crystal: a height gradient, violet at the base to cyan at the tip, and the tip glows.
     m, t, bsdf = material("ProcCrystal")
     h = add(t, "ShaderNodeSeparateXYZ", {"Vector": add(t, "ShaderNodeTexCoord").outputs["Generated"]}).outputs["Z"]
     t.links.new(ramp(t, h, [(0.0, (0.16, 0.05, 0.35)), (0.5, (0.42, 0.20, 0.85)), (1.0, (0.45, 0.95, 1.0))]),
@@ -203,17 +198,15 @@ def procedural_materials(ground, cluster, rock):
     t.links.new(glow.outputs["Value"], bsdf.inputs["Emission Strength"])
     cluster.data.materials.append(m)
 
-    # Rock: blotchy blue-grey.
     m, t, bsdf = material("ProcRock")
     noise = add(t, "ShaderNodeTexNoise", {"Vector": add(t, "ShaderNodeTexCoord").outputs["Object"], "Scale": 7.0})
     t.links.new(ramp(t, noise.outputs["Factor"], [(0.35, (0.20, 0.21, 0.27)), (0.7, (0.50, 0.52, 0.60))]),
                 bsdf.inputs["Base Color"])
     rock.data.materials.append(m)
     for name in ("ProcGround", "ProcCrystal", "ProcRock"):
-        bpy.data.materials[name].use_fake_user = True  # kept in the .blend to look at; not exported
+        bpy.data.materials[name].use_fake_user = True
 
 
-# ---------------------------------------------------------------- unwrap and bake
 
 def select(objs):
     bpy.ops.object.select_all(action="DESELECT")
@@ -233,20 +226,18 @@ def unwrap(objs, boost):
         uv = o.data.uv_layers.active.data
         every = [i for p in o.data.polygons for i in p.loop_indices]
         under = [i for p in o.data.polygons if p.normal.z < -0.9 for i in p.loop_indices]
-        # small pieces seen close get k times the texel density; faces that point down are never seen
         for loops, scale in ((every, k), (under, 0.25)):
             c = sum((uv[i].uv for i in loops), Vector((0, 0))) / len(loops)
             for i in loops:
                 uv[i].uv = c + (uv[i].uv - c) * scale
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.uv.select_all(action="SELECT")
-    # islands are told apart by UV connectivity, across objects; GAP is a fraction of the UV square
     bpy.ops.uv.pack_islands(margin=GAP, margin_method="FRACTION")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
 def new_image(name, size, out):
-    img = bpy.data.images.new(name, size, size, alpha=False)  # sRGB: both maps hold colour
+    img = bpy.data.images.new(name, size, size, alpha=False)
     img.filepath_raw = os.path.join(out, name + ".png")
     img.file_format = "PNG"
     return img
@@ -257,23 +248,20 @@ def bake(objs, out):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 1  # colour and emission are surface properties: no light, no noise
+    scene.cycles.samples = 1
     colour, emit = new_image(STEM, TEX, out), new_image(STEM + "-emit", EMIT_TEX, out)
     select(objs)
     for img, kind, passes in ((colour, "DIFFUSE", {"COLOR"}), (emit, "EMIT", set())):
         for o in objs:
             nodes = o.data.materials[0].node_tree.nodes
-            target = nodes.new("ShaderNodeTexImage")  # linked to nothing: it only names the target
+            target = nodes.new("ShaderNodeTexImage")
             target.image = img
             nodes.active = target
-        # One call bakes all three objects into the image. Each is baked without seeing the others'
-        # islands, so a margin wider than half the gap paints over the neighbour (it put crystal
-        # glow on the ground's rim at 128 px).
         bpy.ops.object.bake(type=kind, pass_filter=passes, margin=max(1, int(GAP * img.size[0] / 2)),
                             margin_type="EXTEND")
         img.save()
         img.pack()
-        img.filepath_raw = "//" + os.path.basename(img.filepath_raw)  # no absolute path in the .blend
+        img.filepath_raw = "//" + os.path.basename(img.filepath_raw)
     return colour, emit
 
 
@@ -284,16 +272,15 @@ def export_material(colour, emit):
     t.links.new(add(t, "ShaderNodeTexImage", image=emit).outputs["Color"], bsdf.inputs["Emission Color"])
     bsdf.inputs["Emission Strength"].default_value = 1.0
     bsdf.inputs["Roughness"].default_value = 0.85
-    m.use_backface_culling = True  # closed meshes: glTF then says single-sided
+    m.use_backface_culling = True
     return m
 
 
-# ---------------------------------------------------------------- Geometry Nodes
 
 def scatter_group():
     """Scatter one piece over a ground's top face. Returns the group and its input identifiers."""
     g = bpy.data.node_groups.new("Scatter", "GeometryNodeTree")
-    g.use_fake_user = True  # applying the modifiers leaves it with no user; keep it in the .blend
+    g.use_fake_user = True
     ident = {}
     for name, kind in (("Ground", "Object"), ("Piece", "Object"), ("Seed", "Int"), ("First", "Int"),
                        ("Count", "Int"), ("Scale Min", "Float"), ("Scale Max", "Float")):
@@ -301,7 +288,6 @@ def scatter_group():
     g.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     gi = add(g, "NodeGroupInput").outputs
 
-    # Points on the faces that point up, at least SPACING apart.
     ground = add(g, "GeometryNodeObjectInfo", {"Object": gi["Ground"]}, transform_space="RELATIVE")
     up = add(g, "ShaderNodeSeparateXYZ", {"Vector": add(g, "GeometryNodeInputNormal").outputs["Normal"]})
     is_top = add(g, "FunctionNodeCompare", {"A": up.outputs["Z"], "B": 0.9}, data_type="FLOAT", operation="GREATER_THAN")
@@ -309,7 +295,6 @@ def scatter_group():
         "Mesh": ground.outputs["Geometry"], "Selection": is_top.outputs["Result"],
         "Distance Min": SPACING, "Density Max": 40.0, "Seed": gi["Seed"]}, distribute_method="POISSON")
 
-    # Keep the ring between CLEAR and EDGE: delete where |radius - middle| > half the width.
     radius = add(g, "ShaderNodeVectorMath", {0: add(g, "GeometryNodeInputPosition").outputs["Position"]}, operation="LENGTH")
     off = add(g, "ShaderNodeMath", {0: radius.outputs["Value"], 1: (CLEAR + EDGE) / 2}, operation="SUBTRACT")
     off = add(g, "ShaderNodeMath", {0: off.outputs["Value"]}, operation="ABSOLUTE")
@@ -318,12 +303,9 @@ def scatter_group():
     in_ring = add(g, "GeometryNodeDeleteGeometry", {"Geometry": points.outputs["Points"],
                                                     "Selection": outside.outputs["Result"]}, domain="POINT")
 
-    # One random vector per point, from the seed: x orders the points, y sizes, z turns.
     rnd = add(g, "FunctionNodeRandomValue", {"Seed": gi["Seed"]}, data_type="FLOAT_VECTOR")
     rx, ry, rz = add(g, "ShaderNodeSeparateXYZ", {"Vector": pin(rnd.outputs, "Value")}).outputs
 
-    # Sort by the random x, so the split below never leans on the node's own point order (which
-    # is not documented), then keep indices First .. First + Count - 1.
     shuffled = add(g, "GeometryNodeSortElements", {"Geometry": in_ring.outputs["Geometry"], "Sort Weight": rx}, domain="POINT")
     rank = add(g, "FunctionNodeIntegerMath", {0: add(g, "GeometryNodeInputIndex").outputs["Index"], 1: gi["First"]},
                operation="SUBTRACT")
@@ -333,7 +315,6 @@ def scatter_group():
     kept = add(g, "GeometryNodeDeleteGeometry", {"Geometry": shuffled.outputs["Geometry"],
                                                  "Selection": drop.outputs["Boolean"]}, domain="POINT")
 
-    # Instance the piece: random size, random turn about Z. No tilt, so every base stays in the ground.
     piece = add(g, "GeometryNodeObjectInfo", {"Object": gi["Piece"]}, transform_space="ORIGINAL")
     size = add(g, "ShaderNodeMapRange", {"Value": ry, "To Min": gi["Scale Min"], "To Max": gi["Scale Max"]})
     turn = add(g, "ShaderNodeMath", {0: rz, 1: 2 * math.pi}, operation="MULTIPLY")
@@ -343,7 +324,6 @@ def scatter_group():
         "Points": kept.outputs["Geometry"], "Instance": piece.outputs["Geometry"],
         "Rotation": spin.outputs["Rotation"], "Scale": pin(size.outputs, "Result")})
 
-    # Instances are not a mesh: realize them here, so applying the modifier leaves plain geometry.
     real = add(g, "GeometryNodeRealizeInstances", {"Geometry": inst.outputs["Instances"]})
     add(g, "NodeGroupOutput", {"Geometry": real.outputs["Geometry"]})
     return g, ident
@@ -356,16 +336,15 @@ def scatter(name, group, ident, parent, **inputs):
     mod = obj.modifiers.new("Scatter", "NODES")
     mod.node_group = group
     for key, value in inputs.items():
-        if hasattr(mod, "properties"):  # Blender 5.3: mod["Socket_2"] = v raises TypeError here
+        if hasattr(mod, "properties"):
             getattr(mod.properties.inputs, ident[key]).value = value
         else:
             mod[ident[key]] = value
     select([obj])
-    bpy.ops.object.modifier_apply(modifier="Scatter")  # the engine gets the mesh, not the recipe
+    bpy.ops.object.modifier_apply(modifier="Scatter")
     return obj
 
 
-# ---------------------------------------------------------------- build, check, save
 
 def build(out, seed):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -376,7 +355,7 @@ def build(out, seed):
     procedural_materials(ground, cluster, rock)
     unwrap([ground, cluster, rock], boost=(1, 2.5, 2))
     mat = export_material(*bake([ground, cluster, rock], out))
-    for o in (ground, cluster, rock):  # from here on, the baked material: instances carry it along
+    for o in (ground, cluster, rock):
         o.data.materials.clear()
         o.data.materials.append(mat)
     group, ident = scatter_group()
@@ -385,7 +364,7 @@ def build(out, seed):
                        **{"Scale Min": 0.75, "Scale Max": 1.2}, **common)
     rocks = scatter("Rocks", group, ident, root, Piece=rock, First=CRYSTALS, Count=ROCKS,
                     **{"Scale Min": 0.6, "Scale Max": 1.3}, **common)
-    for o in (cluster, rock):  # the kit has done its job: only the three parts are exported
+    for o in (cluster, rock):
         bpy.data.objects.remove(o)
     return [ground, crystals, rocks]
 
@@ -404,7 +383,7 @@ def check(parts):
         rows.append((f"{o.name}_closed", open_edges == 0 and tris > 0, f"{tris} triangles, {open_edges} open edges"))
         rows.append((f"{o.name}_plain_mesh", not o.modifiers and len(o.data.materials) == 1 and bool(o.data.uv_layers),
                      f"{len(o.modifiers)} modifiers, {len(o.data.materials)} materials, {len(o.data.uv_layers)} UV maps"))
-        if o.name != "Ground":  # every base is under the top face, none deeper than the biggest scale sinks it
+        if o.name != "Ground":
             rows.append((f"{o.name}_seated", -0.2 < low < 0, f"lowest point z = {low:.3f}"))
     rows.append(("budget", total <= MAX_TRIS, f"{total} triangles, budget {MAX_TRIS}"))
     for name, ok, why in rows:
@@ -416,7 +395,6 @@ def save(out, size):
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f"{STEM}.blend"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, f"{STEM}.glb"), export_format="GLB")
-    # Roblox's FBX settings, as references/rigging.md and scripts/blender_export.py.
     bpy.ops.export_scene.fbx(
         filepath=os.path.join(out, f"{STEM}.fbx"), object_types={"EMPTY", "MESH"}, path_mode="COPY",
         embed_textures=True, apply_scale_options="FBX_SCALE_UNITS", add_leaf_bones=False,
@@ -431,7 +409,6 @@ def main():
     failed = check(build(out, a.seed))
     save(out, a.size)
     if a.variant != a.seed:
-        # ponytail: renders all four views of the variant to keep one; give render() a view list if it gets slow
         with tempfile.TemporaryDirectory() as tmp:
             failed += check(build(tmp, a.variant))
             cat_kit.render(tmp, a.size)
@@ -443,7 +420,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:  # Blender exits 0 after a Python traceback unless told otherwise
+    except Exception:
         import traceback
 
         traceback.print_exc()

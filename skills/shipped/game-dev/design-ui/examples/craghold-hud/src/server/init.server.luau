@@ -1,6 +1,4 @@
 --!strict
--- Server entry: owns every player's gold, level and key, and decides every purchase.
--- The stand-in loop (gold and XP every few seconds) replaces farming so the HUD can be seen working.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -32,7 +30,6 @@ Players.PlayerAdded:Connect(function(player)
 	local s: State = { progress = Progress.new(), gold = 0, hasKey = false }
 	states[player] = s
 	publish(player, s)
-	-- this example keeps settings for the session; a real game loads them with the player's data
 	player:SetAttribute(Net.SETTINGS, HttpService:JSONEncode(Settings.validate(nil)))
 end)
 
@@ -45,10 +42,6 @@ local buyKey = Instance.new("RemoteFunction")
 buyKey.Name = Net.BUY_KEY
 buyKey.Parent = ReplicatedStorage
 
--- Studio-only switches for capturing every state in a playtest (workspace attributes), never live:
---   PurchaseDelay (seconds): hold the answer so the shop's Loading state can be seen
---   FailPurchases (bool): refuse every purchase so the Error state can be seen
---   PauseServer (bool): stop the ticks so the HUD's Reconnecting state can be seen
 local function studioSwitch(name: string): any
 	return if RunService:IsStudio() then workspace:GetAttribute(name) else nil
 end
@@ -75,8 +68,6 @@ buyKey.OnServerInvoke = function(player: Player): (boolean, string?)
 	return true, nil
 end
 
--- Settings: whatever arrives is cleaned by the same rule the client used, at most twice a second.
--- Studio switch FailSettings (bool) refuses every save so the panel's Error state can be seen.
 local saveSettings = Instance.new("RemoteFunction")
 saveSettings.Name = Net.SAVE_SETTINGS
 saveSettings.Parent = ReplicatedStorage

@@ -1,16 +1,12 @@
 --!strict
--- The player's settings and the one rule both sides use to clean them (references/settings.md).
--- Craghold has no hint arrows or key hints, so it has no Hints setting: only what the game has.
--- The client cleans before it sends, the server cleans again before it keeps them; neither trusts
--- the other's table. Pure: no `game`, so Lune tests it.
 
 local Settings = {}
 
 export type Level = "Full" | "Reduced" | "Off"
-export type Effects = Level | "Auto" -- Auto follows the player's Roblox Reduce Motion setting
+export type Effects = Level | "Auto"
 export type Settings = {
-	music: number, -- 0-100
-	sound: number, -- 0-100
+	music: number,
+	sound: number,
 	effects: Effects,
 }
 
@@ -24,14 +20,12 @@ local EFFECTS = { Auto = true, Full = true, Reduced = true, Off = true }
 local RANK = { Off = 0, Reduced = 1, Full = 2 }
 
 local function volume(v: any, default: number): number
-	if typeof(v) ~= "number" or v ~= v then -- v ~= v catches NaN
+	if typeof(v) ~= "number" or v ~= v then
 		return default
 	end
 	return math.clamp(math.floor(v + 0.5), 0, 100)
 end
 
--- Anything in, a valid Settings out: numbers clamped and rounded, unknown keys dropped, a wrong
--- type replaced by its default.
 function Settings.validate(raw: any): Settings
 	local t = if typeof(raw) == "table" then raw else {}
 	local d = Settings.DEFAULTS
@@ -44,7 +38,6 @@ function Settings.validate(raw: any): Settings
 	}
 end
 
--- The level every effect reads. A choice the player made in the game wins over the device.
 function Settings.level(s: Settings, reducedMotion: boolean): Level
 	if s.effects == "Auto" then
 		return if reducedMotion then "Reduced" else "Full"
@@ -52,7 +45,6 @@ function Settings.level(s: Settings, reducedMotion: boolean): Level
 	return s.effects :: Level
 end
 
--- Does an effect that needs `need` play at `level`?
 function Settings.allows(level: Level, need: Level): boolean
 	return RANK[level] >= RANK[need]
 end

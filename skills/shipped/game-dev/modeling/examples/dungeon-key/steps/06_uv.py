@@ -1,5 +1,3 @@
-# Step 6: one UV map inside 0-1 (Roblox: a single UV set), smart unwrap at a 1024 px texel budget
-# (blender-skills retopology-uv, pinned at 9e7e04a).
 import importlib
 import os
 import sys

@@ -1,6 +1,4 @@
 --!strict
--- One pickup's rules: what it is worth and when it can be taken again. Time is passed in,
--- so the class never waits or reads a clock and stays testable. PickupFactory builds these.
 
 local Pickup = {}
 Pickup.__index = Pickup
@@ -31,7 +29,6 @@ function Pickup.isAvailable(self: Pickup, now: number): boolean
 	return now >= self._availableAt
 end
 
--- Takes the pickup at `now`. Returns its value, or 0 while it is still respawning.
 function Pickup.take(self: Pickup, now: number): number
 	if not self:isAvailable(now) then
 		return 0

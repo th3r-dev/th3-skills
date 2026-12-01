@@ -1,14 +1,10 @@
 --!strict
--- Client entry: Rojo makes this folder StarterPlayerScripts.Client (a LocalScript).
--- It only shows state; it never changes the score (the server owns it).
 
 local Players = game:GetService("Players")
 
 local player = Players.LocalPlayer
 local coins = player:WaitForChild("leaderstats"):WaitForChild("Coins")
 
--- Layout per design-ui (../../../design-ui/SKILL.md): Scale only, an AnchorPoint at the edge it
--- grows from, inside the core-UI safe insets; a brief comes first once the HUD grows.
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
 gui.ResetOnSpawn = false

@@ -1,6 +1,4 @@
 --!strict
--- The numbers a rising counter shows on its way up (juice.md's tick-up): whole numbers, always
--- increasing, and the last one exactly the new value, so the counter never stops one short.
 
 local Count = {}
 

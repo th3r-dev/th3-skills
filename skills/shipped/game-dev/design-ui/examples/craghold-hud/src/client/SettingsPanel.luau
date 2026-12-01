@@ -1,8 +1,4 @@
 --!strict
--- Settings from design/features/settings/design.md: effects level, music and sound volume. Every
--- change applies at once (Juice and the SoundGroups), then saves: the client sends the whole table
--- at most once a second, the server cleans it with Settings.validate and answers. The values the
--- panel starts from are the server's copy, published as a JSON attribute.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +10,7 @@ local Settings = require("@game/ReplicatedStorage/Shared/Settings")
 local Juice = require("./Juice")
 local Ui = require("./Ui")
 
-local SAVE_GAP = 1 -- seconds between saves; changes inside it go in the next one
+local SAVE_GAP = 1
 local SAMPLE = "rbxasset://sounds/electronicpingshort.wav"
 local LEVELS: { Settings.Level } = { "Full", "Reduced", "Off" }
 
@@ -43,7 +39,6 @@ local function group(name: string): SoundGroup
 	return SoundService:WaitForChild(name) :: SoundGroup
 end
 
--- A label on the left, the control's frame on the right; returns the control's frame.
 local function row(body: Instance, order: number, label: string): Frame
 	local r = Ui.frame(body, label, UDim2.fromScale(1, 0.18))
 	r.LayoutOrder = order
@@ -57,7 +52,7 @@ function SettingsPanel.new(player: Player): SettingsPanel
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Settings"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 12 -- above the HUD and the shop
+	gui.DisplayOrder = 12
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Enabled = false
 	gui:SetAttribute("Modal", true)
@@ -79,8 +74,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 	backdrop.BackgroundTransparency = 0.5
 	backdrop.Parent = dim
 
-	-- wide, not 4:3: on a 667×375 phone the rows then clear the 44 px tap floor and "Reduced" fits
-	-- its segment at the 16 px button text floor (worked out on paper; the Studio lint confirms)
 	local dialog = Ui.plate(gui, "Dialog", UDim2.fromScale(0.9, 0.9), 1.8)
 	dialog.AnchorPoint = Vector2.new(0.5, 0.5)
 	dialog.Position = UDim2.fromScale(0.5, 0.5)
@@ -99,7 +92,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 	local self: SettingsPanel
 	local values = Settings.validate(nil)
 
-	-- Effects: three segments, the chosen level filled with Accent
 	local effects = row(body, 2, "Effects")
 	Ui.list(effects, Enum.FillDirection.Horizontal, 0.03)
 	local segments = {}
@@ -123,7 +115,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 	device.TextXAlignment = Enum.TextXAlignment.Right
 	device.LayoutOrder = 3
 
-	-- a slider: tap or drag the track; the knob follows, the coin plays at each tenth
 	local sliders = {}
 	local function slider(order: number, label: string, key: string)
 		local control = row(body, order, label)
@@ -186,7 +177,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 				dragging = false
 			end
 		end)
-		-- ponytail: touch and mouse only; a gamepad needs left/right on the selected track
 	end
 	slider(4, "Music", "music")
 	slider(5, "Sound effects", "sound")
@@ -228,7 +218,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 		self:close()
 	end)
 
-	-- the server's copy: until it arrives the rows show the defaults, greyed (Loading)
 	local function load()
 		local raw = player:GetAttribute(Net.SETTINGS)
 		if typeof(raw) ~= "string" then
@@ -253,7 +242,6 @@ function SettingsPanel.new(player: Player): SettingsPanel
 	return self
 end
 
--- Puts the current values into effect and onto the controls.
 function SettingsPanel.apply(self: SettingsPanel)
 	local v = self.values
 	Juice.set(v)
@@ -261,7 +249,7 @@ function SettingsPanel.apply(self: SettingsPanel)
 	group("Effects").Volume = v.sound / 100
 	local level = Juice.level()
 	for name, b in self.segments do
-		local on = self.ready and name == level -- Loading: every segment greyed
+		local on = self.ready and name == level
 		Ui.tone(b, "Fill", if on then "Accent" else "Disabled")
 		Ui.tone(b, "Text", if on then "OnAccent" else "OnDisabled")
 		b.Active = self.ready
@@ -284,7 +272,6 @@ function SettingsPanel.change(self: SettingsPanel, key: string, value: any)
 	self:save()
 end
 
--- One save in flight at a time, at most once a second; the latest values always go out.
 function SettingsPanel.save(self: SettingsPanel)
 	if self.saving then
 		return

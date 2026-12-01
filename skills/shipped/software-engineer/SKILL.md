@@ -1,27 +1,55 @@
 ---
 name: software-engineer
 description: >-
-  Software engineering toolkit, one skill with sub-skills. (1) release-docs: the release report for the PM,
-  the BA and QA (what goes up in vX.Y.Z, before/after screenshots per change, open BA decisions, the staging
-  test plan) from a Thai or English template, checked by a script and rendered to PDF in the documentation
-  house style. Use WHENEVER the work is "the release report", "release docs", "release document for the PM",
-  "test plan for the release", "สรุปรายการที่จะขึ้น release เป็นเอกสาร", "เอกสาร release", "แผนเทส release".
-  Read the sub-skill's SKILL.md before acting.
+  Software engineering toolkit, one skill with sub-skill groups. (1) devops: infra changes on real
+  machines in a fixed order with a before/after/rollback report, what goes up in a release, the system
+  diagram; (2) qa: test evidence for web portals, Q&A answer review, Excel-import test sets, the result on
+  the Jira ticket; (3) containers: install the container tools, write a small non-root image from a
+  best-practices reference, a container security audit, reclaim Podman disk; (4) dependency-vuln-explainer:
+  does a Dependabot alert / CVE reach the app, with the fix ranked; (5) release-docs: the release report
+  for the PM, the BA and QA. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
+  release X", "update the system diagram", "test evidence", "QA report", "ลงผลเทสในตั๋ว", "install
+  podman", "write a Dockerfile", "scan this image", "container security audit", "is this CVE real for
+  us", "the release report", "เอกสาร release". Read the group's SKILL.md before acting.
 ---
 
 # software-engineer: sub-skills
 
-| When the work is… | Read | Scripts |
-|---|---|---|
-| "the release report", "release docs", "test plan for the release", "เอกสาร release" | [`release-docs/SKILL.md`](release-docs/SKILL.md) + [`references/template-th.md`](release-docs/references/template-th.md) / [`template-en.md`](release-docs/references/template-en.md) | `release-docs/scripts/check_report.py`; renders with `documentation/doc-style/scripts/build_doc.py --css release-docs/assets/release.css` |
+| When the work is… | Read |
+|---|---|
+| ssh / infra change, root cause, what's in a release, the system or network diagram | [`devops/SKILL.md`](devops/SKILL.md) |
+| Test evidence, a QA report, an import test set, a pre-meeting answer review, the result on a ticket | [`qa/SKILL.md`](qa/SKILL.md) |
+| Container tools, a Containerfile / Dockerfile, a container security audit, Podman disk | [`containers/SKILL.md`](containers/SKILL.md) |
+| A Dependabot alert, a CVE / GHSA, "does this vuln reach us" | [`dependency-vuln-explainer/SKILL.md`](dependency-vuln-explainer/SKILL.md) |
+| The release report for the PM / BA / QA | [`release-docs/SKILL.md`](release-docs/SKILL.md) |
 
-It chains with two other skills: `devops-release-scope` collects what goes up (`scope.md`), `release-docs`
-writes the document, and `documentation-doc-style` renders it.
+Release chain: `devops-release-scope` collects what goes up (`scope.md`), `release-docs` writes the
+document, `documentation-doc-style` renders it.
 
 ## Rules every sub-skill keeps
 
-- **Ground every fact in the source**: the ticket, the retest result, the PR. Never invent a number.
-- **Reuse before building**: one theme and one renderer (documentation's `build_doc.py`); a sub-skill adds a
-  stylesheet, not a second pipeline.
+- **No comments in code.** Names and structure carry the meaning; the why goes in the commit message,
+  the PR or the SKILL.md. Only what a tool needs stays: shebang, encoding line, the PEP 723 `# /// script`
+  block, lint and type pragmas (`noqa`, `type:`, `pragma:`, `eslint-disable`, `shellcheck`). Docstrings
+  are documentation, not comments. Check with [`scripts/no_comments.py`](scripts/no_comments.py).
+- **Python runs through uv**: `uv run --no-project python <script>`, or `uv run --script` for a PEP 723
+  script. Never a bare `python` or `pip install` into the system interpreter.
+- **Ground every fact in the source**: the ticket, the command output, the PR. Never invent a number.
+- **Read-only first, approval before change**: anything that touches a real machine, deletes, installs
+  or posts shows the plan or the dry run and waits for a yes.
+- **Reuse before building**: one renderer (documentation's `build_doc.py`), one script per job, stdlib
+  unless the group's CI already pins a dependency.
 - No real hosts, company names, people or client data in a template or example. Mock names use the
   thai-mock-naming markers.
+
+## Tests
+
+Each group has its own CI workflow (`.github/workflows/<group>.yml`); from the group's folder:
+
+```bash
+uv venv && uv pip install --no-build <pins from .github/workflows/<group>.yml>
+uv run --no-project python -m pytest -q
+```
+
+The comment rule, from this folder: `uv run --no-project python scripts/no_comments.py --selftest`, then
+without flags to check every tracked file.

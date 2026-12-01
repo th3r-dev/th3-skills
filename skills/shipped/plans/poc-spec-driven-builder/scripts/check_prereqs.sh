@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Hard prerequisites for poc-spec-driven-builder's git/ticket/PR workflow.
-# Exits non-zero with a one-line fix on the first missing requirement.
 set -euo pipefail
 
 fail() {

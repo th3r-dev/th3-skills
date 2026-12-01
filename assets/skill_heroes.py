@@ -22,21 +22,21 @@ dc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(dc)
 Doc, embed_fonts, width, Y, INK, INK2, INK3 = dc.Doc, dc.embed_fonts, dc.width, dc.Y, dc.INK, dc.INK2, dc.INK3
 sys.path.insert(0, HERE)
-from icons import icon  # noqa: E402  the skill's own drawing, also its icon.svg
+from icons import icon  # noqa: E402
 
 W, H = 1280, 640
+INSTALL = {g: "software-engineer" for g in ("devops", "qa", "containers", "dependency-vuln-explainer")}
 
-# copy first. name: (claim, sub, steps [(step, detail)], output)
 SKILLS = {
     "th3-skills": (
         ["The front door to", "the whole toolkit."],
         ["One command routes your task", "to the skill that owns it."],
-        [("Read", "what the task actually is"), ("Route", "plans, design, qa, devops…"),
+        [("Read", "what the task actually is"), ("Route", "plans, design, software-engineer…"),
          ("Default", "plans runs the build pipeline"), ("Hand off", "the right skill takes it")],
         ["the right skill, picked for you,", "plans by default to build"]),
     "plans": (
         ["One idea in,", "a tested PR out."],
-        ["Routes agent-kit, design, qa and devops", "through a spec-driven pipeline."],
+        ["Routes agent-kit, design and", "software-engineer through a spec."],
         [("Team", "agent-kit sets up routing and board"), ("Clean", "design plus a councilled SRS"),
          ("Build", "qa and devops, cheap and self-checked"), ("Ship", "ticket, report, PR into dev")],
         ["a tested PR, built to a spec", "a council pressure-tested"]),
@@ -88,12 +88,12 @@ SKILLS = {
          ("Verify", "the same command as before"), ("Report", "before, steps, after, rollback")],
         ["a change record with", "its SEV level and timeline"]),
     "software-engineer": (
-        ["Release docs the PM,", "BA and QA can use."],
-        ["One sub-skill, release-docs:", "a template, a checker, a house PDF."],
-        [("Scope", "what goes up, from release-scope"), ("Evidence", "a before and after shot per ticket"),
-         ("Decide", "only the BA questions left open"), ("Test plan", "Expected Results QA can check"),
-         ("Check", "check_report.py prints ok"), ("Render", "a cover, a page per section")],
-        ["a release PDF for PM, BA and QA,", "with the staging test plan"]),
+        ["Build, test, ship", "and run it."],
+        ["Five groups: devops, qa, containers,", "dependency-vuln-explainer, release-docs."],
+        [("devops", "infra change, report, rollback"), ("qa", "evidence that holds up in review"),
+         ("containers", "tools, small image, security audit"), ("vuln", "does this CVE reach you?"),
+         ("release-docs", "one PDF for PM, BA and QA")],
+        ["a change, a test run, an image,", "a release: each one proven"]),
     "qa": (
         ["QA evidence that", "holds up in review."],
         ["Four sub-skills for web portals,", "one team format."],
@@ -115,12 +115,12 @@ SKILLS = {
          ("UI", "a brief, then a playtest per device"), ("Grow", "one feature a sitting")],
         ["a game you can play,", "and the next feature named"]),
     "containers": (
-        ["Podman ate the disk.", "Get it back."],
-        ["Sub-skill podman: Windows, macOS", "and Linux, one stdlib script."],
-        [("Measure", "what takes the space, first"), ("Confirm", "before anything is deleted"),
-         ("Prune", "unused images"), ("Trim", "fstrim in the Podman machine"),
-         ("Compact", "the WSL disk, on Windows")],
-        ["the space is back on", "the host, and measured"]),
+        ["Containers, set up,", "small and audited."],
+        ["Four sub-skills: setup, images,", "security-audit, podman."],
+        [("setup", "doctor.py: what is installed"), ("images", "multi-stage, pinned, non-root"),
+         ("audit", "build file, CVEs, secrets"), ("runtime", "caps, mounts, user checked"),
+         ("podman", "the disk space back")],
+        ["an image that passes audit.py", "and a findings table"]),
 }
 
 
@@ -135,14 +135,11 @@ def build(name):
     claim, sub, steps, result = SKILLS[name]
     out = []
     n = len(steps)
-    # The left column and the step rows enter once. Only the run loops: it starts after the entrance
-    # (delay) and every looping part shares one cycle, so nothing drifts from loop to loop.
     ENTER, LEAD, STEP, HOLD, MOVE = 2.0, 0.4, 1.2, 2.8, 0.25
     cycle = LEAD + n * STEP + HOLD
     end = cycle - 0.4
     d = Doc(cycle, delay=ENTER)
 
-    # left column
     L, COL = 64, 520
     nz = fit(name, COL, "arc-800")
     out.extend([
@@ -153,10 +150,9 @@ def build(name):
         out.append(d.t(L, 278 + i * 40, s, 32, INK, 800, cls=d.enter(0.3 + i * 0.1), maxw=COL))
     for i, s in enumerate(sub):
         out.append(d.t(L, 378 + i * 30, s, 21, INK2, 500, cls=d.enter(0.6 + i * 0.1), maxw=COL))
-    out.append(d.t(L, 600, f"npx skills@latest add th3r-dev/th3-skills --skill {name}", 14, INK3, 500,
+    out.append(d.t(L, 600, f"npx skills@latest add th3r-dev/th3-skills --skill {INSTALL.get(name, name)}", 14, INK3, 500,
                    mono=True, maxw=W - 2 * L))
 
-    # right: the steps
     X0, X1 = 660, 1216
     RX, RW, RH, GAP = X0 + 40, X1 - X0 - 40, 46, 12
     block = n * (RH + GAP) + 10 + 96
@@ -174,26 +170,22 @@ def build(name):
                + d.t(RX + 16, cy + 6, step, 16, INK, 800, mono=True)
                + d.t(RX + 182, cy + 6, detail, 16, INK2, 500, maxw=RW - 182 - 44))
         out.append(f'<g class="{d.enter(0.9 + i * 0.08)}">{row}</g>')
-        # running: inverted from the moment the marker lands until it leaves
         run = d.window(t, t + STEP, base=0, rise=0, fin=0.12, fout=MOVE)
         out.append(f'<g class="{run}"><rect x="{RX}" y="{y}" width="{RW}" height="{RH}" fill="{INK}"/>'
                    + d.t(RX + 16, cy + 6, step, 16, Y, 800, mono=True)
                    + d.t(RX + 182, cy + 6, detail, 16, Y, 500) + "</g>")
-        # done: tick, kept to the end of the cycle
         tick = d.show(t + STEP - MOVE, end, rise=0, fin=0.2)
         out.extend([
             f'<path class="{tick}" d="M{RX + RW - 30} {cy}l6 6l11-12" stroke="{INK}" stroke-width="3" fill="none"/>',
             f'<circle cx="{rail}" cy="{cy}" r="5" fill="{Y}" stroke="{INK}" stroke-width="2"/>',
         ])
 
-    # output
     oc = d.show(LEAD + n * STEP, end)
     out.append(f'<g class="{oc}"><rect x="{RX}" y="{oy}" width="{RW}" height="96" fill="{INK}"/>'
                + d.t(RX + 16, oy + 26, "out", 13, Y, 500, mono=True)
                + "".join(d.t(RX + 16, oy + 56 + k * 24, s, 17, Y, 800, mono=True, maxw=RW - 32)
                          for k, s in enumerate(result)) + "</g>")
 
-    # the marker walking down the rail; its still position is the output
     stops = [ry(i) + RH / 2 for i in range(n)] + [oy + 48]
     final = stops[-1]
     p = d.p
@@ -223,7 +215,7 @@ def build(name):
 if __name__ == "__main__":
     for name in sys.argv[1:] or SKILLS:
         svg, cycle = build(name)
-        d = os.path.join(glob.glob(os.path.join(ROOT, "skills", "*", name))[0], "assets")
+        d = os.path.join(glob.glob(os.path.join(ROOT, "skills", "*", INSTALL.get(name, ""), name))[0], "assets")
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "hero.svg"), "w", encoding="utf-8") as fh:
             fh.write(svg)

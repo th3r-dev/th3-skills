@@ -1,20 +1,3 @@
-// design-core cutaway: manual mode for any cutaway page. The live page plays its film until the viewer takes over
-// (a part's pill, its number key, a drag or a scroll on the object); from then on the viewer drives it. Each part
-// opens or closes and stays so, parts combine, the camera eases to the part's beat camera and then belongs to the
-// viewer (drag orbits, scroll zooms, double-click resets). Live-only: it runs on wall-clock time, so capture never
-// enters it and the film's render(t) stays pure. Wire it to the page with interactive.js.
-//
-//   const manual = makeManual(canvas, () => filmStateNow, {
-//     parts: ['cap', 'sleeve', 'roll', 'exploded'],        // pill order = keys 1..n
-//     cams: {intro: {...}, cap: {...}, ...},                // the film's beat cameras {tx, ty, tz, az, el, d}
-//     labels: {cap: [[anchor, NAME, sub], ...], ...},       // shown for the part opened last
-//     status: {cap: 'Cap off', ...},
-//     closes: {cap: ['roll']},                              // closing cap closes roll: what can't stay out alone
-//     fromFilm: (s) => ({cap: s.cap, exploded: s.explode}), // the film state's open amount per part
-//     toState: (o, t, apart, keep) => ({...pose fields, ...cards}), // open amounts -> the object's pose and cards
-//   });
-//
-// state(t) returns the film's state shape: {act, view, apart, cam, labels, status, ...toState(...)}.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -24,7 +7,6 @@ export function makeManual(canvas, current, cfg) {
   const m = {on: false, open: {}, target: {}, cam: {...cams.intro}, camTo: null, last: 'intro', keep: {}, prev: 0};
   for (const k of parts) m.open[k] = m.target[k] = 0;
 
-  /** Take over from the film at its current state, so nothing jumps. keep: film fields to hold (a turntable angle). */
   const enter = (s = current()) => {
     if (m.on) return;
     m.on = true;
@@ -49,7 +31,6 @@ export function makeManual(canvas, current, cfg) {
     m.camTo = {...(cams[m.last] ?? cams.intro)};
   };
 
-  // orbit, zoom, reset on the canvas (the page overlay lets pointer events through)
   let drag = null;
   canvas.style.cursor = 'grab';
   canvas.style.touchAction = 'none';
@@ -84,7 +65,6 @@ export function makeManual(canvas, current, cfg) {
   );
   canvas.addEventListener('dblclick', () => (m.camTo = {...(cams[m.last] ?? cams.intro)}));
 
-  /** This frame's state, in the film's shape. Eases open amounts and the camera on wall-clock time. */
   const state = (t) => {
     const now = performance.now() / 1000;
     const dt = Math.min(0.1, now - m.prev);

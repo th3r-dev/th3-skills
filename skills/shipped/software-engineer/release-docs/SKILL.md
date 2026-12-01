@@ -21,7 +21,7 @@ S=skills/shipped/software-engineer/release-docs
 D=skills/shipped/documentation/doc-style
 cp $S/references/template-th.md work/release/v1.4.0/release-v1.4.0.md      # or template-en.md; fill it in
 mkdir -p work/release/v1.4.0/img                                           # copies of the screenshots
-python3 $S/scripts/check_report.py work/release/v1.4.0/release-v1.4.0.md   # fix every finding first
+uv run --no-project python $S/scripts/check_report.py work/release/v1.4.0/release-v1.4.0.md   # fix every finding first
 uv run $D/scripts/build_doc.py work/release/v1.4.0/release-v1.4.0.md --no-date --formats pdf \
   --css $S/assets/release.css                                              # -> release-v1.4.0.pdf beside it
 ```

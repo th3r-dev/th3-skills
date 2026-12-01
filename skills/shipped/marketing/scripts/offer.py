@@ -22,7 +22,6 @@ Stdlib only.
 import argparse, csv, re, sys
 from pathlib import Path
 
-# ---- the TOON subset (same reader as social-media/scripts/bench_post.py; each script stays standalone)
 HEAD = re.compile(r"^(\w[\w-]*)(?:\[(\d+)\])?(?:\{([^}]*)\})?:\s?(.*)$")
 
 
@@ -65,11 +64,9 @@ def load_toon(text):
 
 
 num = lambda v: float(str(v).replace(",", ""))
-# a number as people write it: 1,090 or 26,900 or 4.5; a comma is a thousands separator only before 3 digits
 NUM = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
 
 
-# ---- price
 
 def rates(o):
     """THB per working hour: (break-even, target), net of the fee; and the hours in a month."""
@@ -97,7 +94,6 @@ def price(o):
     return "\n".join(lines), verdicts
 
 
-# ---- check
 
 def fields(md):
     """The pasted fields of a listing: service name and description, then each package."""
@@ -153,7 +149,7 @@ def selftest():
     floor, target, h = rates(o)
     assert h == 100 and floor == 60 and target == 100, (floor, target, h)
     _, v = price(o)
-    assert v == ["ok", "LOSS"], v          # A: 800 net pays 8 h at target; B: 400 net pays 6.7 h before a loss
+    assert v == ["ok", "LOSS"], v
     import tempfile, os
     with tempfile.NamedTemporaryFile("w", suffix=".toon", delete=False) as f:
         f.write(toon)

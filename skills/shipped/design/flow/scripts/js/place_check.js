@@ -1,5 +1,3 @@
-// Rendered by figma_js.py (params injected as P). Placement check (stage 1): screens only. Overlaps between screens (incl. the title strip above each), and screens
-// sitting on a section title. Read-only.
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const T = P.title_strip ?? 120;

@@ -155,7 +155,7 @@ def self_test():
     (tmp / "raw-1_1.json").write_text(json.dumps(raw))
     g = build(tmp)
     assert {e["kind"] for e in g["edges"]} == {"uses_component", "binds_variable"} and len(g["dupes"]) == 1
-    g2 = build(tmp)  # unchanged rebuild
+    g2 = build(tmp)
     for p in tmp.iterdir():
         p.unlink()
     tmp.rmdir()

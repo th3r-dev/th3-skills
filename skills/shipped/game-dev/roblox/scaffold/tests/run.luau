@@ -1,9 +1,3 @@
--- Headless tests for the instance-free classes in src/shared, under Lune:
---   lune run tests/run
--- Anything that needs `game` (parts, players, replication) is checked in a Studio playtest
--- instead, by hand or through the Studio MCP server.
--- Output test-run.sh reads: one `FAIL <name>: <error>` line per failed test, then
--- `Tests: <n> passed, <n> failed`, or `No tests found`. Exit 1 on any failure.
 
 local process = require("@lune/process")
 

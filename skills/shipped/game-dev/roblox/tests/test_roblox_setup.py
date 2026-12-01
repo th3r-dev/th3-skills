@@ -11,7 +11,6 @@ _spec.loader.exec_module(rs)
 
 @pytest.fixture(autouse=True)
 def _run_inside_tmp(tmp_path, monkeypatch):
-    # path arguments are refused outside the current directory, so each test runs inside its own
     monkeypatch.chdir(tmp_path)
 
 
@@ -70,7 +69,7 @@ def test_scaffold_dry_run_then_write(tmp_path, capsys):
     for name in ("Wallet", "Pickup", "PickupFactory"):
         text = (tmp_path / f"src/shared/{name}.luau").read_text()
         assert text.startswith("--!strict")
-        assert "game:" not in text and "game." not in text  # shared classes stay instance-free, so Lune can test them
+        assert "game:" not in text and "game." not in text
 
 
 def test_scaffold_keeps_existing_files(tmp_path, capsys):

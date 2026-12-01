@@ -27,39 +27,33 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
     "build_wizard_cat", os.path.join(HERE, "..", "wizard-cat", "build_wizard_cat.py"))
 wizard = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(wizard)  # imported, not __main__: builds nothing by itself
-kit = wizard.cat_kit  # the one build_cat module the outfit uses too, so the palette is shared
+_spec.loader.exec_module(wizard)
+kit = wizard.cat_kit
 
-# Six new cells after the cat's nine, in this script's copy of the palette only. Appended, never
-# reordered: every UV already points at a cell's centre. One cell of the 16 stays spare.
-# The environment sits under the cat: value at most 0.80, saturation at most 0.60 (art-theme.md).
 kit.PALETTE.update({
     "grass": (0.42, 0.66, 0.30, 1), "leaf": (0.30, 0.56, 0.28, 1), "pine": (0.16, 0.40, 0.30, 1),
     "sand": (0.80, 0.66, 0.44, 1), "stone": (0.62, 0.62, 0.66, 1), "slate": (0.40, 0.40, 0.47, 1),
 })
 kit.CELLS[:] = list(kit.PALETTE)
-ACCENTS = ("purple", "gold", "cyan", "plum", "pink")  # the wizard's colours: landmark and mushrooms only
+ACCENTS = ("purple", "gold", "cyan", "plum", "pink")
 
-TILE = 24.0  # studs, square, centred on the origin, top at z = 0
+TILE = 24.0
 MAX_TRIS = 3000
-PATH_WIDTH = 3.0  # studs: two cats pass (1.56 wide each at the cheek fur)
+PATH_WIDTH = 3.0
 PATH = [(-4.0, -12.0), (-4.5, -8.5), (-2.0, -5.0), (1.5, -2.5), (1.5, 0.5), (0.0, 3.0), (0.0, 5.6)]
-SINK = 0.1  # every piece's base goes this far under its origin, so nothing floats
+SINK = 0.1
 
-# (piece, x, y, turn about Z in degrees, uniform scale). Positions snap to 0.5 studs, turns to 15
-# degrees. The radius is the piece's footprint, used to keep the path clear.
 RADIUS = {"WizardDoor": 0, "TreeRound": 0.5, "TreePine": 0.5, "TreeYoung": 0.4, "RockLarge": 1.4,
           "RockSmall": 0.6, "Mushroom": 0.3, "GrassTuft": 0.3}
 LAYOUT = [
     ("Ground", 0, 0, 0, 1), ("Path", 0, 0, 0, 1),
-    ("WizardDoor", 0, 6.5, 0, 1),  # the landmark: the path ends at its step
+    ("WizardDoor", 0, 6.5, 0, 1),
     ("TreePine", -4.5, 9.5, 0, 1), ("TreePine", 4.5, 9.5, 45, 1.1), ("TreePine", -9.5, 3, 90, 0.9),
     ("TreeRound", 7.5, 3.5, 0, 1), ("TreeRound", -8.5, -5, 120, 1.1), ("TreeRound", 9, -7.5, 60, 0.9),
     ("TreeYoung", 4.5, -6.5, 0, 1), ("TreeYoung", -9.5, 9.5, 90, 1.1), ("TreeYoung", 9.5, 9.5, 30, 0.9),
     ("RockLarge", 3.5, 6, 0, 1), ("RockLarge", -7.5, -10, 75, 1), ("RockLarge", -3.5, 7.5, 150, 0.8),
     ("RockSmall", -1.5, -9, 0, 1), ("RockSmall", 4.5, 1.5, 105, 1.2), ("RockSmall", -5.5, 1, 45, 1),
     ("RockSmall", 6, -3.5, 210, 0.9),
-    # Mushrooms in clusters by the door and under a tree, not sprinkled evenly.
     ("Mushroom", -2.5, 5.5, 0, 1.2), ("Mushroom", -3, 4.5, 60, 0.9), ("Mushroom", 2.5, 4.5, 30, 1),
     ("Mushroom", 6.5, 2, 90, 1.1), ("Mushroom", 7, 1.5, 15, 0.8), ("Mushroom", -7.5, -6.5, 45, 1),
     ("GrassTuft", -7, -1.5, 0, 1), ("GrassTuft", -1.5, -1, 45, 1.2), ("GrassTuft", 4, -9.5, 90, 1),
@@ -67,7 +61,7 @@ LAYOUT = [
     ("GrassTuft", -5.5, 5, 75, 1), ("GrassTuft", 10, 6, 0, 1.2), ("GrassTuft", -2, 10.5, 45, 0.9),
     ("GrassTuft", 5.5, -4.5, 120, 1),
 ]
-CAT_AT = (1.0, 3.0, 20)  # x, y, turn: on the path in front of the door, for the scale shot
+CAT_AT = (1.0, 3.0, 20)
 
 
 def box(name, cell, lo, hi):
@@ -99,7 +93,7 @@ def piece(name, parts):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
-    bmesh.ops.triangulate(bm, faces=bm.faces)  # the .blend, the GLB and the FBX then count the same
+    bmesh.ops.triangulate(bm, faces=bm.faces)
     assert all(e.is_manifold for e in bm.edges), f"{name}: not closed"
     bm.to_mesh(obj.data)
     bm.free()
@@ -116,7 +110,7 @@ def path():
     for i, (x, y) in enumerate(PATH):
         a = Vector(PATH[max(i - 1, 0)])
         b = Vector(PATH[min(i + 1, len(PATH) - 1)])
-        t = Vector((0, 1)) if i in (0, len(PATH) - 1) else (b - a).normalized()  # ends square to the tile and the step
+        t = Vector((0, 1)) if i in (0, len(PATH) - 1) else (b - a).normalized()
         n = Vector((t.y, -t.x))
         base = len(verts)
         for half, z in ((PATH_WIDTH / 2, 0.0), (PATH_WIDTH / 2 - 0.12, 0.08)):
@@ -132,7 +126,7 @@ def tree_round():
     """A broadleaf: tapered trunk, one faceted crown, leaf spikes breaking the outline. 7.0 studs."""
     trunk = wizard.cone("Trunk", "wood", None, 5, 0.5, 0.3, 3.0, (0, 0, 1.5 - SINK))
     crown = kit.ico("Crown", "leaf", None, 2.0, (0, 0, 4.5), scale=(1.0, 1.0, 0.9))
-    kit.patch(crown, "pine", lambda c: c.z < -0.3)  # the underside in shade: colour, not a light
+    kit.patch(crown, "pine", lambda c: c.z < -0.3)
     tufts = [kit.spike_toward(f"Leaf{k}", "leaf", None, 0.55, 1.1, base, d) for k, (base, d) in enumerate((
         ((1.3, -0.6, 5.2), (1, -0.4, 0.9)), ((-1.2, 0.7, 5.3), (-1, 0.5, 1)), ((0.2, 1.3, 4.9), (0.2, 1, 0.6)),
         ((-0.9, -1.2, 4.6), (-0.7, -1, 0.4)), ((0, 0, 5.9), (0.15, -0.1, 1))))]
@@ -144,7 +138,7 @@ def tree_pine():
     parts = [wizard.cone("Trunk", "wood", None, 5, 0.45, 0.3, 2.4, (0, 0, 1.2 - SINK))]
     for k, (radius, depth, z) in enumerate(((2.2, 3.0, 3.1), (1.7, 2.6, 4.9), (1.15, 2.4, 6.7))):
         tier = wizard.cone(f"Tier{k}", "pine", None, 6, radius, 0, depth, (0, 0, z), (0, 0, 30 * k))
-        kit.patch(tier, "leaf", lambda c: c.z > -0.4 and c.y < -0.2)  # two lit facets per tier
+        kit.patch(tier, "leaf", lambda c: c.z > -0.4 and c.y < -0.2)
         parts.append(tier)
     return piece("TreePine", parts)
 
@@ -161,7 +155,7 @@ def tree_young():
 
 def rock(name, radius, scale, seed):
     """An icosahedron pushed about by a seeded jitter, flat underneath, moss painted on top (20 triangles)."""
-    rng = random.Random(seed)  # the seed is the rock: change it and the piece changes
+    rng = random.Random(seed)
     obj = kit.ico(name, "stone", None, radius, (0, 0, 0), scale=scale)
     floor = -SINK / scale[2]
     for v in obj.data.vertices:
@@ -200,7 +194,7 @@ def wizard_door():
     gable = [(-1.9, -0.4, 3.6), (1.9, -0.4, 3.6), (0, -0.4, 4.9), (-1.9, 0.4, 3.6), (1.9, 0.4, 3.6), (0, 0.4, 4.9)]
     parts.append(kit.solid("Gable", "slate", None, gable, [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)]))
     parts.append(octahedron("Knob", "gold", (0.7, -0.14, 1.75), 0.12, 0.12))
-    parts.append(octahedron("Crystal", "cyan", (0, 0, 5.25), 0.24, 0.4))  # its lower tip sits in the peak
+    parts.append(octahedron("Crystal", "cyan", (0, 0, 5.25), 0.24, 0.4))
     return piece("WizardDoor", parts)
 
 
@@ -249,7 +243,7 @@ def assemble(kit_dir=None):
         if kit_dir:
             export_fbx(master, os.path.join(kit_dir, f"{name}.fbx"))
             print(f"kit\t{name}\ttris={tris(master.data)}")
-        bpy.data.objects.remove(master)  # the mesh stays; only its copies are in the scene
+        bpy.data.objects.remove(master)
     rows, count = [], {}
     for name, x, y, turn, scale in LAYOUT:
         count[name] = count.get(name, 0) + 1
@@ -272,7 +266,7 @@ def check(rows):
     assert total <= MAX_TRIS, f"{total} triangles, budget {MAX_TRIS}"
     area = {}
     for o in objs:
-        corners = [o.matrix_world @ v.co for v in o.data.vertices]  # not bound_box: a turned box overstates
+        corners = [o.matrix_world @ v.co for v in o.data.vertices]
         lo = [min(c[i] for c in corners) for i in range(3)]
         hi = [max(c[i] for c in corners) for i in range(3)]
         assert max(abs(v) for v in lo[:2] + hi[:2]) <= TILE / 2 + 1e-4, f"{o.name}: hangs over the tile's edge"
@@ -280,7 +274,7 @@ def check(rows):
             assert -0.2 <= lo[2] <= 0.001, f"{o.name}: base at z = {lo[2]:.2f}, floating or buried"
         uv = o.data.uv_layers.active.data
         for p in o.data.polygons:
-            if (o.matrix_world.to_3x3() @ p.normal).z > -0.5:  # faces a camera can see
+            if (o.matrix_world.to_3x3() @ p.normal).z > -0.5:
                 u, v = uv[p.loop_indices[0]].uv
                 cell = kit.CELLS[int(v * kit.GRID) * kit.GRID + int(u * kit.GRID)]
                 area[cell] = area.get(cell, 0) + p.area * o.scale.x ** 2
@@ -307,15 +301,15 @@ def render_views(root, out, size):
 
 def render_wide(out, size):
     """The game's view: a perspective camera at the tile's edge, the wizard cat on the path."""
-    cat = kit.build(out)  # empties the scene; the cat is built in memory and never saved
+    cat = kit.build(out)
     wizard.dress(cat)
     x, y, turn = CAT_AT
-    cat.location = (x, y, 0.08)  # on the path's top
+    cat.location = (x, y, 0.08)
     cat.rotation_euler = (0, 0, math.radians(turn))
     assemble()
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
-    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))  # build_cat.render's sun and world
+    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))
     bpy.context.active_object.data.energy = 1.6
     scene.view_settings.view_transform = "Standard"
     world = bpy.data.worlds.new("World")
@@ -344,11 +338,11 @@ def verify(path):
     bm = bmesh.new()
     for o in objs:
         bm.from_mesh(o.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)  # weld by position first, as bench_model.py does
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     open_edges = sum(1 for e in bm.edges if not e.is_manifold)
     o = objs[0]
     name = os.path.splitext(os.path.basename(path))[0]
-    kit.PALETTE_MAT = None  # the builder needs a material slot, not a texture
+    kit.PALETTE_MAT = None
     bpy.ops.object.select_all(action="DESELECT")
     expected = tris(BUILDERS[name]().data)
     print(f"verify\t{name}\tmeshes={len(objs)}\tmaterials={len(o.data.materials)}\ttris={len(bm.faces)}"
@@ -380,7 +374,7 @@ def main():
         json.dump({"units": "studs", "axes": "Blender: Z up, the door faces -Y. In the GLB and in Roblox Y is up: (x, y, z) here is (x, z, -y) there.",
                    "tile": [TILE, TILE], "kit": "kit/<kit>.fbx", "pieces": rows}, f, indent=1)
         f.write("\n")
-    bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backups
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "wizard-glade.blend"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, "wizard-glade.glb"), export_format="GLB")
     render_views(root, out, a.size)
@@ -391,7 +385,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:  # Blender exits 0 after a script's traceback: make a failed build fail
+    except Exception:
         import sys
         import traceback
 

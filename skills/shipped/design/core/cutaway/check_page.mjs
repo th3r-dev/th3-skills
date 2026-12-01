@@ -1,21 +1,4 @@
 #!/usr/bin/env node
-// design-core cutaway: the gate before a page is handed over. Drives a built cutaway page in headless Chromium the
-// way a viewer would and fails (exit 1) unless the page is interactive by hand:
-//
-//   1. it loads with no page errors and the film plays (the scripted cursor is shown);
-//   2. every part's pill is a button: a click enters manual mode, lights that pill and opens the part;
-//   3. two parts stay open together (parts combine);
-//   4. a drag orbits (azimuth changes), a scroll zooms (distance changes);
-//   5. a number key toggles its part; clicking an open pill closes it;
-//   6. while driving, the scripted cursor is hidden and the clock reads "Manual";
-//   7. "Play film" hands back: manual off, cursor back, no page errors throughout.
-//
-//   node check_page.mjs <page.html> [--shots DIR]      (--shots: a screenshot per step, to read)
-//   node check_page.mjs --help
-//
-// Playwright is resolved from the cutaway skill's node_modules: set CUTAWAY_DIR to the installed cutaway folder.
-// macOS needs --use-angle=metal for WebGL in the headless shell; it is added here. Run it outside a sandboxed shell
-// (the sandbox blocks the GPU).
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -87,7 +70,7 @@ try {
     const ok = s.on && s.open[k] && s.lit.includes(k);
     if (!ok) allOk = false;
     if (shots) await page.screenshot({path: path.join(shots, `part-${k}.png`)});
-    await pill(k).click(); // close it again
+    await pill(k).click();
     await wait(700);
   }
   await check('every pill opens its part in manual mode', allOk);

@@ -27,7 +27,7 @@ SECTIONS = {
     "change details": {"รายละเอียดต่องาน", "change details"},
     "test plan": {"แผนเทส", "test plan"},
 }
-PLACEHOLDER = re.compile(r"<(?!/?[a-z]+\s*/?>)[^<>\n]{1,40}>|\bvX\.Y\.Z\b|\bDD/MM/YYYY\b|#NN\b")  # not <br>
+PLACEHOLDER = re.compile(r"<(?!/?[a-z]+\s*/?>)[^<>\n]{1,40}>|\bvX\.Y\.Z\b|\bDD/MM/YYYY\b|#NN\b")
 NO_SHOT = re.compile(r"ยังไม่มีภาพ|no (?:screenshot|image|shot) yet", re.I)
 VAGUE = re.compile(r"^(?:เหมือนเดิม|ครบเท่าเดิม|ไม่เปลี่ยน|ปกติ|same as before|as before|unchanged|works|ok|-)?\.?$", re.I)
 SECRET = re.compile(r"(?:password|passwd|pwd|รหัสผ่าน)\s*[:=]\s*\S", re.I)
@@ -71,7 +71,6 @@ def check(text: str, base: Path, name: str = "report") -> list[str]:
             if not src.startswith(("http:", "https:", "data:")) and not (base / src).is_file():
                 say(n, "image", f"{src} not found next to the report")
 
-        # test case tables: the header carries Expected Result
         if not line.lstrip().startswith("|"):
             header = None
             continue

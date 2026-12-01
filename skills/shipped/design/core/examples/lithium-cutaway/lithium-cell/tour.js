@@ -1,7 +1,3 @@
-// The cell's film as functions of time: each act's open amount, the explode, the turntable, one camera per beat,
-// the labels and the card values. Pure: stateAt(t) reads only t and the timeline. No close body among the upstream
-// examples (a cylinder with no limbs), so the beat timing follows the method's numbers rather than a ported film:
-// a part opens in 1 s, holds, closes in 0.5 s, a new beat every 2.5 s, then the explode, a fast reassembly, the exit.
 
 const sm = (x) => {
   const u = Math.min(1, Math.max(0, x));
@@ -9,13 +5,12 @@ const sm = (x) => {
 };
 const lerp = (a, b, k) => a + (b - a) * k;
 
-// one camera per beat: its own side, height and distance, aimed at its part (degrees, world units)
 export const CAM = {
   intro: {tx: 0, ty: -0.22, tz: 0, az: 6, el: 16, d: 9.2},
-  cap: {tx: 0, ty: 1.15, tz: 0, az: 24, el: 40, d: 5.4}, // from above, the stack lifting off
-  sleeve: {tx: -0.3, ty: 0.55, tz: 0, az: -58, el: 8, d: 11.5}, // low from the left, the wrap sliding off
-  roll: {tx: 0.1, ty: 0.75, tz: 0.1, az: 46, el: 22, d: 8.4}, // into the cut, the layers telescoping
-  mandrel: {tx: 0, ty: 1.0, tz: 0, az: -24, el: 28, d: 6.2}, // the pin drawn up through the open cap
+  cap: {tx: 0, ty: 1.15, tz: 0, az: 24, el: 40, d: 5.4},
+  sleeve: {tx: -0.3, ty: 0.55, tz: 0, az: -58, el: 8, d: 11.5},
+  roll: {tx: 0.1, ty: 0.75, tz: 0.1, az: 46, el: 22, d: 8.4},
+  mandrel: {tx: 0, ty: 1.0, tz: 0, az: -24, el: 28, d: 6.2},
   exploded: {tx: 0, ty: -0.2, tz: 0, az: 4, el: 13, d: 11.5},
   assemble: {tx: 0, ty: -0.2, tz: 0, az: 6, el: 15, d: 10.0},
   hero: {tx: 0, ty: -0.22, tz: 0, az: 10, el: 17, d: 8.4},
@@ -29,7 +24,6 @@ export const LABELS = {
 };
 export const STATUS = {intro: 'Idle', cap: 'Cap off', sleeve: 'Wrap off', roll: 'Roll open', mandrel: 'Pin out', exploded: 'Teardown', assemble: 'Reassembly', hero: 'Sealed'};
 
-/** The cards: a cell that sags as it is opened, a layer per bar, warming a touch under the lights. */
 export const readouts = (t, apart, roll, explode) => ({
   volts: 3.68 - 0.25 * apart + 0.015 * Math.sin(t * 5),
   charge: 0.82 - 0.06 * apart,
@@ -46,7 +40,6 @@ export function makeTour(TL) {
     SCRIPT.forEach((e, j) => t >= e.t && (i = j));
     return i;
   };
-  // an act's open amount: 1 s out, hold, 0.5 s back before the next beat
   const open = (act, t) => {
     let w = 0;
     SCRIPT.forEach((e, i) => {
@@ -59,7 +52,6 @@ export function makeTour(TL) {
   const tAs = SCRIPT.find((e) => e.act === 'assemble')?.t ?? END;
 
   const camAt = (t) => {
-    // each beat's camera is reached in 1.1 s from the one before, then pushes in 6% while the part hangs open
     let cur = CAM.intro;
     let from = CAM.intro;
     let k = 1;
@@ -78,7 +70,6 @@ export function makeTour(TL) {
 
   const stateAt = (t) => {
     const explode = sm((t - tEx - 0.1) / 1.6) * (1 - sm((t - tAs) / 1.0));
-    // a slow turntable drift; through the explode the cell, lying down, turns once on its own axis and lands home
     const spin = -18 + 18 * sm(t / 2.4) + 6 * Math.sin(t * 0.7);
     const axial = 360 * sm((t - tEx - 0.4) / (tAs + 0.6 - tEx));
     const i = actAt(t);

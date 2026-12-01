@@ -14,8 +14,8 @@ these reference skills are the source material, each mapped to the phase it info
 | `incremental-implementation` | 2 · Build cheap & fast | Each change a thin vertical slice that leaves the system working and testable, so a half-built PoC is never a broken one. |
 
 In-repo skills each phase leans on: [`../agent-kit/SKILL.md`](../../agent-kit/SKILL.md) (routing, team,
-prompt cache), [`../design/SKILL.md`](../../design/SKILL.md), [`../qa/SKILL.md`](../../qa/SKILL.md),
-[`../devops/SKILL.md`](../../devops/SKILL.md).
+prompt cache), [`../design/SKILL.md`](../../design/SKILL.md), [`../qa/SKILL.md`](../../software-engineer/qa/SKILL.md),
+[`../devops/SKILL.md`](../../software-engineer/devops/SKILL.md).
 
 The rule that holds it together: the spec and the tests are what the agent builds *to*, not decisions
 made while typing code. A PoC only proves something if what it proves was written down first.

@@ -32,23 +32,18 @@ __version__ = "1.0.0"
 IGNORE_FILE = ".mocknamesignore"
 INLINE_IGNORE = "mock-names-ignore"
 
-# Real, common Thai given names that routinely show up in mock data.
-# มานะ / มานี / ปิติ / ชูใจ are the ป.1 primary-reader cast — widely
-# recognised, which is exactly why people wrongly assume they are safe.
 GIVEN_NAMES = [
     "สมชาย", "สมหญิง", "สมศรี", "สมปอง", "สมพงษ์", "สมบัติ", "สมคิด",
     "สมหมาย", "สมบูรณ์", "มานะ", "มานี", "ปิติ", "ชูใจ", "วีระ", "สุดา",
     "ประเสริฐ", "อนันต์", "จำลอง", "สมพร", "สมจิตร",
 ]
 
-# Real, common Thai surnames.
 SURNAMES = [
     "ใจดี", "พอใจ", "ทองดี", "ศรีสุข", "สุขใจ", "รักเรียน", "ดีงาม",
     "แสงทอง", "รุ่งเรือง", "สว่างวงศ์", "บุญมี", "มีสุข", "ศรีเมือง",
     "ทองคำ", "จันทร์ดี", "แก้วมณี",
 ]
 
-# Latin-script placeholders that are just as unhelpful in a Thai system.
 LATIN = ["John Doe", "Jane Doe", "Foo Bar", "Test Test"]
 
 SUGGESTIONS = {
@@ -76,10 +71,6 @@ SKIP_EXTS = {
 MAX_BYTES = 4 * 1024 * 1024
 
 
-# Thai has no word separators, so substring matching produces false positives:
-# `จำลอง` is a real given name AND the tail of the approved marker `ข้อมูลจำลอง`.
-# Instead of matching substrings, split each line into maximal Thai runs and
-# judge the run as a whole.
 
 THAI_RUN = re.compile(r"[ก-ฺเ-๎]+")
 
@@ -146,7 +137,6 @@ def is_excluded(path, patterns):
         p = pat.replace(os.sep, "/").lstrip("./")
         if fnmatch.fnmatch(norm, p) or fnmatch.fnmatch(os.path.basename(norm), p):
             return True
-        # a bare directory pattern excludes everything under it
         if norm.startswith(p.rstrip("/") + "/"):
             return True
     return False

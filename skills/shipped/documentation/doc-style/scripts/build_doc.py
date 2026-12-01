@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "assets" / "theme.css"
 MARKS = {"+": "added", "~": "edited", "-": "removed"}
 MARK_RE = re.compile(r"^\[([+~-])\]\s*")
-A4_W, A4_H, MARGIN_X, MARGIN_Y = 210, 297, 20, 18  # mm, same as @page in theme.css
+A4_W, A4_H, MARGIN_X, MARGIN_Y = 210, 297, 20, 18
 
 
 def tokens() -> dict[str, str]:
@@ -48,12 +48,9 @@ def hexcolor(value: str) -> str:
 
 
 def pandoc(*args: str) -> None:
-    # --columns=1: every table takes its column widths from the dash counts of its separator line
-    # no syntax colors: the theme keeps color for meaning (pass/fail, change state)
     subprocess.run(["pandoc", "--columns=1", "--syntax-highlighting=none", *args], check=True)
 
 
-# ---------- HTML + PDF ----------
 
 def mark_html_rows(html: str) -> str:
     """<tr class="odd"><td>[+] x  ->  <tr class="odd added"><td>x"""
@@ -62,7 +59,7 @@ def mark_html_rows(html: str) -> str:
 
 
 def build_html(src: Path, out: Path, extra_css: tuple[Path, ...] = ()) -> None:
-    css = [arg for c in (CSS, *extra_css) for arg in ("--css", str(c))]  # later sheets override the theme
+    css = [arg for c in (CSS, *extra_css) for arg in ("--css", str(c))]
     pandoc(str(src), "-f", "markdown", "-t", "html5", "-s", "--embed-resources", *css,
            "--resource-path", str(src.parent), "-M", "lang=th", "-o", str(out))
     out.write_text(mark_html_rows(out.read_text(encoding="utf-8")), encoding="utf-8")
@@ -82,7 +79,6 @@ def build_pdf(html: Path, out: Path) -> None:
         browser.close()
 
 
-# ---------- DOCX ----------
 
 def set_fonts(style, face: str) -> None:
     from docx.oxml.ns import qn
@@ -92,16 +88,16 @@ def set_fonts(style, face: str) -> None:
     if fonts is None:
         fonts = rpr.makeelement(qn("w:rFonts"), {})
         rpr.insert(0, fonts)
-    for attr in list(fonts.attrib):  # theme fonts (asciiTheme, cstheme …) beat explicit ones, so drop them
+    for attr in list(fonts.attrib):
         if attr.lower().endswith("theme"):
             del fonts.attrib[attr]
-    for k in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):  # Thai is the complex script (cs)
+    for k in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
         fonts.set(qn(k), face)
 
 
 def set_bold(rpr) -> None:
     """bold for Latin (b) and for Thai, which Word draws as complex script (bCs)"""
-    rpr.get_or_add_b()  # python-docx inserts both in ECMA-376 order
+    rpr.get_or_add_b()
     rpr.get_or_add_bCs()
 
 
@@ -111,7 +107,7 @@ def set_size(style, size: float) -> None:
     style.font.size = Pt(size)
     rpr = style.element.get_or_add_rPr()
     cs = rpr.find(qn("w:szCs"))
-    if cs is None:  # szCs follows sz in ECMA-376 order
+    if cs is None:
         cs = rpr.makeelement(qn("w:szCs"), {})
         rpr.find(qn("w:sz")).addnext(cs)
     cs.set(qn("w:val"), str(int(size * 2)))
@@ -126,7 +122,7 @@ def reference_docx(path: Path, t: dict[str, str]) -> Path:
     with open(path, "wb") as fh:
         subprocess.run(["pandoc", "--print-default-data-file", "reference.docx"], stdout=fh, check=True)
     doc = Document(str(path))
-    if "Source Code" not in [st.name for st in doc.styles]:  # pandoc cites it but only defines it when highlighting
+    if "Source Code" not in [st.name for st in doc.styles]:
         doc.styles.add_style("Source Code", WD_STYLE_TYPE.PARAGRAPH).base_style = doc.styles["Normal"]
     body, head, code = first_font(t["font-body"]), first_font(t["font-heading"]), first_font(t["font-code"])
     sizes = {"Normal": "size-body", "Body Text": "size-body", "First Paragraph": "size-body", "Compact": "size-body",
@@ -177,7 +173,7 @@ def strip_mark(cell) -> str | None:
         if not m:
             return None
         cut = m.end()
-        for r in runs:  # the marker may span several runs
+        for r in runs:
             take = min(cut, len(r.text))
             r.text, cut = r.text[take:], cut - take
             if cut == 0:
@@ -204,16 +200,16 @@ def style_tables(doc, t: dict[str, str]) -> None:
             tblpr.remove(old)
         width = OxmlElement("w:tblW"); width.set(qn("w:w"), "5000"); width.set(qn("w:type"), "pct")
         tblpr.append(width)
-        cols = table._tbl.tblGrid.findall(qn("w:gridCol"))  # pandoc's fixed grid wins over pct: scale it to text width
+        cols = table._tbl.tblGrid.findall(qn("w:gridCol"))
         total = sum(int(c.get(qn("w:w"))) for c in cols) or 1
         for c in cols:
             c.set(qn("w:w"), str(int(int(c.get(qn("w:w"))) * text_twips / total)))
         for tcw in list(table._tbl.iter(qn("w:tcW"))):
             tcw.getparent().remove(tcw)
-        has_header = bool(table._tbl.xpath(".//w:trPr/w:tblHeader"))  # pandoc marks header rows; an empty header = key/value table
+        has_header = bool(table._tbl.xpath(".//w:trPr/w:tblHeader"))
         for row in table.rows:
             trpr = row._tr.get_or_add_trPr()
-            trpr.append(OxmlElement("w:cantSplit"))  # a row never splits across pages
+            trpr.append(OxmlElement("w:cantSplit"))
             if trpr.find(qn("w:tblHeader")) is not None:
                 for cell in row.cells:
                     shade(cell, hexcolor(t["color-header-bg"]))
@@ -246,7 +242,6 @@ def box_code_style(style, t: dict[str, str]) -> None:
         border.append(e)
     shd = OxmlElement("w:shd")
     shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), hexcolor(t["color-code-bg"]))
-    # ECMA-376 orders pPr children; pBdr then shd come after these, so insert past the last one present
     before = {qn(f"w:{n}") for n in ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr",
                                        "widowControl", "numPr", "suppressLineNumbers")}
     at = max((i + 1 for i, c in enumerate(ppr) if c.tag in before), default=0)
@@ -263,7 +258,7 @@ def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
     doc = Document(str(out))
     style_tables(doc, t)
     code_size = Pt(pt(t["size-code-block"]))
-    for para in doc.paragraphs:  # code runs carry Verbatim Char (inline size); blocks are smaller
+    for para in doc.paragraphs:
         if para.style.name == "Source Code":
             for run in para.runs:
                 run.font.size = code_size

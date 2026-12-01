@@ -1,9 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run the output as the `code` of a use_figma call.
-// Puts a new screen (P.capture) where P.target is:
-//   - target is a placeholder instance (main component name matches P.placeholder_match) -> replace it
-//   - target is a real design -> versioning: new takes its place, a version card goes above it,
-//     the old one moves right by P.gap at opacity 0.5 and gets "(old version)" in its name. Nothing is deleted.
-// Card colors/text come only from the file's variables and text styles; a missing one is reported, not invented.
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const cap = await figma.getNodeByIdAsync(P.capture);
@@ -24,7 +18,6 @@ if (isPlaceholder) {
   return { mode: 'replaced-placeholder', mutatedNodeIds: [cap.id], removed: [P.target], at };
 }
 
-// --- versioning ---
 const missing = [];
 const vars = await figma.variables.getLocalVariablesAsync('COLOR');
 const cols = Object.fromEntries((await figma.variables.getLocalVariableCollectionsAsync()).map(c => [c.id, c.name]));
@@ -42,7 +35,7 @@ const fillVar = findVar(P.card_fill_var), textVar = findVar(P.card_text_var);
 const titleStyle = findStyle(P.title_style), bodyStyle = findStyle(P.body_style);
 if (missing.length) return { mode: 'blocked', missing, hint: 'ask the user whether to add these to the design system' };
 
-const card = figma.createFrame(); card.name = `Version card · ${cap.name}`;  // plain Plugin API, works on every backend
+const card = figma.createFrame(); card.name = `Version card · ${cap.name}`;
 card.layoutMode = 'VERTICAL'; card.primaryAxisSizingMode = 'AUTO'; card.counterAxisSizingMode = 'AUTO'; card.itemSpacing = 16;
 card.paddingTop = card.paddingBottom = 64; card.paddingLeft = card.paddingRight = 80;
 card.cornerRadius = 32;
@@ -60,7 +53,7 @@ await line(P.title || 'New version', titleStyle);
 await line([P.version, P.date].filter(Boolean).join(' · '), bodyStyle);
 if (P.note) await line(P.note, bodyStyle);
 figma.currentPage.appendChild(card);
-card.resize(cap.width, card.height);  // resize() fixes both axes, so let height hug again
+card.resize(cap.width, card.height);
 card.primaryAxisSizingMode = 'AUTO';
 card.x = at.x; card.y = at.y - card.height - 80;
 

@@ -23,7 +23,7 @@ Promoting or demoting a skill is a `git mv` between buckets plus: its workflow's
 
 ## Tests
 
-Python runs through **uv** everywhere: locally, in CI, and in the repo's own scripts. No root test config. From inside the skill dir, set up once with the pins its workflow installs, then run pytest and the self-checks CI runs:
+Python runs through **uv** everywhere: locally, in CI, and in the repo's own scripts. No root test config. From inside the skill dir (for devops, qa and containers: their group dir under `skills/shipped/software-engineer/`), set up once with the pins its workflow installs, then run pytest and the self-checks CI runs:
 
 ```bash
 uv venv && uv pip install --no-build <pins from .github/workflows/<skill>.yml>   # add --python 3.8 to test the oldest
@@ -33,10 +33,17 @@ uv run --no-project python -m pytest -q
 - qa: then `uv run --no-project python answer-review/scripts/qa.py selfcheck`, `… excel-import/scripts/run_web.py selftest`, `… ticket-report/scripts/ticket_report.py --selftest`
 - devops: then `uv run --no-project python release-scope/scripts/release_scope.py --selftest`
 - thai-mock-naming: pytest only (`pytest==8.3.5`, the last pin that supports 3.8–3.13)
-- containers: then `uv run --no-project python podman/scripts/reclaim.py --help`
+- containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
+- software-engineer: `uv run --no-project python -m pytest -q release-docs`, then `… scripts/no_comments.py --selftest`
 - agent-kit: no pytest; `uv run --script cost/scripts/agent_guard.py --selftest` and `uv run --script prompt-cache/scripts/pcache.py --self-test`
 
 Each skill has its own path-filtered workflow in `.github/workflows/<skill>.yml`, set up with `astral-sh/setup-uv` (uv supplies every matrix Python itself, so the runner's OS doesn't limit the versions). devops/qa/containers run Python 3.10–3.13; thai-mock-naming runs 3.8–3.13, so keep its code 3.8-compatible. CI installs pinned versions with `uv pip install --no-build` (wheels only, SonarCloud rules) — pin only versions that have wheels for every matrix Python, and quote the install line in YAML.
+
+## Code rules
+
+- **No comments in code**, in every skill and repo script (.py, .js/.mjs/.ts, .lua/.luau, .sh). Names and structure carry the meaning; the why goes in the commit message, the PR or the SKILL.md. Kept only where a tool reads them: shebang, the PEP 723 `# /// script` block, lint and type pragmas (`noqa`, `type: ignore`, `eslint-disable`, `--!strict`, `shellcheck`), license notices. Docstrings stay.
+- Enforced three ways: a PostToolUse hook on Write|Edit, the `layout` workflow, and `uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py` locally (`--fix` strips them).
+- Python is always run through uv (`uv run --no-project python …` or `uv run --script …`), in docs and SKILL.md commands too, never a bare `python`.
 
 ## Agents
 

@@ -18,17 +18,15 @@ import sys
 
 import bpy
 
-FUR = (0.95, 0.5, 0.15, 1)  # orange
+FUR = (0.95, 0.5, 0.15, 1)
 CREAM = (0.98, 0.88, 0.70, 1)
 PINK = (0.95, 0.55, 0.62, 1)
 DARK = (0.08, 0.07, 0.07, 1)
-# One material, one 16 px palette texture (power of two), every face UV'd to the middle of its
-# colour's cell: one draw call per part, and new colours are new cells, not new materials.
 PALETTE = {
     "fur": FUR, "cream": CREAM, "pink": PINK, "dark": DARK,
     "purple": (0.45, 0.22, 0.68, 1), "gold": (0.96, 0.78, 0.25, 1), "cyan": (0.35, 0.92, 0.96, 1),
     "plum": (0.28, 0.12, 0.42, 1), "wood": (0.45, 0.28, 0.14, 1),
-}  # 4 x 4 cells, 4 px each; outfits use the spare colours
+}
 CELLS = list(PALETTE)
 GRID = 4
 PALETTE_SIZE = 16
@@ -62,18 +60,18 @@ def palette_material(out):
     for y in range(PALETTE_SIZE):
         for x in range(PALETTE_SIZE):
             k = (y // cell) * GRID + x // cell
-            pixels.extend(colours[k] if k < len(colours) else (1, 0, 1, 1))  # magenta = unused
+            pixels.extend(colours[k] if k < len(colours) else (1, 0, 1, 1))
     img.pixels = pixels
     img.filepath_raw = os.path.join(out, "palette.png")
     img.file_format = "PNG"
     img.save()
-    img.pack()  # the .blend carries it too
+    img.pack()
     m = bpy.data.materials.new("Palette")
     m.use_nodes = True
     nodes = m.node_tree.nodes
     tex = nodes.new("ShaderNodeTexImage")
     tex.image = img
-    tex.interpolation = "Closest"  # flat cells, no bleeding between colours
+    tex.interpolation = "Closest"
     bsdf = nodes["Principled BSDF"]
     m.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.9
@@ -110,11 +108,8 @@ def finish(name, mat, parent, location=None, rotation=None, scale=None):
 
 
 def ico(name, mat, parent, radius, location, scale=None, mirror=False):
-    # subdivisions=1: an icosahedron, 20 triangles
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=radius)
     if mirror:
-        # Turn it about Z so a vertex of the upper ring points straight forward (-Y): the
-        # icosahedron is then mirror-symmetric across x = 0, and so is any patch painted on it.
         import math as _m
         from mathutils import Matrix
 
@@ -125,11 +120,8 @@ def ico(name, mat, parent, radius, location, scale=None, mirror=False):
     return finish(name, mat, parent, location, scale=scale)
 
 
-# v3 body: one closed mesh lofted through hexagonal cross-sections (y, half-width, half-height,
-# centre z), with the legs extruded from its belly, so body and legs are one surface (8 + 8 + ...).
 BODY_RINGS = [(-0.34, 0.24, 0.26, 0.68), (-0.05, 0.34, 0.33, 0.63), (0.28, 0.34, 0.3, 0.6),
-              (0.56, 0.26, 0.25, 0.62), (0.72, 0.13, 0.14, 0.68)]  # the last ring rounds the rump
-# (segment between rings, bottom face: 2 = +x side, 3 = -x side, leg name)
+              (0.56, 0.26, 0.25, 0.62), (0.72, 0.13, 0.14, 0.68)]
 BODY_LEGS = [(0, 2, "Leg_FL"), (0, 3, "Leg_FR"), (2, 2, "Leg_BL"), (2, 3, "Leg_BR")]
 
 
@@ -155,12 +147,10 @@ def body_with_legs(name, cell, parent, belly_cell):
     for seg, k, leg in BODY_LEGS:
         face = sides[(seg, k)]
         out = bmesh.ops.extrude_face_region(bm, geom=[face])
-        # bmesh keeps the source face (the editor's extrude removes it): left in, it sits inside the
-        # leg's top and every edge round it is shared by three faces, so the body is not closed.
         bmesh.ops.delete(bm, geom=[face], context="FACES_ONLY")
         new = [g for g in out["geom"] if isinstance(g, bmesh.types.BMVert)]
         c = sum((v.co for v in new), Vector()) / len(new)
-        for v in new:  # down to the ground, tapering toward the paw
+        for v in new:
             v.co.x = c.x + (v.co.x - c.x) * 0.6
             v.co.y = c.y + (v.co.y - c.y) * 0.6
             v.co.z = 0.0
@@ -178,7 +168,6 @@ def body_with_legs(name, cell, parent, belly_cell):
     bpy.context.collection.objects.link(obj)
     bpy.context.view_layer.objects.active = obj
     finish(name, cell, parent)
-    # Cream on the body's underside between the legs and on the chest face; every leg face stays fur.
     i = CELLS.index(belly_cell)
     u = ((i % GRID + 0.5) / GRID, (i // GRID + 0.5) / GRID)
     uv = mesh.uv_layers.active.data
@@ -187,20 +176,18 @@ def body_with_legs(name, cell, parent, belly_cell):
         if poly.index not in leg_faces and (poly.normal.z < -0.7 or (c.y < -0.33 and c.z > 0.45)):
             for li in poly.loop_indices:
                 uv[li].uv = u
-    for leg, idx in groups.items():  # vertex groups: the rig weights each leg to its bones
+    for leg, idx in groups.items():
         obj.vertex_groups.new(name=leg).add(idx, 1.0, "REPLACE")
     return obj
 
 
 def prism(name, mat, parent, radius, depth, location, rotation=None, cap=True):
-    # 3 sides: 3 quads + 2 caps = 8 triangles
     bpy.ops.mesh.primitive_cylinder_add(vertices=3, radius=radius, depth=depth,
                                         end_fill_type="NGON" if cap else "NOTHING")
     return finish(name, mat, parent, location, rotation)
 
 
 def spike(name, mat, parent, radius, depth, location, rotation):
-    # a 3-sided cone: a tetrahedron, 4 triangles
     bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=radius, radius2=0, depth=depth)
     return finish(name, mat, parent, location, rotation)
 
@@ -236,7 +223,7 @@ def solid(name, cell, parent, verts, faces):
 
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # outward, whatever order the faces came in
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
@@ -285,8 +272,6 @@ def patch(obj, cell, inside):
 
 
 def build(out):
-    # v2, after the reference board (references.md): character proportions (head as big as the
-    # body, big ears, short legs), colour patches per facet instead of extra shapes, fur as tufts.
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global PALETTE_MAT
     PALETTE_MAT = palette_material(out)
@@ -297,23 +282,19 @@ def build(out):
 
     body_with_legs("Body", fur, cat, cream)
     head = ico("Head", fur, cat, 0.55, (0, -0.4, 1.18), scale=(1.15, 0.95, 0.92), mirror=True)
-    patch(head, cream, lambda c: c.y < -0.3 and c.z < -0.05)  # muzzle and chin
-    # Face features sit flush: their bases just under the head's surface (review: they floated).
+    patch(head, cream, lambda c: c.y < -0.3 and c.z < -0.05)
     seated("Nose", pink, cat, head, 0.07, 0.06, 0, 1.12)
     for side, x in (("L", 1), ("R", -1)):
         seated(f"Eye_{side}", dark, cat, head, 0.11, 0.035, x * 0.2, 1.3)
         spike(f"Ear_{side}", fur, cat, 0.22, 0.45, (x * 0.3, -0.35, 1.66), (0, -x * 18, 0))
         spike(f"EarInner_{side}", pink, cat, 0.12, 0.28, (x * 0.3, -0.43, 1.62), (0, -x * 18, 0))
-        # Cheek fur: two spikes per side, fanned down and back (review: one flat spike read as an arm).
         join(f"FurCheek_{side}", [
             spike_toward(f"FurCheek_{side}1", fur, cat, 0.09, 0.26, (x * 0.5, -0.6, 1.08), (x, 0.5, -0.45)),
             spike_toward(f"FurCheek_{side}2", fur, cat, 0.08, 0.22, (x * 0.48, -0.55, 0.95), (x, 0.6, -0.9)),
         ])
-    # Chest ruff: three cream spikes under the chin, pointing down and forward.
     join("FurChest", [spike_toward(f"FurChest{k + 1}", cream, cat, 0.1, 0.26, (dx * 0.15, -0.5, 0.72), (dx, -0.7, -1))
                       for k, dx in enumerate((-0.6, 0, 0.6))])
     spike("FurCrown", fur, cat, 0.09, 0.24, (0, -0.4, 1.72), (0, 0, 0))
-    # Tail: two segments curling up and forward, a cat's question mark, not a fox's brush.
     prism_toward("Tail", fur, cat, 0.085, 0.5, (0, 0.62, 0.78), (0, 1, 0.9))
     prism_toward("TailUpper", fur, cat, 0.075, 0.42, (0, 0.95, 1.1), (0, -0.25, 1))
     spike_toward("FurTailTip", fur, cat, 0.1, 0.24, (0, 0.86, 1.48), (0, -0.4, 1))
@@ -323,20 +304,19 @@ def build(out):
 def render(out, size):
     scene = bpy.context.scene
     try:
-        scene.render.engine = "BLENDER_EEVEE"  # Blender 5.x
+        scene.render.engine = "BLENDER_EEVEE"
     except TypeError:
-        scene.render.engine = "BLENDER_EEVEE_NEXT"  # Blender 4.2-4.x
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(50), 0, math.radians(30)))
     bpy.context.active_object.data.energy = 1.6
     scene.render.resolution_x = scene.render.resolution_y = size
     scene.render.film_transparent = False
-    scene.view_settings.view_transform = "Standard"  # flat colours as picked, no filmic wash
+    scene.view_settings.view_transform = "Standard"
     world = bpy.data.worlds.new("World")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.9, 0.9, 0.93, 1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
     scene.world = world
-    # Frame the whole model, whatever an outfit adds: the centre and size of every mesh's corners.
     from mathutils import Vector
 
     corners = [o.matrix_world @ Vector(c) for o in scene.objects if o.type == "MESH" for c in o.bound_box]
@@ -366,7 +346,7 @@ def render(out, size):
 
 def save_all(out, stem, size):
     """Save the .blend and the GLB, render the four views, print the triangle count."""
-    bpy.context.preferences.filepaths.save_version = 0  # no cat.blend1 backups
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f"{stem}.blend"))
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, f"{stem}.glb"), export_format="GLB")
     render(out, size)
@@ -382,5 +362,5 @@ def main():
     save_all(out, "cat", a.size)
 
 
-if __name__ == "__main__":  # blender --python runs it as __main__; an outfit script imports it
+if __name__ == "__main__":
     main()

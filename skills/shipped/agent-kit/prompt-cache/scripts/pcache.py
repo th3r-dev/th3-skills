@@ -89,7 +89,6 @@ def build(root: Path) -> tuple[int, int]:
         new[rel] = {"sha": sha, "outline": outline(rel, data) if len(data) <= MAX_BYTES else []}
     cache.mkdir(exist_ok=True)
     index_path.write_text(json.dumps(new, sort_keys=True, indent=1, ensure_ascii=False) + "\n")
-    # No timestamps or counts in here: same code must give the same bytes, or the cache prefix breaks.
     parts = ["# Project context (pcache)\n"]
     for rel in sorted(new):
         parts.append(f"\n## {rel}\n")
@@ -101,7 +100,6 @@ def build(root: Path) -> tuple[int, int]:
 
 
 _HERE = Path(__file__).resolve().parent
-# vault.py next to this file (a vendored copy) wins; otherwise the agent-kit rag sub-skill.
 VAULT_PY = _HERE / "vault.py" if (_HERE / "vault.py").exists() else _HERE.parents[1] / "rag" / "scripts" / "vault.py"
 
 
@@ -120,9 +118,6 @@ def brief(root: Path, task: str, role: str | None, rag: Path | None = None, top:
     ctx = root / CACHE_DIR / "context.md"
     if not ctx.exists():
         sys.exit(f"no {ctx}; run `pcache.py build` first")
-    # Stable parts first, the per-agent task last, so sibling agents share a cached prefix.
-    # RAG keeps that order: hot.md (same for every agent in a pass), then passages retrieved for
-    # this task, then role and task. Retrieved text in front would make every prefix different.
     hot, passages = rag_sections(rag, task, top) if rag else ("", "")
     tail = (f"## Role\n{role}\n\n" if role else "") + f"## Task\n{task}\n"
     return ctx.read_text(encoding="utf-8") + "\n" + RULES + "\n" + hot + ("\n" if hot else "") + \
@@ -138,7 +133,7 @@ def usage_of(jsonl: Path) -> dict[str, int]:
             continue
         msg = entry.get("message") if isinstance(entry, dict) else None
         if entry.get("type") == "assistant" and isinstance(msg, dict) and msg.get("usage"):
-            by_id[msg.get("id") or str(len(by_id))] = msg["usage"]  # streamed chunks repeat an id; keep last
+            by_id[msg.get("id") or str(len(by_id))] = msg["usage"]
     keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
     return {k: sum(int(u.get(k) or 0) for u in by_id.values()) for k in keys}
 
@@ -201,7 +196,7 @@ def self_test() -> None:
         common = len(b1) - len("## Task\ntask one\n")
         assert b2[:common] == b1[:common], "briefs must share their prefix"
 
-        if VAULT_PY.exists():  # RAG: shared prefix + hot first, retrieved passages after, task last
+        if VAULT_PY.exists():
             vault = root / "vault"
             prog = root / "progress.md"
             prog.write_text("## Now\n\nBuilding the gate.\n\n## Decisions\n\n| Date | Decision |\n|---|---|\n"

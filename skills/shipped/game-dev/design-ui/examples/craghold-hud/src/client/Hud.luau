@@ -1,6 +1,4 @@
 --!strict
--- The HUD from design/features/hud/design.md: level and XP, gold, the objective, the Shop button.
--- It only shows what the server published as player attributes; it never changes a value.
 
 local TweenService = game:GetService("TweenService")
 
@@ -41,11 +39,9 @@ function Hud.new(player: Player, openShop: () -> (), toggleSettings: () -> ()): 
 	gui.Name = "Hud"
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
-	-- left-middle stack, anchored at its own left-middle so it grows away from the edge; clear of
-	-- Roblox's chat window (top-left) and the thumbstick (bottom-left)
 	local stack = Ui.frame(gui, "Stack", UDim2.fromScale(0.26, 0.32))
 	stack.AnchorPoint = Vector2.new(0, 0.5)
-	stack.Position = UDim2.fromScale(0.015, 0.5) -- centred: the chat's input bar reaches about a third down
+	stack.Position = UDim2.fromScale(0.015, 0.5)
 	local cap = Instance.new("UISizeConstraint")
 	cap.MaxSize = Vector2.new(360, math.huge)
 	cap.Parent = stack
@@ -78,8 +74,6 @@ function Hud.new(player: Player, openShop: () -> (), toggleSettings: () -> ()): 
 	local staleText = Ui.text(stale, "Text", UDim2.fromScale(1, 1), "body", "Muted", 22)
 	staleText.Text = "Reconnecting…"
 
-	-- the objective, top centre
-	-- wide enough for the longest objective at the 14 px text floor on a phone; capped on big screens
 	local pill = Ui.plate(gui, "Objective", UDim2.fromScale(0.5, 0.075), 9.5)
 	local pillCap = Instance.new("UISizeConstraint")
 	pillCap.MaxSize = Vector2.new(480, 52)
@@ -90,17 +84,14 @@ function Hud.new(player: Player, openShop: () -> (), toggleSettings: () -> ()): 
 	local objective = Ui.text(pill, "Text", UDim2.fromScale(1, 1), "display", "Accent", 30)
 	objective.TextXAlignment = Enum.TextXAlignment.Center
 
-	-- the Shop button: right edge, above the jump button, in the right thumb's reach
 	local shop =
 		Ui.button(gui, "Shop", UDim2.fromScale(0.09, 0.09), "🔑", "Accent", "OnAccent", openShop)
 	shop.AnchorPoint = Vector2.new(1, 0.5)
 	Ui.aspect(shop, 1)
 	local function placeShop()
 		local view = (workspace.CurrentCamera :: Camera).ViewportSize
-		-- tablets (closer to 4:3) need the button lower for the thumb; phones and desktops at 45%
 		shop.Position = UDim2.fromScale(0.985, if view.X / view.Y < 1.5 then 0.55 else 0.45)
 	end
-	-- the Settings gear: under the Shop button, smaller, still above the jump button
 	local gear = Ui.button(
 		gui,
 		"Settings",
@@ -143,7 +134,7 @@ function Hud.new(player: Player, openShop: () -> (), toggleSettings: () -> ()): 
 	end
 	self:render()
 	task.spawn(function()
-		while true do -- the HUD lives all session (ResetOnSpawn = false)
+		while true do
 			task.wait(1)
 			local beat = player:GetAttribute(Net.HEARTBEAT)
 			stale.Visible = typeof(beat) == "number"
@@ -160,14 +151,13 @@ function Hud.render(self: Hud)
 	local xp = self.player:GetAttribute(Net.XP)
 	local owned = self.player:GetAttribute(Net.HAS_KEY) == true
 	if typeof(gold) ~= "number" or typeof(level) ~= "number" or typeof(xp) ~= "number" then
-		-- Loading: the plates are up, the numbers wait for the server
 		self.level.Text, self.gold.Text, self.objective.Text = "LVL …", "…", "…"
 		self.xpFill.Size = UDim2.fromScale(0, 1)
 		return
 	end
 	self.level.Text = `LVL {level}`
 	if self.shownLevel and level > self.shownLevel then
-		Juice.flash(self.level, "Accent", "Level", 1.5) -- the brief: the badge flashes for 1.5 s
+		Juice.flash(self.level, "Accent", "Level", 1.5)
 	end
 	self.shownLevel = level
 	local fraction = if level >= Progress.FARM_CAP then 1 else xp / Progress.xpToNext(level)
@@ -184,7 +174,6 @@ function Hud.render(self: Hud)
 		):Play()
 		Ui.sound(COIN)
 	end
-	-- the brief: gold counts up when it rises
 	Juice.tick(self.gold, self.shown or gold, gold, Gold.short)
 	self.shown = gold
 

@@ -34,7 +34,6 @@ import tempfile
 DRY = False
 TYPES = ("decision", "session", "source", "concept")
 WORD = re.compile(r"\w+", re.UNICODE)
-# ponytail: \w+ tokens; Thai has no spaces, so a Thai run is one token. Add a Thai word splitter if Thai notes matter.
 K1, B = 1.5, 0.75
 
 
@@ -82,7 +81,6 @@ def read_frontmatter(text):
     return {k.strip(): v.strip() for k, v in meta.items()}, text[m.end():]
 
 
-# ---------- init ----------
 
 def cmd_init(a):
     v = a.vault
@@ -102,7 +100,6 @@ def cmd_init(a):
     print("keep it out of git (local only): echo '<vault dir>/' >> .git/info/exclude")
 
 
-# ---------- migrate a single progress file ----------
 
 def sections(text):
     """'## Name' -> body."""
@@ -122,7 +119,7 @@ def table_rows(body):
     for line in body.splitlines():
         if line.startswith("|") and not re.match(r"^\|[\s:|-]+\|$", line):
             rows.append([c.strip() for c in line.strip().strip("|").split("|")])
-    return rows[1:] if rows else []  # drop the header
+    return rows[1:] if rows else []
 
 
 def prompt_entries(text):
@@ -171,7 +168,6 @@ def cmd_migrate(a):
         cmd_init(a)
     written = 0
     for rel, text in files.items():
-        # hot and index are views of the single file: always rewritten; notes are kept unless --force
         force = a.force or rel in ("wiki/hot.md", "wiki/index.md")
         written += bool(write(os.path.join(a.vault, rel), text, force))
     decisions = sum(1 for r in files if r.startswith("wiki/decisions/"))
@@ -196,7 +192,6 @@ def cmd_hot(a):
     write(os.path.join(a.vault, "wiki", "hot.md"), frontmatter(type="hot", updated=today()) + f"# Hot\n\n{a.body}\n")
 
 
-# ---------- index + query (BM25) ----------
 
 def chunks_of(path, text):
     meta, body = read_frontmatter(text)
@@ -250,7 +245,7 @@ def search(index, query, top=5):
                 scored.append((s, c))
     scored.sort(key=lambda x: (-x[0], x[1]["path"]))
     out, seen = [], set()
-    for s, c in scored:  # one passage per page
+    for s, c in scored:
         if c["path"] not in seen:
             seen.add(c["path"])
             out.append({"path": c["path"], "score": round(s, 3), "text": c["text"]})
@@ -293,7 +288,6 @@ def cmd_query(a):
             print(f"{h['score']}\t{h['path']}\t{snippet}")
 
 
-# ---------- self-test ----------
 
 PROGRESS_SAMPLE = """# Work state
 
@@ -343,7 +337,7 @@ def selftest():
         DRY = False
         cmd_migrate(ns)
         n1 = len(glob.glob(os.path.join(v, "wiki", "**", "*.md"), recursive=True))
-        cmd_migrate(ns)  # idempotent: same files, notes not duplicated
+        cmd_migrate(ns)
         n2 = len(glob.glob(os.path.join(v, "wiki", "**", "*.md"), recursive=True))
         assert n1 == n2 == 4 + 2 + 2, (n1, n2)
         assert os.path.exists(os.path.join(v, ".claude-obsidian.json"))

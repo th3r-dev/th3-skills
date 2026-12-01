@@ -1,7 +1,4 @@
 --!strict
--- The dungeon key's offer: one function from what the player has to what the shop shows, so every
--- state in design/features/key-shop/design.md is decided in one place and tested under Lune.
--- The server uses `canBuy` with its own values; the client's view never grants anything.
 
 local Gold = require("./Gold")
 local Progress = require("./Progress")
@@ -16,7 +13,7 @@ export type State = "locked" | "unaffordable" | "affordable" | "loading" | "owne
 export type View = {
 	state: State,
 	price: string,
-	priceToken: string, -- a Tokens.colors name
+	priceToken: string,
 	button: string,
 	enabled: boolean,
 	note: string?,

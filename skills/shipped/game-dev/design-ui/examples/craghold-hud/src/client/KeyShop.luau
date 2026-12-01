@@ -1,6 +1,4 @@
 --!strict
--- The key shop from design/features/key-shop/design.md. KeyOffer.view decides what every state
--- shows; this file only draws it. Buying asks the server and waits: the client never grants the key.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -39,13 +37,11 @@ function KeyShop.new(player: Player): KeyShop
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "KeyShop"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 10 -- above the HUD
+	gui.DisplayOrder = 10
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Enabled = false
-	gui:SetAttribute("Modal", true) -- LayoutLint: the HUD under an open shop isn't an overlap
+	gui:SetAttribute("Modal", true)
 
-	-- the dim goes edge to edge on its own ScreenGui (no insets); the dialog stays inside the safe
-	-- insets on `gui`. One gui for both left undimmed bands at the top and sides (found in the playtest).
 	local dim = Instance.new("ScreenGui")
 	dim.Name = "KeyShopDim"
 	dim.ResetOnSpawn = false
@@ -108,7 +104,6 @@ function KeyShop.new(player: Player): KeyShop
 	note.TextXAlignment = Enum.TextXAlignment.Center
 	note.LayoutOrder = 6
 
-	-- the close button sits on the dialog's top-right corner (Roblox's convention: red square, white X)
 	local close = Ui.button(
 		dialog,
 		"Close",
@@ -145,7 +140,6 @@ function KeyShop.new(player: Player): KeyShop
 		if processed then
 			return
 		end
-		-- Escape is Roblox's own menu (it arrives already processed), so B toggles the shop instead
 		if input.KeyCode == Enum.KeyCode.B then
 			if gui.Enabled then
 				self:close()
@@ -229,7 +223,7 @@ function KeyShop.purchase(self: KeyShop)
 		self:render()
 		if not self.failed then
 			Ui.sound(GOT_IT)
-			Juice.pop(self.icon) -- the brief's "short celebration": a bounce on the key
+			Juice.pop(self.icon)
 		end
 	end)
 end

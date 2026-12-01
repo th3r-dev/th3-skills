@@ -1,7 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run the output as the `code` of use_figma / run_script.
-// Fills the raster images capture.py split out of an html-figma import: every layer under P.root whose shared
-// plugin data ("builder", "data") carries an `image` key gets an IMAGE fill from P.images[key] (base64).
-// The importer can't do this itself: JSON can't carry the Uint8Array figma.createImage needs.
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const root = await figma.getNodeByIdAsync(P.root);

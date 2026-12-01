@@ -22,7 +22,6 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-# client -> project config file, and the key its servers live under
 PROJECT_FILES = {
     "claude": (".mcp.json", "mcpServers"),
     "cursor": (".cursor/mcp.json", "mcpServers"),
@@ -33,7 +32,6 @@ CLIENTS = (*PROJECT_FILES, "codex")
 
 
 def _roblox(osn: str, root: str) -> dict:
-    # create.roblox.com/docs/studio/mcp, read 2026-11-18
     if osn == "windows":
         return {"command": "cmd.exe", "args": ["/c", r"%LOCALAPPDATA%\Roblox\mcp.bat"]}
     if osn == "macos":
@@ -42,8 +40,6 @@ def _roblox(osn: str, root: str) -> dict:
 
 
 def _unity(osn: str, root: str) -> dict:
-    # docs.unity3d.com/Packages/com.unity.ai.assistant@2.6 (Unity MCP), read 2026-11-18.
-    # The docs warn that `~` may not expand, so the path is written out in full.
     relay = Path.home() / ".unity" / "relay"
     exe = {
         "windows": relay / "relay_win.exe",
@@ -57,7 +53,6 @@ def _npx(osn: str, *args: str) -> dict:
     return {"command": "cmd", "args": ["/c", "npx", "-y", *args]} if osn == "windows" else {"command": "npx", "args": ["-y", *args]}
 
 
-# id -> (server name, official, entry maker, the editor-side step the person does)
 ENGINES = {
     "roblox": ("Roblox_Studio", True, _roblox,
                "Studio: Assistant > ... > Manage MCP Servers > Enable Studio as MCP server"),
@@ -118,7 +113,7 @@ def merge_config(text: str | None, key: str, name: str, entry: dict) -> tuple[st
 
 
 def codex_snippet(name: str, entry: dict) -> str:
-    lines = [f"[mcp_servers.{name}]"]  # TOML bare keys allow letters, digits, - and _
+    lines = [f"[mcp_servers.{name}]"]
     if "url" in entry:
         lines.append(f"url = {json.dumps(entry['url'])}")
     else:
@@ -221,7 +216,7 @@ def selftest() -> int:
     assert unity["env"] == {"UNITY_PROJECT_PATH": "/proj"} and Path(unity["command"]).is_absolute()
     assert 'env = { DISABLE_TELEMETRY = "true" }' in codex_snippet("blender", ENGINES["blender"][2]("macos", "/p"))
     assert _npx("windows", "x@1")["args"] == ["/c", "npx", "-y", "x@1"]
-    for eid, (name, _, make, _) in ENGINES.items():  # every npx/uvx server is pinned to a version
+    for eid, (name, _, make, _) in ENGINES.items():
         entry = make("macos", "/p")
         if entry.get("command") in ("npx", "uvx"):
             pkg = next(a for a in entry["args"] if a != "-y")

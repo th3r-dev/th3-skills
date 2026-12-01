@@ -1,5 +1,4 @@
 --!strict
--- The one place pickups are made. A new kind is one row in DEFINITIONS; nothing else changes.
 
 local Pickup = require("./Pickup")
 
