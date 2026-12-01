@@ -9,7 +9,8 @@ def test_selftest():
     audit.selftest()
 
 
-def test_exit_code_follows_high_findings(tmp_path):
+def test_exit_code_follows_high_findings(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     bad = tmp_path / "Containerfile"
     bad.write_text("FROM alpine:3.20@sha256:a\nHEALTHCHECK NONE\n")
     assert audit.main([str(bad)]) == 1
@@ -29,3 +30,13 @@ def test_reference_images_pass():
     assert len(blocks) == 3
     for block in blocks:
         assert audit.audit(block) == [], block
+
+
+def test_refuses_files_outside_cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    try:
+        audit.main(["/etc/hosts"])
+    except SystemExit as e:
+        assert "outside the current directory" in str(e)
+    else:
+        raise AssertionError("read a file outside the current directory")
