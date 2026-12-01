@@ -57,6 +57,7 @@ code-side ones apply when the design is built or reviewed as code.
 - Empty marketing adjectives ("seamless", "powerful", "next-level").
 - Spacing and type sizes that drift off the scale.
 - Effects that don't help anyone understand the screen.
+- Emoji or unicode pictographs used as icons; icons from more than one family.
 
 ## Review pass
 
