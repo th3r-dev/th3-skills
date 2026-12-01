@@ -6,6 +6,7 @@ Exit 1 when any HIGH finding is reported. Image scanning (CVEs, SBOM) is left to
 this checks what the build file itself gets wrong.
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -73,6 +74,14 @@ def audit(text):
     return found
 
 
+def inside_cwd(path):
+    base = os.path.realpath(os.getcwd())
+    full = os.path.realpath(path)
+    if full != base and not full.startswith(base + os.sep):
+        raise SystemExit(f"{path}: outside the current directory ({base}); run from a folder that contains it")
+    return full
+
+
 def selftest():
     bad = """FROM python:latest
 ENV DB_PASSWORD=hunter2
@@ -109,7 +118,7 @@ def main(argv):
         return 2
     report, high = {}, False
     for f in files:
-        report[f] = audit(Path(f).read_text(encoding="utf-8"))
+        report[f] = audit(Path(inside_cwd(f)).read_text(encoding="utf-8"))
         high = high or any(x["severity"] == "HIGH" for x in report[f])
     if "--json" in argv:
         print(json.dumps(report, indent=2))

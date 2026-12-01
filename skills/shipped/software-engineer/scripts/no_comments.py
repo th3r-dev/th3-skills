@@ -17,6 +17,7 @@ Exit 1 (2 with --hook) when a comment is found.
 """
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -211,14 +212,24 @@ LEGAL = re.compile(r"SPDX-License-Identifier|Copyright \(c\)", re.I)
 SPANS = {"py": python_spans, "js": js_spans, "lua": lua_spans, "sh": sh_spans}
 
 
+def inside_cwd(path):
+    base = os.path.realpath(os.getcwd())
+    full = os.path.realpath(path)
+    return full if full == base or full.startswith(base + os.sep) else None
+
+
 def find(path, text=None):
     lang = LANG.get(Path(path).suffix)
     if not lang:
         return []
-    text = Path(path).read_text(encoding="utf-8") if text is None else text
+    if text is None:
+        safe = inside_cwd(path)
+        if not safe:
+            return []
+        text = Path(safe).read_text(encoding="utf-8")
     try:
         return [s for s in SPANS[lang](text) if not LEGAL.search(text[s[0]:s[1]])]
-    except (tokenize.TokenError, IndentationError, SyntaxError):
+    except (tokenize.TokenError, SyntaxError):
         return []
 
 
@@ -251,9 +262,10 @@ def report(path, text, spans):
 def run(paths, fix):
     found = []
     for p in paths:
-        p = Path(p)
-        if not p.is_file() or p.suffix not in LANG:
+        safe = inside_cwd(p)
+        if not safe or Path(safe).suffix not in LANG or not Path(safe).is_file():
             continue
+        p = Path(safe)
         text = p.read_text(encoding="utf-8")
         spans = find(p, text)
         if not spans:
@@ -299,6 +311,7 @@ def selftest():
     assert [sh[s:e] for s, e in sh_spans(sh)] == ["# say hi", "# tail", "# doc"], sh_spans(sh)
     assert strip(sh, sh_spans(sh)) == '#!/bin/sh\necho "#1 $#" ${#x}\ncat <<EOF\n# kept, heredoc body\nEOF\n# shellcheck disable=SC2086\n'
     assert find("x.md", "# heading") == []
+    assert inside_cwd(os.path.join(os.getcwd(), "x.py")) and inside_cwd("/") in (None, os.path.realpath("/"))
     assert hook(io.StringIO("not json")) == 0
     assert hook(io.StringIO(json.dumps({"tool_input": {"file_path": "README.md"}}))) == 0
     print("selftest ok")
