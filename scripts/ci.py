@@ -23,7 +23,7 @@ WF = ROOT / ".github/workflows"
 
 def load(name):
     d = yaml.safe_load((WF / f"{name}.yml").read_text())
-    on = d.get(True) or d.get("on") or {}  # YAML 1.1 reads the key `on` as True
+    on = d.get(True) or d.get("on") or {}
     paths = (on.get("pull_request") or {}).get("paths", [])
     wd = ROOT / d.get("defaults", {}).get("run", {}).get("working-directory", ".")
     steps = [s for job in d["jobs"].values() for s in job["steps"] if "run" in s]
@@ -45,7 +45,6 @@ def touched(base="dev"):
 
 def run(names):
     failed = []
-    # CI starts clean: rebuild each skill's .venv, and don't leak this script's own uv environment
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")}
     env.update(PYTHONDONTWRITEBYTECODE="1", UV_VENV_CLEAR="1")
     for name in names:

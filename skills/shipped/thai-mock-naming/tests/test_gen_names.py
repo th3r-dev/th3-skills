@@ -13,7 +13,6 @@ import pytest
 import gen_names as g
 
 
-# ------------------------------------------------------------------ national ID
 
 def test_validator_accepts_well_formed_ids():
     """Sanity-check the checksum implementation against constructed IDs."""
@@ -55,7 +54,6 @@ def test_id_formatting_round_trips():
     assert formatted.replace(" ", "") == nid
 
 
-# ----------------------------------------------------------------------- names
 
 def _markers():
     return set(g.GIVEN_MARKERS)
@@ -131,7 +129,6 @@ def test_titles_cycle_through_all_forms():
     assert {r["title"] for r in rows} == {t for t, _ in g.TITLES}
 
 
-# ------------------------------------------------------------------- contact
 
 def test_emails_use_reserved_domains_only():
     rows = g.gen_people(25, random.Random(0), with_contact=True)
@@ -150,7 +147,6 @@ def test_phones_keep_a_real_prefix_and_an_all_zeros_block():
         assert len(r["phone"]) == 10
 
 
-# ---------------------------------------------------------------- determinism
 
 @pytest.mark.parametrize("kwargs", [
     {},
@@ -169,7 +165,6 @@ def test_different_seeds_differ():
     assert a != b
 
 
-# ------------------------------------------------------------------ edge cases
 
 def test_edge_cases_cover_the_documented_hazards():
     rows = g.gen_edge_cases()
@@ -187,7 +182,6 @@ def test_edge_cases_are_stable():
     assert g.gen_edge_cases() == g.gen_edge_cases()
 
 
-# --------------------------------------------------------------------- output
 
 def test_emitters_produce_parseable_output():
     rows = g.gen_people(5, random.Random(0), with_id=True)
@@ -196,13 +190,13 @@ def test_emitters_produce_parseable_output():
     assert len(parsed) == 5
 
     csv_out = g.emit_csv(rows)
-    assert len(csv_out.splitlines()) == 6  # header + 5
+    assert len(csv_out.splitlines()) == 6
 
     sql = g.emit_sql(rows, "users")
     assert sql.count("INSERT INTO users") == 5
     assert sql.rstrip().endswith(";")
 
-    assert len(g.emit_table(rows).splitlines()) == 7  # header + rule + 5
+    assert len(g.emit_table(rows).splitlines()) == 7
 
 
 def test_sql_escapes_single_quotes():
@@ -244,7 +238,6 @@ def test_sql_literal_quoting():
     assert g.quote_sql_literal("plain") == "'plain'"
     assert g.quote_sql_literal("it's") == "'it''s'"
     assert g.quote_sql_literal("a\x00b") == "'ab'", "NUL must be dropped"
-    # Backslash is not a standard-SQL escape and must pass through untouched.
     assert g.quote_sql_literal("back\\slash") == "'back\\slash'"
 
 
@@ -261,7 +254,6 @@ def test_emitters_handle_empty_input():
     assert g.emit_sql([], "t") == ""
 
 
-# ----------------------------------------------------------------------- CLI
 
 @pytest.mark.parametrize("argv", [
     ["--count", "3"],

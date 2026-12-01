@@ -1,8 +1,4 @@
 --!strict
--- Reads the live ScreenGuis into LayoutRules nodes and prints one `LINT <rule> <path>: <detail>`
--- line per finding. Runs by itself in Studio a few seconds after the HUD is up; a playtest can also
--- call LayoutLint.run() through execute_luau (Client) after forcing a state, and read the output log.
--- Only what the player sees counts: a filled frame, text with characters, an image.
 
 local Players = game:GetService("Players")
 
@@ -33,8 +29,6 @@ end
 function LayoutLint.nodes(): { LayoutRules.Node }
 	local out: { LayoutRules.Node } = {}
 	local guis = Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren()
-	-- an open modal (a ScreenGui with the Modal attribute) covers everything below it on purpose:
-	-- lint only the modal and what sits above it
 	local floor = -math.huge
 	for _, gui in guis do
 		if gui:IsA("ScreenGui") and gui.Enabled and gui:GetAttribute("Modal") == true then
@@ -73,12 +67,9 @@ function LayoutLint.nodes(): { LayoutRules.Node }
 				h = d.AbsoluteSize.Y,
 				ancestors = ancestors,
 				hasChildren = hasChildren,
-				-- a frame that only holds others (no fill) can't overlap anything the player sees
 				free = d:GetAttribute("LintFree") == true or not seen(d),
 			}
 			if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
-				-- ponytail: one-line text, so the rendered height is the text size; wrapped text
-				-- would need TextBounds / line count
 				n.text = d.TextBounds.Y
 				n.textWidth = d.TextBounds.X
 			end

@@ -22,15 +22,15 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 |---|---|
 | Build / prove an idea, plan then build, "is this feasible", a PoC, spec-driven work (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
 | A screen, page, component, flow, UI copy, a banner, a game thumbnail or key art | [`design`](../design/SKILL.md) |
-| Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../qa/SKILL.md) |
-| ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../devops/SKILL.md) |
+| Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../software-engineer/qa/SKILL.md) |
+| ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../software-engineer/devops/SKILL.md) |
 | A game — idea to playable, Roblox, VFX, engine MCP, game UI, 3D models | [`game-dev`](../game-dev/SKILL.md) |
 | Pricing, a marketplace listing, a blog post or its cover | [`marketing`](../marketing/SKILL.md) |
 | Document or report something, a house-style PDF/DOCX, PDF page ops | [`documentation`](../documentation/SKILL.md) |
 | The release report for the PM / BA / QA | [`software-engineer`](../software-engineer/SKILL.md) |
 | Spawning agents, picking a model, prompt caching, an agent team, project RAG | [`agent-kit`](../agent-kit/SKILL.md) |
-| A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../dependency-vuln-explainer/SKILL.md) |
-| Podman disk too big, prune / shrink container storage | [`containers`](../containers/SKILL.md) |
+| A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
+| Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
 | Fake-but-realistic Thai test data | [`thai-mock-naming`](../thai-mock-naming/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`cross-agent-skills`](../cross-agent-skills/SKILL.md) |
 

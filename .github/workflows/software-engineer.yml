@@ -4,11 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'skills/shipped/software-engineer/**'
+      - 'skills/shipped/software-engineer/*'
+      - 'skills/shipped/software-engineer/release-docs/**'
+      - 'skills/shipped/software-engineer/scripts/**'
       - '.github/workflows/software-engineer.yml'
   pull_request:
     paths:
-      - 'skills/shipped/software-engineer/**'
+      - 'skills/shipped/software-engineer/*'
+      - 'skills/shipped/software-engineer/release-docs/**'
+      - 'skills/shipped/software-engineer/scripts/**'
       - '.github/workflows/software-engineer.yml'
   workflow_dispatch:
 
@@ -33,6 +37,8 @@ jobs:
       - name: Install
         run: "uv venv && uv pip install --no-build pytest==9.2.0"
       - name: Run tests
-        run: uv run --no-project python -m pytest -q
+        run: uv run --no-build --locked --no-project python -m pytest -q release-docs
       - name: Script self-checks
-        run: uv run --no-project python release-docs/scripts/check_report.py --selftest
+        run: |
+          uv run --no-build --locked --no-project python release-docs/scripts/check_report.py --selftest
+          uv run --no-build --locked --no-project python scripts/no_comments.py --selftest

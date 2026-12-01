@@ -1,14 +1,29 @@
-<p align="center"><img src="assets/hero.svg" width="100%" alt="software-engineer: the release report the PM, BA and QA can use, from a template to a house-style PDF."></p>
+<p align="center"><img src="assets/hero.svg" width="100%" alt="software-engineer: build, test, ship and run it. Five groups: devops, qa, containers, dependency-vuln-explainer, release-docs."></p>
 
 # software-engineer
 
-Software engineering toolkit, one skill with sub-skills.
+Software engineering toolkit, one skill with five groups of sub-skills under one rule set.
 
-| Sub-skill | What it does |
+| Group | What it does |
 |---|---|
-| [`release-docs`](release-docs/SKILL.md) | The release report for the PM, the BA and QA — what goes up in vX.Y.Z, a before/after screenshot per change, the open BA decisions and the staging test plan — from a Thai or English template, checked by a script and rendered to PDF in the documentation house style |
+| [`devops`](devops/README.md) | Infra changes on real machines in a fixed order with a before / steps / after / rollback report, what goes up in a release, the system diagram |
+| [`qa`](qa/README.md) | Test evidence for web portals: Q&A answer review, export evidence, Excel-import test sets, the result on the Jira ticket |
+| [`containers`](containers/README.md) | Container tool setup, images from a best-practices reference, a container security audit, Podman disk reclaim |
+| [`dependency-vuln-explainer`](dependency-vuln-explainer/README.md) | Does a Dependabot alert or CVE reach the app, with the fix options ranked |
+| [`release-docs`](release-docs/SKILL.md) | The release report for the PM, the BA and QA, checked by a script and rendered to PDF |
 
-The agent's instructions are in [SKILL.md](SKILL.md).
+## Rules
+
+Every group keeps the rules in [SKILL.md](SKILL.md#rules-every-sub-skill-keeps). The one a hook enforces:
+**no comments in code**. [`scripts/no_comments.py`](scripts/no_comments.py) checks a file, the whole repo
+(CI), or strips them with `--fix`. To enforce it in a Claude Code project, add a PostToolUse hook:
+
+```json
+{"matcher": "Write|Edit", "hooks": [{"type": "command",
+  "command": "uv run --no-project python <path>/software-engineer/scripts/no_comments.py --hook"}]}
+```
+
+Other agents: run `uv run --no-project python <path>/software-engineer/scripts/no_comments.py` in CI or a pre-commit hook.
 
 ```
 npx skills@latest add th3r-dev/th3-skills --skill software-engineer

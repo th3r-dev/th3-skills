@@ -39,7 +39,7 @@ def state_name(fill_key, code_values, icon=False):
     """Simple variant name for a fill/stroke token pair: the code's own value when the color matches
     (green → success …), 'soft-…' for light background tokens ('… Bg'), 'outline-…' for stroke-only.
     Icon-only parts use the plain color word (blue / amber / red), since each action has its own color and icon."""
-    fill, stroke = (fill_key.split("~") + ["", ""])[:2]   # "fill~stroke~geometry"
+    fill, stroke = (fill_key.split("~") + ["", ""])[:2]
     base, outline = token_short(fill), False
     if not base:
         base, outline = token_short(stroke), True
@@ -145,7 +145,7 @@ def sync(page, ignore, prune=False):
         print(f"{c['total']:>5}  {c['name']}")
     print("unused components:", after["unused"] or "none")
     print("unused variants:", after["unusedVariants"] or "none")
-    if prune:   # use it or remove it: drop variants nothing uses (a set always keeps at least one)
+    if prune:
         ids = [v for c in after["components"] for v in c.get("variantIds", {}).values()]
         js = tmp / "prune.js"
         js.write_text("const ids = " + json.dumps(ids) + ";\nconst out = [];\n"
@@ -173,7 +173,7 @@ def apply(plan_rows, page, comp_page, section):
                "swapped": s.get("swapped"), "byVariant": s.get("byVariant"), "errors": (s.get("errors") or [])[:5]}
         report.append(row)
         print(f"{p['name']}: component {cid} · swapped {row['swapped']} {row['byVariant']} · errors {len(s.get('errors') or [])}")
-    u = usage(page, tmp, None)   # the rule: nothing built here may stay unused
+    u = usage(page, tmp, None)
     idle = [r["name"] for r in report if any(c["name"] == r["name"] and not c["total"] for c in u["components"])]
     if idle:
         print("NOT USED in the design yet (run sync, or remove):", idle)

@@ -1,5 +1,3 @@
-# Step 1: a scene of its own, so nothing the person had open is touched (blender-core: live sessions
-# are the user's work). Metric, 1 unit = 1 m; Roblox reads 1 stud as 0.28 m.
 import bpy
 
 scene = bpy.data.scenes.get("DungeonKey") or bpy.data.scenes.new("DungeonKey")

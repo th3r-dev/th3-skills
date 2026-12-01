@@ -1,6 +1,3 @@
-# Step 2: blockout. Separate parts first, so each can be judged and moved in the viewport before they
-# are joined: bow (a ring), collar, shaft, two teeth. Low segment counts: a Roblox prop seen at arm's
-# length. Built with bmesh (the data API), not operators.
 import math
 
 import bmesh
@@ -31,7 +28,6 @@ def torus(major, minor, seg=12, ring=6):
         for j in range(ring):
             b = 2 * math.pi * j / ring
             r = major + minor * math.cos(b)
-            # the ring stands in the XZ plane, so the key lies flat along X with its bow upright
             row.append(bm.verts.new((r * math.cos(a), 0.0 + minor * math.sin(b) * 0.9, r * math.sin(a))))
         rows.append(row)
     for i in range(seg):

@@ -111,7 +111,6 @@ def check_gltf(path: Path) -> tuple[list[dict], list[dict]]:
         uri = buffers[index].get("uri")
         return uri_bytes(uri, path.parent) if uri else None
 
-    # A mesh drawn by two nodes is two instances: count each.
     uses: dict[int, int] = {}
     for node in doc.get("nodes", []):
         if "mesh" in node:
@@ -172,7 +171,7 @@ def check_obj(path: Path) -> tuple[list[dict], list[dict]]:
     if lo[0] != float("inf"):
         size = [round(h - l, 4) for l, h in zip(lo, hi)]
         for m in meshes:
-            m["size"] = size  # OBJ shares one vertex list: bounds are the whole file's
+            m["size"] = size
     return meshes, []
 
 
@@ -222,8 +221,8 @@ def selftest() -> int:
         "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(png)}],
         "images": [{"name": "albedo", "bufferView": 0, "mimeType": "image/png"}],
         "accessors": [
-            {"count": 30000, "min": [0, 0, 0], "max": [2, 4, 1]},  # positions
-            {"count": 63000},  # indices: 21,000 triangles
+            {"count": 30000, "min": [0, 0, 0], "max": [2, 4, 1]},
+            {"count": 63000},
         ],
         "meshes": [{"name": "rock", "primitives": [{"attributes": {"POSITION": 0}, "indices": 1}]}],
         "nodes": [{"mesh": 0}, {"mesh": 0}],
@@ -241,7 +240,7 @@ def selftest() -> int:
         obj.write_text("o box\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nv 0 0 1\nf 1 2 3 4\nf 1 2 3 4 5\n")
         meshes, _ = check_obj(obj)
         assert meshes[0]["tris"] == 2 + 3 and meshes[0]["ngons"] == 1
-        assert check(obj, 20000, None, None) == 1  # the n-gon is over
+        assert check(obj, 20000, None, None) == 1
         bad = Path(d) / "bad.glb"
         bad.write_bytes(b"nope")
         assert check(bad, None, None, None) == 2

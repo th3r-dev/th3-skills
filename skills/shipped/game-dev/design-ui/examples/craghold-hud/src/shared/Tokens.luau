@@ -1,6 +1,4 @@
 --!strict
--- The UI's design tokens, from design/DESIGN.md. Hex strings, not Color3, so tests/run.luau can
--- check every text/plate pair for contrast under Lune; Theme turns them into a StyleSheet.
 
 local Tokens = {}
 
@@ -20,7 +18,6 @@ Tokens.colors = {
 	Backdrop = "#000000",
 }
 
--- every text colour and the plate it sits on; the test holds each pair to 4.5:1
 Tokens.textPairs = {
 	{ "OnPanel", "Panel" },
 	{ "Muted", "Panel" },
@@ -33,12 +30,12 @@ Tokens.textPairs = {
 }
 
 Tokens.fonts = {
-	display = { family = "Montserrat", weight = "Heavy" }, -- Enum.FontWeight names: 900 is Heavy, not Black
+	display = { family = "Montserrat", weight = "Heavy" },
 	body = { family = "BuilderSans", weight = "Medium" },
 }
 
 Tokens.radius = { plate = 12, button = 10 }
 Tokens.outline = 3
-Tokens.minTap = 44 -- px: the smallest a Scale-sized button may get on any screen
+Tokens.minTap = 44
 
 return Tokens

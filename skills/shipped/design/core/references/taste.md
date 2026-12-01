@@ -19,14 +19,15 @@ Write the kind on the plan's first line. It decides what belongs on the screen.
 Effects and motion-heavy moments belong only where the subject is technical. Everyone else gets
 photographs, type and the product's own colours.
 
-## 2. Copy before layout
+## 2. Glance before words
 
 1. Write a fact sheet: what it is, who uses it, the one main action, the real material on hand
    (logo, screens, photographs, prices, hours).
-2. Write all visible text first, under [writing.md](writing.md). The first heading names the
-   thing and who it's for; one hard fact on the first screen; buttons are verb + object.
-3. Then plan the layout as screens or sections, one line each: its one idea, its picture, its
-   height. If a section has no idea of its own, cut it.
+2. Plan each screen or section as its glance ([see-first.md](see-first.md)): the object it shows,
+   how its states look, where the next action sits, its height. If a section has no idea of its
+   own, cut it.
+3. Then write the fewest words under [writing.md](writing.md): the name, the hard fact, the verb on
+   the button. On a Tool or Product app, a sentence needs a reason only a sentence carries.
 
 Nothing is invented: no reviews, quotes, customer logos or figures. An assumed value (opening
 hours, a price on a mock) is marked as assumed and listed in the hand-off.

@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Ensures a `dev` branch exists (creating it off the repo's default branch
-# if needed) and cuts feat/<ticket-id>-<slug> off it. Run from Step 2.5,
-# after a ticket exists, before any implementation work.
-#
-# Usage: ensure_branches.sh <ticket-id> <slug>
 set -euo pipefail
 
 if [ $# -ne 2 ]; then

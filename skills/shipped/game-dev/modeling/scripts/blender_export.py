@@ -16,7 +16,7 @@ same triangle count.
 import argparse
 import sys
 
-import bpy  # only inside Blender
+import bpy
 
 
 def args_after_dashdash():

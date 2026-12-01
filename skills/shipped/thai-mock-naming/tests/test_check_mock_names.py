@@ -29,7 +29,6 @@ def _blocked():
     return blocked
 
 
-# ------------------------------------------------------------- true positives
 
 @pytest.mark.parametrize("line,expected", [
     ("สมชาย ใจดี", ["สมชาย", "ใจดี"]),
@@ -59,15 +58,14 @@ def test_latin_placeholders_are_flagged():
     assert pat.search("Jane Doe")
 
 
-# ------------------------------------------------------------ false positives
 
 @pytest.mark.parametrize("line", [
-    "ข้อมูลจำลอง",            # approved surname marker, contains จำลอง
+    "ข้อมูลจำลอง",
     "ข้อมูลจำลอง001",
     "ทดสอบ นามสมมุติ",
     "ทดสอบ ผู้อนุมัติ",
     "บริษัท ทดสอบระบบ จำกัด",
-    "การจำลองสถานการณ์",      # ordinary Thai word containing จำลอง
+    "การจำลองสถานการณ์",
     "ระบบจำลองการทำงาน",
     "มิใช่บุคคลจริง",
 ])
@@ -96,7 +94,6 @@ def test_generator_output_is_never_flagged(seed):
                 assert tokens(value) == [], (r, value)
 
 
-# ------------------------------------------------------------------ allowlist
 
 def test_allow_removes_a_token():
     blocked = _blocked()
@@ -105,7 +102,6 @@ def test_allow_removes_a_token():
     assert found == ["ใจดี"]
 
 
-# --------------------------------------------------------------- file scanning
 
 def write(tmp_path, name, text):
     p = tmp_path / name
@@ -172,7 +168,6 @@ def test_missing_ignore_file_is_not_an_error(tmp_path):
     assert c.load_ignore_file(str(tmp_path)) == []
 
 
-# ----------------------------------------------------------------------- CLI
 
 def test_cli_exit_codes(tmp_path, capsys):
     write(tmp_path, "bad.sql", "VALUES ('สมชาย','ใจดี');")

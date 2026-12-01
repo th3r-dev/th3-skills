@@ -47,7 +47,7 @@ def load_toon(text):
         m = HEAD.match(line)
         assert m, f"line {i}: not TOON: {line!r}"
         key, n, cols, rest = m.groups()
-        if cols:                                   # table: n indented rows
+        if cols:
             names = [c.strip() for c in cols.split(",")]
             rows = []
             while i < len(lines) and lines[i].startswith("  "):
@@ -55,7 +55,7 @@ def load_toon(text):
                 i += 1
             assert len(rows) == int(n), f"{key}: declared {n} rows, found {len(rows)}"
             out[key] = rows
-        elif n is not None:                        # inline list
+        elif n is not None:
             items = row(rest) if rest else []
             assert len(items) == int(n), f"{key}: declared {n} items, found {len(items)}"
             out[key] = items
@@ -70,8 +70,8 @@ IMG = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 def prose(md):
     """The post without fenced blocks or inline code: what a reader reads as sentences."""
     md = re.sub(r"```.*?```", "", md, flags=re.S)
-    md = IMG.sub("", md)                                   # file names are not claims
-    md = re.sub(r"\]\([^)]*\)", "]", md)                    # nor are link targets
+    md = IMG.sub("", md)
+    md = re.sub(r"\]\([^)]*\)", "]", md)
     return re.sub(r"`[^`]*`", "", md)
 
 
@@ -80,7 +80,7 @@ def shown(md):
     markdown marks, and every run of whitespace counts as one character."""
     md = re.sub(r"```.*?```", "", md, flags=re.S)
     md = IMG.sub("", md)
-    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)          # links keep their text
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
     md = re.sub(r"^(#+|-|\*|>|---)\s*", "", md, flags=re.M)
     md = md.replace("`", "")
     return re.sub(r"\s+", " ", md).strip()
@@ -98,7 +98,7 @@ def check(case, post, titles=""):
     for r in case["rubric"]:
         rid = r["id"]
         if rid == "titles":
-            first = re.split(r"^## ", titles, flags=re.M)[1:2] or [titles]   # the titles list is the first ## section
+            first = re.split(r"^## ", titles, flags=re.M)[1:2] or [titles]
             n = len(re.findall(r"^\d+[.)]\s", first[0], re.M))
             results[rid] = (n >= case["min_titles"], f"{n} title options")
         elif rid == "steps":

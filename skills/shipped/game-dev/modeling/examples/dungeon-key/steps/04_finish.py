@@ -1,5 +1,3 @@
-# Step 4: finish as a live modifier stack (kept, so the person can still tune it in the Modifier panel;
-# the FBX export applies it), one gold material, flat-ish shading that reads at Roblox distances.
 import bpy
 
 key = bpy.data.objects["DungeonKey"]
@@ -11,11 +9,11 @@ if "WeightedNormals" not in key.modifiers:
     wn = key.modifiers.new("WeightedNormals", "WEIGHTED_NORMAL")
     wn.keep_sharp = True
 mat = bpy.data.materials.get("KeyGold") or bpy.data.materials.new("KeyGold")
-bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")   # by type, not localized name
-bsdf.inputs["Base Color"].default_value = (1.0, 0.55, 0.08, 1.0)   # linear: reads as #FFC23D-ish gold
+bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+bsdf.inputs["Base Color"].default_value = (1.0, 0.55, 0.08, 1.0)
 bsdf.inputs["Metallic"].default_value = 1.0
 bsdf.inputs["Roughness"].default_value = 0.32
-mat.diffuse_color = (1.0, 0.62, 0.12, 1.0)                          # what Solid view and Roblox's part colour show
+mat.diffuse_color = (1.0, 0.62, 0.12, 1.0)
 key.data.materials.clear()
 key.data.materials.append(mat)
 for p in key.data.polygons:

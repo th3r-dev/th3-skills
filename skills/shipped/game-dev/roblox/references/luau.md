@@ -186,6 +186,44 @@ From luau.org/performance unless marked.
   per creation unless cached. The advice still holds for hot paths: don't create closures you
   don't need.
 
+## The type gate
+
+`--!strict` at the top of a file is a comment until something checks it. Add the check beside the
+two that already run, and make all four blocking:
+
+```bash
+luau-lsp analyze src   # types
+selene src             # lint
+stylua --check src     # format
+lune run tests/run     # rules tests
+```
+
+`lune run tests/run` covers rules modules that never touch `game`. For anything that needs a real
+DataModel, the headless tier is Open Cloud's Luau Execution API, not Studio — see
+[`agentic-playtest.md`](agentic-playtest.md) and the harness.
+
+Pin `luau-lsp` in `rokit.toml` next to Rojo, Selene and StyLua so CI and the agent use one version.
+**Verify this pin before relying on it:** Rokit installs GitHub release binaries, and Roblox's own
+tooling page introduces luau-lsp as an editor extension rather than a Rokit tool, so confirm the
+CLI resolves with `rokit add JohnnyMorganz/luau-lsp && luau-lsp --version` before putting it in CI.
+If it does not, run the analyzer from the editor extension's binary or a pinned release download —
+the gate is that types are checked in CI, not which installer provides the binary.
+
+Forbidden in `src/`, because each one is the escape hatch an agent reaches for when the checker
+refuses: `any` as a declared type, `--!nocheck`, a `-- selene: allow(...)` added to make a file
+pass, and `::` anywhere except inside a boundary validator. If the checker refuses the code, the
+design is wrong — fix the design.
+
+Config gets types too. An untyped config table lets an agent invent a key and read `nil` at
+runtime, which surfaces as a gameplay bug hours later; a typed one fails `analyze` instead.
+
+**Types do not cross the network.** A Luau type is erased at runtime: it makes client and server
+agree while you write, and protects nothing against a crafted packet. Every remote payload gets one
+shared schema module and one validator returning the typed value or `nil` — the single place a `::`
+cast belongs — and the handler never touches raw input. Validators live in `shared/`, clamp nothing
+silently, and are tested with hostile input: wrong types, NaN, infinity, fractional, negative,
+missing and extra fields.
+
 ## Review checklist
 
 - [ ] `--!strict` at the top; every function's arguments and return typed; `self` annotated
@@ -196,4 +234,6 @@ From luau.org/performance unless marked.
 - [ ] The server decides anything a player could gain; client input is checked for type, range
       and rate
 - [ ] No `getfenv`/`setfenv`/`loadstring`; no `__index` functions in hot classes
-- [ ] `stylua --check` and `selene src` are clean
+- [ ] `luau-lsp analyze`, `selene src` and `stylua --check` are all clean
+- [ ] No `any`, no `--!nocheck`, no added `selene: allow`; `::` only inside a boundary validator
+- [ ] Every remote payload has a validator, with a hostile-input test

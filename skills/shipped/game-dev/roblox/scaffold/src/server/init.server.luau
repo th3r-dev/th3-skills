@@ -1,6 +1,4 @@
 --!strict
--- Server entry: Rojo makes this folder ServerScriptService.Server (a Script), and its other
--- modules its children. The only server Script: everything else is a module it wires up.
 
 local Players = game:GetService("Players")
 

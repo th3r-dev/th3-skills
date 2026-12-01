@@ -1,19 +1,12 @@
-// use_figma body: swap raw values under ROOT_ID for the file's own design system.
-// Rendered by figma_js.py (params injected as P); run the output as the `code` of a use_figma call.
-//   - text: fallback font families -> FONT_MAP, then the local text style with the same family, weight and size
-//     (a Regular style is never forced onto a Medium/Bold text: that text is reported instead)
-//   - SOLID fills/strokes: the COLOR variable with the exact same hex (PREFER_COLLECTION first)
-// Returns counts and every raw value it could not match, so the agent can report gaps instead of inventing tokens.
 const P = __PARAMS__;
 const ROOT_ID = P.root, PAGE_ID = P.page;
-const PREFER_COLLECTION = P.prefer_collection || '';  // '' = any collection
-const FONT_MAP = P.font_map || {};                    // captured fallback family -> real family
+const PREFER_COLLECTION = P.prefer_collection || '';
+const FONT_MAP = P.font_map || {};
 
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(PAGE_ID));
 const root = await figma.getNodeByIdAsync(ROOT_ID);
 const hex = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 
-// colour index: hex (opaque) or hex@alpha (translucent) -> variable (preferred collection wins)
 const byHex = {};
 const key = (c, a) => hex(c) + ((a ?? 1) < 1 ? '@' + Math.round(a * 100) / 100 : '');
 for (const col of await figma.variables.getLocalVariableCollectionsAsync()) {
@@ -40,9 +33,7 @@ for (const n of nodes) {
     if (!(prop in n) || !Array.isArray(n[prop]) || !n[prop].length) continue;
     let changed = false;
     const paints = n[prop].map(p => {
-      if (p.type !== 'SOLID' || (p.boundVariables && p.boundVariables.color) || p.opacity === 0) return p;  // keep transparent paints raw
-      // Figma takes a bound paint's opacity from the variable's alpha, so an 8% black tint only binds to a variable
-      // that is itself black at 8% (key hex@0.08); binding it to opaque black would make it solid
+      if (p.type !== 'SOLID' || (p.boundVariables && p.boundVariables.color) || p.opacity === 0) return p;
       const k = key(p.color, p.opacity);
       const v = byHex[k];
       if (!v) { out.unmatchedColors[k] = (out.unmatchedColors[k] || 0) + 1; return p; }
@@ -53,7 +44,6 @@ for (const n of nodes) {
   }
   if (n.type !== 'TEXT' || (typeof n.textStyleId === 'string' && n.textStyleId)) continue;
   if (n.fontName === figma.mixed || n.fontSize === figma.mixed || n.textStyleId === figma.mixed) {
-    // mixed runs (e.g. Thai 11px + Latin 9px): style each run on its own
     try {
       for (const seg of n.getStyledTextSegments(['fontName', 'fontSize', 'textStyleId'])) {
         if (seg.textStyleId) continue;
@@ -73,7 +63,7 @@ for (const n of nodes) {
     continue;
   }
   try {
-    if (!n.hasMissingFont) await figma.loadFontAsync(n.fontName);  // captured fallback families are often missing
+    if (!n.hasMissingFont) await figma.loadFontAsync(n.fontName);
     let { family, style } = n.fontName;
     const target = FONT_MAP[family];
     if (target) {

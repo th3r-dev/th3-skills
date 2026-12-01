@@ -1,7 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma. Idempotent.
-// Design-mode flow kit as real components (FigJam shape/connector nodes can't be created or cloned in design files):
-//   Flow/Node (Type=Process|Alert|Success|End) · Flow/Decision · Flow/Marker · Flow/Element Row
-// Every color/text comes from the file's variables and text styles named in P; a missing one blocks the build.
 const P = __PARAMS__;
 const page = await figma.getNodeByIdAsync(P.page);
 await figma.setCurrentPageAsync(page);
@@ -29,7 +25,6 @@ const text = async (chars, style, fill) => {
 };
 const out = {};
 
-// Flow/Node
 const nodeVariant = async (type, fill, stroke, textFill) => {
   const c = figma.createComponent(); c.name = `Type=${type}`;
   c.layoutMode = 'HORIZONTAL'; c.primaryAxisAlignItems = 'CENTER'; c.counterAxisAlignItems = 'CENTER';
@@ -48,7 +43,6 @@ nodeSet.children.forEach((c, i) => { c.x = 24 + i * 360; c.y = 24; });
 nodeSet.resizeWithoutConstraints(24 + nodes.length * 360, 170); nodeSet.x = 80; nodeSet.y = 80;
 out['Flow/Node'] = nodeSet.id;
 
-// Flow/Decision: diamond drawn as a vector (rhombus) behind a centered label
 const dec = figma.createComponent(); dec.name = 'Flow/Decision'; dec.resize(260, 260); dec.fills = [];
 const dia = figma.createVector();
 await dia.setVectorNetworkAsync({ vertices: [{ x: 130, y: 0 }, { x: 260, y: 130 }, { x: 130, y: 260 }, { x: 0, y: 130 }],
@@ -60,7 +54,6 @@ dt.textAutoResize = 'NONE'; dt.resize(160, 120); dec.appendChild(dt); dt.x = 50;
 const dk = dec.addComponentProperty('Label', 'TEXT', 'Condition?'); dt.componentPropertyReferences = { characters: dk };
 sec.appendChild(dec); dec.x = 80; dec.y = 300; out['Flow/Decision'] = dec.id;
 
-// Flow/Marker: numbered pin placed on the screen over the element
 const mk = figma.createComponent(); mk.name = 'Flow/Marker';
 mk.layoutMode = 'HORIZONTAL'; mk.primaryAxisAlignItems = 'CENTER'; mk.counterAxisAlignItems = 'CENTER';
 mk.resize(40, 40); mk.primaryAxisSizingMode = 'FIXED'; mk.counterAxisSizingMode = 'FIXED'; mk.cornerRadius = 20;
@@ -69,7 +62,6 @@ const mt = await text('1', st.marker, tok.onAccent); mk.appendChild(mt);
 const mkk = mk.addComponentProperty('Number', 'TEXT', '1'); mt.componentPropertyReferences = { characters: mkk };
 sec.appendChild(mk); mk.x = 400; mk.y = 300; out['Flow/Marker'] = mk.id;
 
-// Flow/Element Row: marker + label + kind, one per interactive element in the side panel
 const row = figma.createComponent(); row.name = 'Flow/Element Row';
 row.layoutMode = 'HORIZONTAL'; row.counterAxisAlignItems = 'CENTER'; row.itemSpacing = 16;
 row.paddingLeft = row.paddingRight = 20; row.paddingTop = row.paddingBottom = 14; row.cornerRadius = 12;

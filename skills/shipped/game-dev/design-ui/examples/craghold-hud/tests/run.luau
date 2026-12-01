@@ -1,7 +1,3 @@
--- Headless tests for the instance-free modules in src/shared, under Lune:
---   lune run tests/run
--- The UI itself (ScreenGuis, tweens, the StyleSheet) is checked in a Studio playtest at three
--- device sizes; see the README. One `FAIL <name>: <error>` line per failure, then a count; exit 1 on any.
 
 local process = require("@lune/process")
 
@@ -47,7 +43,6 @@ test("the thumbnail's red stays off text on the panel", function()
 end)
 
 test("font weights are Enum.FontWeight names", function()
-	-- Studio: `Black is not a valid member of "Enum.FontWeight"` stopped the whole client once
 	local weights = {
 		"Thin",
 		"ExtraLight",

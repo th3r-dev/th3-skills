@@ -1,5 +1,3 @@
-# Step 8: save the session's work as the source file. The .blend, not a rebuild script, is what the
-# next person opens; the steps/ folder records how it got there.
 import os
 
 import bpy

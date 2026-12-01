@@ -1,6 +1,6 @@
 ---
 name: design-core
-description: Shared design principles that the other design skills build on. Covers visual composition (alignment, contrast, hierarchy, proximity, white space, repetition, unity), interface writing (voice, tone, labels, errors, empty states, field hints), and an interface quality baseline (states, accessibility, focus, motion, copy, AI tells). Use when designing or reviewing a screen, page, component, flow, or UI copy, when another design skill (design-flow, figma-generate-design, a frontend build) is about to place or write something, or when the user asks "review this design", "is this layout right", "check the UI copy", "design principles", "หลักการออกแบบ", "ตรวจงานดีไซน์", "เขียนข้อความบนหน้าจอ", or says a screen or page "looks generic", "looks AI-made" or "needs more taste", or an open creative choice (a name, headline, palette, poster, cover, game idea) is left to the agent or called "too generic", "boring", "typical AI", "too safe", "cliché" or "seen it before", or wants to design from reference images, Inspo or Awwwards references, three variants, or a long "cook" iteration loop scored against references, or hands over one picture of a robotic animal, machine or device to rebuild in three.js as an object that takes itself apart (a "cutaway", "exploded view", "make this image a 3D model that comes apart", a 60 fps teardown film with a synced score). Not a style of its own: it never overrides the file's or product's existing design system.
+description: Shared design principles that the other design skills build on. Covers visual composition (alignment, contrast, hierarchy, proximity, white space, repetition, unity), interface writing (voice, tone, labels, errors, empty states, field hints), and an interface quality baseline (states, accessibility, focus, motion, copy, AI tells). Use when designing or reviewing a screen, page, component, flow, or UI copy, when another design skill (design-flow, figma-generate-design, a frontend build) is about to place or write something, or when the user asks "review this design", "is this layout right", "check the UI copy", "design principles", "หลักการออกแบบ", "ตรวจงานดีไซน์", "เขียนข้อความบนหน้าจอ", or says a screen or page "looks generic", "looks AI-made", "needs more taste", "too much text", "too wordy", "explains too much" or "should be obvious without reading" (see first, understand first: the glance test and word budget), or an open creative choice (a name, headline, palette, poster, cover, game idea) is left to the agent or called "too generic", "boring", "typical AI", "too safe", "cliché" or "seen it before", or wants to design from reference images, Inspo or Awwwards references, three variants, or a long "cook" iteration loop scored against references, or hands over one picture of a robotic animal, machine or device to rebuild in three.js as an object that takes itself apart (a "cutaway", "exploded view", "make this image a 3D model that comes apart", a 60 fps teardown film with a synced score). Not a style of its own: it never overrides the file's or product's existing design system.
 ---
 
 # Design Core
@@ -20,6 +20,23 @@ When two rules here disagree with the product, report the gap. Don't silently re
 
 ## The rules in short
 
+**See first** (detail and checks: [references/see-first.md](references/see-first.md)). This leads;
+everything below serves it.
+
+- A glance answers three questions before any reading: what is this, what state is it in, what do
+  I press next. The object and its state are drawn; the next action is the most visible pressable
+  thing.
+- Labels are 1–3 words. A sentence needs a reason only a sentence carries (an error's fix, a
+  destructive confirmation). Help, paths and settings summaries live one step away.
+- Feedback happens on the thing touched. A fact appears once per view.
+- Fewer visible words, never fewer accessible names.
+- Icons from Font Awesome Free only (inline SVG when bundled, credited once); generated web assets
+  from web-asset-generator; never emoji or unicode pictographs as icons.
+- Draw the object schematically on a quiet base; only abnormal state is saturated, encoded by colour
+  plus shape plus one word.
+- Checked by [`scripts/glance.py`](scripts/glance.py) (word budget + text-blurred shots) and a
+  fresh critic who sees only the blurred shots.
+
 **Composition** (detail and checks: [references/visual-principles.md](references/visual-principles.md))
 
 - One focal point per screen. Hierarchy decides what is seen first, second, third.
@@ -29,13 +46,14 @@ When two rules here disagree with the product, report the gap. Don't silently re
   a screen feel designed.
 - Contrast is for meaning: the primary action, the error, the current item. Not decoration.
 
-**Writing** (detail and checks: [references/writing.md](references/writing.md))
+**Writing** (detail and checks: [references/writing.md](references/writing.md)), for the words
+that survive see-first:
 
 - Most important information first. One idea per screen when you can.
 - Buttons and links start with a verb and say what happens: "Send", "Save draft", not "OK",
   "Let's go", or "Click here".
 - Errors sit next to the problem, don't blame, and say how to fix it.
-- Empty states say what to do next and offer the button to do it.
+- Empty states show the empty object and the one button that fills it; no paragraph.
 - Keep one term per concept, one capitalization style per element type, no "we".
 
 **Interface baseline** (detail and checks: [references/interface-quality.md](references/interface-quality.md))
@@ -91,17 +109,18 @@ Its short form:
 1. Write the screen's job in one sentence. Take behavior from the source, never guess it.
 2. Inventory the product's components, tokens, text styles and words before drawing; collect
    references for what it leaves open.
-3. Show the plan as text (content order, focal point, states, copy) before building; for a new
-   page, three static variants.
+3. Show the plan as the glance first (per view: the object, how each state looks, where the next
+   action sits), then the fewest words; for a new page, three static variants.
 4. Build the default state first from instances and tokens, then the other states.
-5. Screenshot, score (a fresh-context critic when there are references), fix the top findings,
-   at most three rounds. Report the scores. A long showcase build runs the cook loop instead.
+5. Run `scripts/glance.py`, give the blurred shots to a fresh-context critic, score, fix the top
+   findings, at most three rounds. Report before/after counts and scores. A long showcase build
+   runs the cook loop instead.
 6. Hand off states, behavior, tokens and gaps per screen.
 
 **When building**, read the reference that matches the work before placing or writing anything:
-visual principles for layout, writing for any visible text, interface quality for states and
+see-first for every view, visual principles for layout, writing for the words that stay, interface quality for states and
 controls, and [references/taste.md](references/taste.md) when the work is a page or a screen with open
-style choices (classify the kind, copy before layout, decide on purpose, check like a gate).
+style choices (classify the kind, glance before words, decide on purpose, check like a gate).
 Then build with the product's own tokens and components.
 
 **Worked example:** [examples/github-profile](examples/github-profile/README.md) is an animated
@@ -117,10 +136,12 @@ HUD and menus: the brief gate, Roblox's safe insets and conventions, three more 
 
 | Dimension | Source |
 |---|---|
+| Glance test: what, state, next press (blurred shots, fresh critic) | see-first.md |
+| Word budget: explainers, fold words, label length (`glance.py`) | see-first.md |
 | Hierarchy and emphasis | visual-principles.md |
 | Alignment, proximity, white space | visual-principles.md |
 | Consistency (repetition, unity, tokens) | visual-principles.md |
-| Copy (labels, errors, empty states) | writing.md |
+| Copy that stayed (labels, errors) | writing.md |
 | States and edge cases | interface-quality.md |
 | Accessibility | interface-quality.md |
 | Fit to kind, no generic look | taste.md, off-default.md |
@@ -148,6 +169,8 @@ type, display type, layout model, mood, density, and what to exclude.
   [whaleyxbt/claude-motion](https://github.com/whaleyxbt/claude-motion) (MIT): the picture-to-3D
   teardown method (checklist, measured density and proportions, still gate, per-beat cameras,
   timeline-synced score); the runtime stays in that skill
+- See-first sources (NN/g, Norman, Healey, ISA-101 HMI, Victor, Tufte, oil-oil/oil-ui, HatchWorks,
+  Font Awesome, web-asset-generator): listed in [references/see-first.md](references/see-first.md#sources)
 - [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT): the method only (kind
   first, copy first, deliberate choices, checks with ids, waivers), not its kit or scripts
 - [mankidev/antialgorithm](https://github.com/mankidev/antialgorithm/tree/8706a2d49511954d0d092f732eb5853497ad25fc)

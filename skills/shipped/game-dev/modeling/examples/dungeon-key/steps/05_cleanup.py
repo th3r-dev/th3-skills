@@ -1,6 +1,3 @@
-# Step 5: fix what asset-qa found after the union, on the base mesh (the live modifiers stay on top):
-# duplicate verts and zero-length edges, back-to-back faces left inside, n-gons (Roblox wants none:
-# triangulate only those, quads stay quads), then a UV map (uv_pack, blender-skills).
 import bmesh
 import bpy
 
@@ -9,7 +6,6 @@ bm = bmesh.new()
 bm.from_mesh(key.data)
 merged = bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
 bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.0005)
-# back-to-back faces: two faces on the same set of verts, facing each other inside the solid
 seen, inner = {}, set()
 for f in bm.faces:
     k = frozenset(v.index for v in f.verts)

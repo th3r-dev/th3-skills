@@ -17,10 +17,9 @@ from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# tokens
 Y, INK = "#FFD60A", "#0A0A0A"
-INK2, INK3 = "#2B2B2B", "#5E5200"          # on yellow: body, muted
-TX, TX2, TX3, LINE = "#F2F2F2", "#B8B8B8", "#7A7A7A", "#2E2E2E"  # on black
+INK2, INK3 = "#2B2B2B", "#5E5200"
+TX, TX2, TX3, LINE = "#F2F2F2", "#B8B8B8", "#7A7A7A", "#2E2E2E"
 MONO_W = 0.6
 
 
@@ -91,7 +90,6 @@ def windows_kf(name, wins, on=1, off=0, prop="opacity"):
     return f"@keyframes {name}{{{body}}}"
 
 
-# ---------------------------------------------------------------- hero
 LAYERS = [
     ("01", "Interface", "Next.js  Angular"),
     ("02", "Services", "NestJS  FastAPI"),
@@ -107,14 +105,12 @@ def hero():
     d.add('<g clip-path="url(#c)">')
     d.add(f'<rect width="{W}" height="{H}" fill="{Y}"/>')
 
-    # top bar
     d.add(f'<rect width="{W}" height="34" fill="{INK}"/>')
     d.add(d.t(28, 22, "TH3R-DEV", 11.5, Y, 800, True))
     d.add(d.t(104, 22, "/  FULL-STACK + PLATFORM ENGINEER", 11.5, TX3, mono=True))
     d.add(f'<circle cx="{W - 186}" cy="17.5" r="4" fill="{Y}" style="animation:blink 1.6s steps(1) infinite"/>')
     d.add(d.t(W - 174, 22, "OPEN TO THE RIGHT ROLE", 11.5, TX2, mono=True))
 
-    # left: name and statement
     x = 36
     d.add(g(d.t(x, 72, "CHAIYAPHUM, THAILAND  /  UTC+7", 11, INK3, 800, True), delay=0.1))
     d.add(g(d.t(x - 2, 128, "Theeraphat", 52, INK, 800, extra=' letter-spacing="-1"'), delay=0.2))
@@ -129,15 +125,14 @@ def hero():
            + d.t(x + 54, 330, "for Thailand's Excise Department", 12.5, INK, mono=True))
     d.add(g(now, delay=0.85))
 
-    # right: one request traced through four layers
     rx, rw, top, bh, gap = 520, 344, 70, 56, 10
     rail = rx - 22
     d.add(g(d.t(rx, 58, "ONE REQUEST, FOUR LAYERS", 11, INK3, 800, True), delay=0.9))
     d.add(f'<path d="M{rail} {top + bh / 2}V{top + 3 * (bh + gap) + bh / 2}" stroke="{INK}" stroke-width="2" '
           f'stroke-dasharray="2 4"{anim("fade", .4, 1.0)}/>')
 
-    P = 6.4  # trace period, s
-    downs = [4 + i * 12 for i in range(4)]        # % of period when the request reaches each layer
+    P = 6.4
+    downs = [4 + i * 12 for i in range(4)]
     ups = [86 - i * 12 for i in range(4)]
     kf = ""
     for i, (num, name, tools) in enumerate(LAYERS):
@@ -159,7 +154,6 @@ def hero():
                 + f'<path d="M{rail} {y + bh / 2}H{rx}" stroke="{INK}" stroke-width="1.6"/>')
         d.add(g(band, delay=1.0 + i * 0.12))
 
-    # the request dot: down through the layers, back up
     c = [top + i * (bh + gap) + bh / 2 for i in range(4)]
     stops = [(0, c[0])] + [(downs[i], c[i]) for i in range(4)] + [(ups[3], c[3])] \
         + [(ups[i], c[i]) for i in (2, 1, 0)] + [(100, c[0])]
@@ -168,7 +162,6 @@ def hero():
           f'<circle cx="{rail}" cy="{c[0]}" r="9" fill="{Y}" stroke="{INK}" stroke-width="2.4"/>'
           f'<circle cx="{rail}" cy="{c[0]}" r="3.4" fill="{INK}"/></g></g>')
 
-    # bottom: moving hazard strip
     sy = H - 18
     stripes = "".join(f'<path d="M{x0} {sy + 18}l18 -18h12l-18 18z" fill="{INK}"/>' for x0 in range(-60, W + 60, 30))
     d.add(f'<rect y="{sy}" width="{W}" height="18" fill="{Y}"/><path d="M0 {sy}H{W}" stroke="{INK}" stroke-width="1.6"/>')
@@ -186,7 +179,6 @@ def hero():
     return wrap(W, H, label, "Theeraphat Chueanokkhum", css, d)
 
 
-# ---------------------------------------------------------------- agents
 STAGES = [
     ("Plan", [("poc-spec-driven-builder", "spec and tests first")]),
     ("Design", [("design-core", "scored UI review"), ("design-flow", "Figma + flowchart")]),
@@ -206,7 +198,7 @@ def agents():
     d.add(g(d.t(28, 74, "What my coding agents load, from idea to production.", 24, TX, 800), delay=0.1))
 
     x0, ty = 28, 132
-    widths = [178, 150, 162, 196, 160]  # per stage, sized to its longest skill name
+    widths = [178, 150, 162, 196, 160]
     xs = [x0 + sum(widths[:i]) for i in range(5)]
     d.add(f'<path d="M{x0 + 6} {ty}H{xs[4] + 6}" stroke="{LINE}" stroke-width="2"/>')
     d.add(f'<path d="M{x0 + 6} {ty}H{xs[4] + 6}" stroke="{Y}" stroke-width="2" '
@@ -232,7 +224,6 @@ def agents():
                     + d.t(x + 12, y + 17, tag, 11, TX3, mono=True))
             d.add(g(item, delay=delay + 0.15 + j * 0.08))
 
-    # agent marker hops station to station
     stops = ""
     for i in range(5):
         a, b = i * hold, i * hold + hold * 0.7

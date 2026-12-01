@@ -18,9 +18,8 @@ from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, "..", "examples", "github-profile", "src", "fonts")
-ICONS = os.path.join(HERE, "..", "..", "..", "..", "..", "assets", "icons.py")  # repo-level: one drawing per skill
+ICONS = os.path.join(HERE, "..", "..", "..", "..", "..", "assets", "icons.py")
 
-# tokens: same system as the github-profile example
 Y, INK, INK2, INK3 = "#FFD60A", "#0A0A0A", "#2B2B2B", "#5E5200"
 W, H, CYCLE = 1280, 640, 12.0
 EASE = "cubic-bezier(.2,.7,.2,1)"
@@ -67,8 +66,8 @@ def embed_extra(doc):
         f = TTFont(f"{FONTS}/{fam}-{w}.woff2")
         s = subset.Subsetter()
         text = doc.text[fam]
-        if "\u0e33" in text:                    # the Thai shaper splits SARA AM into NIKHAHIT + SARA AA
-            text += "\u0e4d\u0e32"             # and looks both up by codepoint: keep them in the cmap
+        if "\u0e33" in text:
+            text += "\u0e4d\u0e32"
         s.populate(text=text + " ")
         s.subset(f)
         f.flavor = "woff2"
@@ -87,7 +86,7 @@ class Doc:
     def __init__(self, cycle=CYCLE, delay=0.0):
         self.body, self.css, self.text = [], [], {"arc": "", "jbm": ""}
         self.n, self.cycle, self.delay, self._enter = 0, cycle, delay, False
-        self.extra = set()                     # (family, weight) pairs used through t(family=...)
+        self.extra = set()
 
     def p(self, t):
         return round(t / self.cycle * 100, 2)
@@ -169,7 +168,6 @@ def arrow(d, x, y1, y2, t):
             f'<path class="{h}" d="M{x - 6} {y2 - 8}L{x} {y2}L{x + 6} {y2 - 8}" stroke="{INK}" stroke-width="2" fill="none"/>')
 
 
-# tiny wireframes, drawn inside a w x h box at (x, y)
 def wire(kind, x, y, w, h, ink=INK):
     r = lambda a, b, c, e, op=1: (f'<rect x="{x + a:.1f}" y="{y + b:.1f}" width="{c:.1f}" height="{e:.1f}" '
                                   f'rx="1.5" fill="{ink}" opacity="{op}"/>')
@@ -193,9 +191,8 @@ def build():
     d = Doc()
     out = []
 
-    # ---- left column: copy written first, then placed
     L, COL = 64, 500
-    if os.path.exists(ICONS):  # building outside the repo (an installed copy) just leaves the icon out
+    if os.path.exists(ICONS):
         spec = importlib.util.spec_from_file_location("icons", ICONS)
         icons = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(icons)
@@ -215,11 +212,9 @@ def build():
                    + d.t(L + 22, y, s, 16, INK, 500, mono=True, maxw=COL - 22) + "</g>")
     out.append(d.t(L, 600, "th3r-dev/th3-skills", 14, INK3, 500, mono=True))
 
-    # ---- right stage
     X0, X1 = 660, 1216
     SW = X1 - X0
 
-    # references: 12 tiles
     out.append(d.t(X0, 82, "references", 14, INK3, 500, mono=True, cls=d.show(1.0)))
     kinds = ["centre", "split", "photo", "list", "big", "cards", "split", "photo", "centre", "big", "list", "split"]
     tw, th, gap = 84, 50, (SW - 6 * 84) / 5
@@ -229,7 +224,6 @@ def build():
         out.append(f'<g class="{c}"><rect x="{x:.1f}" y="{y}" width="{tw}" height="{th}" fill="none" '
                    f'stroke="{INK}" stroke-width="1.5"/>{wire(k, x + 6, y + 6, tw - 12, th - 12)}</g>')
 
-    # an arrow down, then three variants; C is the generic three-card row and loses
     out.extend([
         arrow(d, X0 + SW / 2, 214, 248, 2.2),
         d.t(X0, 270, "3 variants", 14, INK3, 500, mono=True, cls=d.show(2.5)),
@@ -248,7 +242,6 @@ def build():
             out.append(f'<g class="{c}">{inner}</g>')
         else:
             out.append(f'<g class="{c}"><g class="{d.fade_to(4.0, 0.3)}">{inner}</g></g>')
-    # the pick (heavy frame + tag), an arrow down, then the critic score per round against the bar
     pk = d.show(4.0, rise=0)
     out.extend([
         f'<g class="{pk}"><rect x="{picked_x - 3:.1f}" y="{vy - 3}" width="{vw + 6:.1f}" height="{vh + 6}" '
@@ -258,8 +251,8 @@ def build():
         arrow(d, picked_x + vw / 2, vy + vh + 16, 432, 4.5),
         d.t(X0, 452, "critic score", 14, INK3, 500, mono=True, cls=d.show(4.8)),
     ])
-    sy = lambda s: 598 - (s - 5) * 30          # 5..10 -> 598..448
-    rx = lambda i: X0 + 150 + i * 96             # r1..r5
+    sy = lambda s: 598 - (s - 5) * 30
+    rx = lambda i: X0 + 150 + i * 96
     bar = sy(9.2)
     bc = d.draw(4.9, dur=0.8)
     out.extend([
@@ -268,7 +261,6 @@ def build():
         d.t(X0 + 110, bar + 5, "bar 9.2", 13, INK, 800, mono=True, anchor="end", cls=d.show(5.0)),
     ])
 
-    # round 1: the author scores itself 9.8 (a pass), set aside; the critic says 6.1
     self_c = d.show(5.3)
     out.append(f'<g class="{self_c}"><g class="{d.fade_to(6.0, 0.35)}">'
                f'<circle cx="{rx(0)}" cy="{sy(9.8):.1f}" r="7" fill="none" stroke="{INK}" stroke-width="2"/>'
@@ -289,7 +281,6 @@ def build():
             d.t(rx(i), 626, f"r{i + 1}", 12, INK3, 500, mono=True, anchor="middle", cls=d.show(4.9 + i * 0.05)),
         ])
 
-    # pass
     pc = d.show(t0 + 4 * 0.8 + 0.5)
     px, py = X1 - 92, sy(9.4) - 52
     out.append(f'<g class="{pc}"><rect x="{px}" y="{py}" width="92" height="30" fill="{INK}"/>'

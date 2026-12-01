@@ -1,10 +1,3 @@
-// Rendered by figma_js.py (params injected as P); run via run_script / use_figma.
-// Builds a target "state" screen for UI → flow → UI:
-//   mode "overlay": copy of P.base + scrim + the imported element P.overlay (e.g. a dialog) centered on it
-//   mode "page":    the imported page P.overlay itself, optionally with the sidebar of P.sidebar_from moved in
-// Position: P.x/P.y, or P.near {screen, dx, dy?, margin?} = first free slot right of that screen, sliding down
-//                   (imports lose gradient/image shells; the accurate screen's sidebar replaces the blank one)
-// P.max_height crops any state to that height (e.g. 1080: one viewport), top kept
 const P = __PARAMS__;
 await figma.setCurrentPageAsync(await figma.getNodeByIdAsync(P.page));
 const ov = await figma.getNodeByIdAsync(P.overlay);
@@ -21,11 +14,8 @@ if (P.mode === 'overlay') {
   const scrim = figma.createRectangle(); screen.appendChild(scrim); abs(scrim);
   scrim.resize(screen.width, screen.height); scrim.x = 0; scrim.y = 0; scrim.name = 'Scrim';
   const sp = paintOf(P.scrim_var || 'Color/Theme/Black'); if (sp) scrim.fills = [sp];
-  scrim.opacity = P.scrim_opacity ?? 0.45;  // layer opacity: a bound paint drops its own opacity
-  // html-figma keeps page coordinates, so a captured dialog sits offset inside its wrapper (and gets clipped):
-  // shift the content to 0,0 and shrink the wrapper to it
+  scrim.opacity = P.scrim_opacity ?? 0.45;
   if ('children' in ov && ov.children.length && ov.layoutMode && ov.layoutMode !== 'NONE') {
-    // after `autolayout` that offset is padding, and moving children does nothing: drop the padding, hug the content
     ov.paddingLeft = ov.paddingRight = ov.paddingTop = ov.paddingBottom = 0;
     ov.primaryAxisSizingMode = 'AUTO'; ov.counterAxisSizingMode = 'AUTO';
   } else if ('children' in ov && ov.children.length) {
@@ -53,20 +43,16 @@ if (P.mode === 'overlay') {
   }
 }
 screen.name = P.name;
-// keep the row tidy: a page state taller than its source (e.g. a long result table) is cropped to the source's
-// height so it never runs into the next row; the top of the page, where the action happened, stays visible
 if (P.clip_to && P.mode !== 'overlay') {
   const ref = await figma.getNodeByIdAsync(P.clip_to);
   if (ref && screen.height > ref.height + 1) { screen.clipsContent = true; screen.resizeWithoutConstraints(screen.width, Math.max(1080, ref.height)); }
 }
-// any state (overlay included) can be cropped to one viewport, so a band of states under a tall source stays one row
 if (P.max_height && screen.height > P.max_height) {
-  if (screen.layoutMode === 'VERTICAL') { screen.primaryAxisSizingMode = 'FIXED'; screen.primaryAxisAlignItems = 'MIN'; }  // keep the top
+  if (screen.layoutMode === 'VERTICAL') { screen.primaryAxisSizingMode = 'FIXED'; screen.primaryAxisAlignItems = 'MIN'; }
   if (screen.layoutMode === 'HORIZONTAL') screen.counterAxisSizingMode = 'FIXED';
   screen.clipsContent = true; screen.resizeWithoutConstraints(screen.width, P.max_height);
 }
 if (P.near) {
-  // auto place: right of the source screen past its flow lane, first free slot going down (nothing overlaps)
   const src = await figma.getNodeByIdAsync(P.near.screen);
   const gapM = P.near.margin ?? 120, x = Math.round(src.x + src.width + (P.near.dx ?? 1600));
   const others = figma.currentPage.children.filter(n => n !== screen && n.type !== 'CONNECTOR' && n.visible)

@@ -8,7 +8,7 @@ Run from the repo root: uv run assets/check_heroes.py
 """
 import sys, pathlib, re
 from playwright.sync_api import sync_playwright
-files = sorted(pathlib.Path("skills").glob("*/*/assets/hero.svg")) + [pathlib.Path("assets/hero.svg")]
+files = sorted(pathlib.Path("skills").glob("*/*/assets/hero.svg")) + sorted(pathlib.Path("skills/shipped/software-engineer").glob("*/assets/hero.svg")) + [pathlib.Path("assets/hero.svg")]
 bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width":1280,"height":720})
@@ -25,7 +25,7 @@ with sync_playwright() as p:
             for loop in (0, 3):
                 pg.evaluate("t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t})",
                             (delay + (loop + frac) * c) * 1000)
-                pg.wait_for_timeout(60)  # let the paused frame paint before the shot
+                pg.wait_for_timeout(60)
                 h.append(pg.screenshot())
             same.append(h[0] == h[1])
         bad += not all(same)
