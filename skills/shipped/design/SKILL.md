@@ -34,7 +34,8 @@ them, and their checks feed the same score. A Roblox game's interface applies th
 
 - **The product's own system first.** Its components, tokens, fonts, brand and terms win over any
   default here. Report gaps instead of restyling over them.
-- **Copy before layout.** Every string is written and grounded before anything is placed.
+- **See first.** A glance shows what it is, its state and the next press, before any word is read;
+  words are the fewest that picture can't carry. Checked by core's `glance.py` and a blurred-text critic.
 - **A check the author didn't run decides when it's done:** core's fresh-context score, flow's
   `flow_review.py`, banner-design's `bench.py`, thumbnail-keyart's `critic.py`.
 - **No real client data** in any example, commit or public artifact; mock labels only.

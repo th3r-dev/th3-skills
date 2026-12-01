@@ -27,11 +27,11 @@ its Part 3 before the first Figma call in a session.
      call that makes visible changes.
    - `figma-design-to-code` before `get_design_context`.
    - Tool order and limits come from https://github.com/figma/mcp-server-guide.
-4. **Principles.** Read the sibling sub-skill [`../core/SKILL.md`](../core/SKILL.md) (design-core). Its composition, writing and interface-quality
+4. **Principles.** Read the sibling sub-skill [`../core/SKILL.md`](../core/SKILL.md) (design-core). Its see-first, composition, writing and interface-quality
    rules apply to every screen, state screen and flow step this skill makes, and its review
    table is the design half of every check below (stage 5 of the pipeline). For a new page or
    a gap the file's system doesn't cover, also apply its `references/taste.md`: name the kind
-   (usually tool or product app here), write the copy before placing, and decide open style
+   (usually tool or product app here), plan the glance before any words, and decide open style
    choices on purpose instead of by habit. The file's own
    system still comes first. It ships in the same `design` install, so it is never
    skipped.
