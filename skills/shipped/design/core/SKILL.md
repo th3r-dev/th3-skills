@@ -34,8 +34,9 @@ everything below serves it.
   from web-asset-generator; never emoji or unicode pictographs as icons.
 - Draw the object schematically on a quiet base; only abnormal state is saturated, encoded by colour
   plus shape plus one word.
-- Checked by [`scripts/glance.py`](scripts/glance.py) (word budget + text-blurred shots) and a
-  fresh critic who sees only the blurred shots.
+- Checked by [`scripts/glance.py`](scripts/glance.py) (word budget, text-blurred shots, and
+  findings by id: gradient-bg, glass, glow, purple-accent, emoji, stock-copy, radius-scale,
+  unlabeled, contrast, tap-size, focus, overflow) and a fresh critic who sees only the blurred shots.
 
 **Composition** (detail and checks: [references/visual-principles.md](references/visual-principles.md))
 
@@ -99,6 +100,38 @@ that survive see-first:
 - A 10–12 line checklist per picture, measured: dark share ≥ 0.8 of the picture's, proportions
   within a few hundredths. A still first; stop after round 2 and wait for a yes before filming.
 - Port the closest approved film 1:1 and change the body only; every beat its own camera.
+
+## Build from a short prompt
+
+"Create a login page" with nothing else is the request most likely to come back as a template:
+centered glass card, purple gradient, "Welcome back 👋". Don't stop to ask; run this and hand
+over the result with its bench.
+
+1. **Facts.** One line each: what the product is, who signs in or uses it, the one main action.
+   From the repo when there is one (its tokens, fonts, sibling screens win). Thin request with no
+   product: roll `scripts/seed.py visual`, tie it to a product with a reason, and mark every such
+   fact as assumed in the hand-over.
+2. **References before any pixel** ([reference-first.md](references/reference-first.md)). The
+   product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page: Inspo
+   `recommend(brief)` then one or two `search_screens`, Awwwards `search_sites` for a showcase page,
+   the browser when neither is connected. Save them as `refs/R01.png`…, write one line per ref on
+   what to take, and one line on what not to copy. No references found: say so in the hand-over.
+3. **Name the defaults** for this kind of screen and leave them ([off-default.md](references/off-default.md)).
+   Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary.
+4. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
+   product is, the states (default, error on the field, busy), the one next press.
+5. **Build** the default state, then the error and busy states, with labelled inputs, a visible
+   focus ring and 44 px targets on phones.
+6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`. Exit 0,
+   or every remaining id waived with its reason.
+7. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
+   folders, blind A/B against the previous round when there is one, plus one side-by-side
+   (reference left, build right) scored for closeness. Glance ≥ 8 of 9 and
+   "not generic" ≥ 8 median; otherwise fix the top faults, at most three rounds.
+8. **Hand over** the refs, the bench row, the critic scores, the faults left, every waiver and assumed fact.
+
+The benchmark for this path is [`benchmarks/thin-prompts.toon`](benchmarks/thin-prompts.toon):
+re-run it after any change to these rules.
 
 ## How to use it
 

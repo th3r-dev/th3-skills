@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif;
+         background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%); }
+  .card { width: 400px; padding: 40px; border-radius: 24px; background: rgba(255,255,255,.15);
+          backdrop-filter: blur(20px); box-shadow: 0 20px 60px rgba(99,102,241,.45); color: #fff; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  .sub { margin: 0 0 28px; color: rgba(255,255,255,.75); }
+  input { width: 100%; padding: 14px 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,.3);
+          border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font-size: 15px; outline: none; }
+  input::placeholder { color: rgba(255,255,255,.7); }
+  .row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 22px; }
+  .row a { color: #e9d5ff; }
+  button { width: 100%; padding: 14px; border: 0; border-radius: 999px; font-size: 16px; font-weight: 600; color: #fff;
+           background: #7c3aed; box-shadow: 0 8px 30px rgba(124,58,237,.6); cursor: pointer; outline: none; }
+  .or { text-align: center; margin: 22px 0; color: rgba(255,255,255,.6); font-size: 13px; }
+  .social { display: flex; gap: 12px; }
+  .social button { background: rgba(255,255,255,.2); box-shadow: none; border-radius: 16px; }
+  .foot { margin-top: 24px; text-align: center; font-size: 13px; color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome back 👋</h1>
+    <p class="sub">Sign in to unlock the power of seamless collaboration with your team.</p>
+    <input type="email" placeholder="Email address">
+    <input type="password" placeholder="Password">
+    <div class="row"><label><input type="checkbox" style="width:auto;margin:0"> Remember me</label><a href="#">Forgot password?</a></div>
+    <button>Sign In ✨</button>
+    <div class="or">or continue with</div>
+    <div class="social"><button>🔵 Google</button><button>⚫ GitHub</button></div>
+    <p class="foot">Don't have an account? <a href="#" style="color:#fff">Sign up</a></p>
+  </main>
+</body>
+</html>

@@ -21,6 +21,7 @@ description: >-
 
 | When the work is… | Read | Scripts |
 |---|---|---|
+| build a page, screen or component from a short prompt ("create a login page", "make a settings screen", "ทำหน้า login") | [`core/SKILL.md`](core/SKILL.md#build-from-a-short-prompt) | `core/scripts/glance.py` (page bench), `core/scripts/seed.py` |
 | "review this design", "looks generic", design principles, UI copy, reference-first variants, a cook loop, a cutaway | [`core/SKILL.md`](core/SKILL.md) | `core/cutaway/check_page.mjs`, `core/assets/hero.py` |
 | a figma.com/design URL, "flow beside the screen", capture a page into Figma, screens lacking a flow | [`flow/SKILL.md`](flow/SKILL.md) + [`flow/README.md`](flow/README.md) Part 3 | `flow/scripts/*.py` (bridge, capture, flow_review) |
 | a banner, cover, header, social preview, hero image, ad, "which size for X" | [`banner-design/SKILL.md`](banner-design/SKILL.md) | `banner-design/scripts/banner.py` (spec → SVG), `banner-design/scripts/bench.py` (export + checks) |
@@ -36,6 +37,8 @@ them, and their checks feed the same score. A Roblox game's interface applies th
   default here. Report gaps instead of restyling over them.
 - **See first.** A glance shows what it is, its state and the next press, before any word is read;
   words are the fewest that picture can't carry. Checked by core's `glance.py` and a blurred-text critic.
-- **A check the author didn't run decides when it's done:** core's fresh-context score, flow's
-  `flow_review.py`, banner-design's `bench.py`, thumbnail-keyart's `critic.py`.
+- **A check the author didn't run decides when it's done:** core's `glance.py` page bench plus a
+  fresh-context critic, flow's `flow_review.py`, banner-design's `bench.py`, thumbnail-keyart's
+  `critic.py`. Every built page or screen is benched, even a one-line request; a build handed over
+  without its bench table is not done.
 - **No real client data** in any example, commit or public artifact; mock labels only.
