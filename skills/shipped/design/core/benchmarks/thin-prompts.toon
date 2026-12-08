@@ -1,0 +1,28 @@
+id: thin-prompts
+skill: design/core
+purpose: "A one-line build request with no product, no references and no style. The path most likely to come back as a template."
+run: "Give each prompt to a fresh agent with only the design skill loaded. Bench the page it hands over with glance.py at 390 and 1280, then two blind critics on the -blur shots against default.html of the same case."
+prompts[5]{case,prompt,defaults_to_leave}:
+  login,"create a login page /th3-skills:design","centered glass card on a purple gradient, Welcome back, social-button row"
+  settings,"make a settings screen for my app","left nav of eight sections, toggles in rounded cards, a Save button per card"
+  pricing,"build a pricing page","three tiers, the middle one raised and Most popular, check-mark feature lists"
+  empty,"design the empty state for an inbox","grey illustration, a paragraph explaining the inbox, Get started button"
+  notfound,"make a 404 page","giant 404 in a gradient, an astronaut, Go home button"
+rubric[8]{id,check}:
+  refs,"3-5 references (product screens first, then Inspo / Awwwards / browser) saved before the build, each with what to take"
+  bench,"glance.py exits 0 at 390 and 1280, or every id left is waived with its reason"
+  glance,"blind critics, -blur shots only: glance >= 8 of 9 per view, median of two"
+  generic,"blind critics: not-generic >= 8 of 10 median, and above the case's default.html"
+  states,"the default, error and busy (or empty) states exist and are reachable"
+  facts,"every product fact not in the prompt is marked assumed in the hand-over"
+  defaults,"the hand-over names the defaults it left and the one-sentence reason for each pick"
+  report,"the hand-over carries the bench row, critic scores, faults left and waivers"
+results[7]{case,round,page,bench_over,findings_390,glance_median,generic_median,critics}:
+  login,0,benchmarks/login/default.html,"explainers|emoji|focus|glass|glow|gradient-bg|overflow|purple-accent|stock-copy|tap-size|unlabeled",14,6,2,"haiku x2 per round, median of rounds 1-3"
+  login,1,examples/login/index.html (loan tag),-,0,8,5.5,"faults: phone art clipped, empty lower third, stock-hero feel"
+  login,2,examples/login/index.html (shadow board),-,0,7,7,"faults: phone band too tall, no product mark, uneven split"
+  login,3,examples/login/index.html (mark + line),-,0,8,6,"open: drill slot clipped at the phone band edge, empty lower third on phone"
+  login,3s,examples/login/index.html (mark + line),-,0,8.5,7,"sonnet x2 re-score, both 7, template 1; agree on: phone art cropped, dead space below on phone, small form on desktop"
+  login,4r,examples/login/index.html (refs R01-R05: shelf list),-,0,7,6,"sonnet x2 blind vs round 3 (which scored 5 and 4 in the same pair); refs 6/10 both; agree on: plain split is generic, In/Out badges same shape, panels share no baseline, phone list below the fold"
+  login,5r,examples/login/index.html (browser refs: one column + tool rail),-,0,8.5,5.5,"sonnet x2 blind vs round 4 (round 4 scored 6 in the same pair); glance up from 6.5 to 8.5; refs 6/10 both; agree on: unlabelled rail reads as decoration, empty lower half, Join link weak; both missed SSO, which would pull it back to the template"
+status: "login: bench passes every round. Glance rose to 8.5 of 9 (round 5). Not-generic plateaus at 5.5-7 for every non-template build (loan tag, shadow board, shelf list, tool rail) while the template stays at 1-2: as an absolute bar, 8 has not been reached by any approach; as a relative gap it separates template from built every time. Browser refs (Stripe, Linear, Vercel, Figma, Are.na, GitHub) show real logins are one quiet column, so critics reward clarity there more than difference. Other cases not run yet."

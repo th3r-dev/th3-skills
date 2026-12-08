@@ -2,17 +2,22 @@
 # requires-python = ">=3.10"
 # dependencies = ["playwright==1.62.0"]
 # ///
-"""See-first bench: how much a screen leans on reading.
+"""Page bench: how much a screen leans on reading, and the slop and access faults a script can see.
 
 For each URL and width it saves a normal and a text-redacted screenshot (every letter and digit a block), and counts what is read
 instead of seen: visible words, words above the fold, explainer blocks (a non-control element
 with 9 or more words of its own text) and the longest control label. The redacted shot goes to a
 fresh critic for the glance test (references/see-first.md).
 
+It also lists findings by id (references/taste.md, interface-quality.md): gradient-bg, glass,
+glow, purple-accent, emoji, stock-copy, radius-scale, unlabeled, contrast, tap-size, focus,
+overflow. Each is a fault to fix or to waive in writing.
+
 Run:
-  uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,1280] [--wait 1500]
+  uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,1280] [--wait 1500] [--waive id,id]
   uv run --script glance.py --selftest
-Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget.
+Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
+or has a finding not listed in --waive (ids, comma separated).
 """
 import argparse
 import os
@@ -52,6 +57,105 @@ MEASURE = """() => {
            longest_text: longestText, explainer_samples: explainers.slice(0, 5) };
 }"""
 
+SLOP = r"""() => {
+  const out = [];
+  const add = (id, el, note) => {
+    const tag = el ? el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/)[0] : "") : "page";
+    if (!out.some((f) => f.id === id && f.where === tag)) out.push({ id, where: tag, note: (note || "").slice(0, 70) });
+  };
+  const seen = (el) => {
+    const s = getComputedStyle(el);
+    if (s.visibility === "hidden" || s.display === "none" || Number(s.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  };
+  const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : null; };
+  const hsl = ([r, g, b]) => {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, s, l];
+  };
+  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const backdrop = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.backgroundImage !== "none") return null;
+      const c = rgb(s.backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.95)) return c.slice(0, 3);
+    }
+    return [255, 255, 255];
+  };
+  const area = innerWidth * innerHeight;
+  const radii = new Set();
+  const stock = /\b(welcome back|elevate|unlock the|seamless|effortless|world-class|supercharge|revolutioni[sz]e|join thousands|get started today|lorem ipsum|sample text|next-gen|cutting-edge|game-changer)\b/i;
+  const pictograph = /\p{Extended_Pictographic}/u;
+  for (const el of [document.body, ...document.body.querySelectorAll("*")]) {
+    if (el.closest("script, style, noscript, template, svg") || !seen(el)) continue;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (/gradient\(/.test(s.backgroundImage) && r.width * r.height > area * 0.2) add("gradient-bg", el, s.backgroundImage);
+    if (s.backdropFilter && s.backdropFilter !== "none") add("glass", el, s.backdropFilter);
+    if (/\d+px \d+px (2[4-9]|[3-9]\d|\d{3})px/.test(s.boxShadow) && /rgba?\((?!0, 0, 0)/.test(s.boxShadow)) add("glow", el, s.boxShadow);
+    if (s.textShadow !== "none") add("glow", el, "text-shadow");
+    const rad = parseFloat(s.borderTopLeftRadius);
+    if (rad > 0 && rad < 999 && r.width > 24 && r.height > 24) radii.add(Math.round(rad));
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ");
+    if (pictograph.test(own)) add("emoji", el, own.trim());
+    if (stock.test(own)) add("stock-copy", el, own.trim());
+    const pressable = el.matches("button, a, [role=button], input[type=submit], input[type=button]");
+    if (pressable) {
+      const bg = rgb(s.backgroundColor);
+      for (const c of [bg && bg[3] !== 0 ? bg : null, rgb(s.color)]) {
+        if (!c) continue;
+        const [h, sat, l] = hsl(c);
+        if (h >= 245 && h <= 295 && sat > 0.35 && l > 0.2 && l < 0.85) { add("purple-accent", el, s.backgroundColor); break; }
+      }
+      if (innerWidth < 600 && (r.height < 44 || r.width < 44) && !el.closest("p, li") ) add("tap-size", el, `${Math.round(r.width)}x${Math.round(r.height)}`);
+    }
+    if (el.matches("input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea")) {
+      const named = el.labels?.length || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.title;
+      if (!named) add("unlabeled", el, el.placeholder ? "placeholder only: " + el.placeholder : el.name || el.type);
+    }
+    if (own.trim() && !el.closest("[aria-hidden=true]")) {
+      const bg = backdrop(el), fg = rgb(s.color);
+      if (bg && fg && (fg.length < 4 || fg[3] > 0.95)) {
+        const a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.66 && Number(s.fontWeight) >= 700);
+        if (ratio < (large ? 3 : 4.5)) add("contrast", el, `${ratio.toFixed(2)}:1 ${own.trim()}`);
+      }
+    }
+  }
+  if (radii.size > 3) add("radius-scale", null, [...radii].sort((a, b) => a - b).join("/") + " px");
+  if (document.documentElement.scrollWidth > innerWidth + 1) add("overflow", null, `${document.documentElement.scrollWidth}px wide`);
+  return out;
+}"""
+
+FOCUS = """() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const s = getComputedStyle(el);
+  const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+  return { ring, sig: s.outlineStyle + s.outlineWidth + s.boxShadow + s.borderColor + s.backgroundColor,
+           where: el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") };
+}"""
+
+
+def focus_findings(page, limit=12):
+    found = []
+    for _ in range(limit):
+        page.keyboard.press("Tab")
+        state = page.evaluate(FOCUS)
+        if not state:
+            break
+        if not state["ring"] and all(f["where"] != state["where"] for f in found):
+            found.append({"id": "focus", "where": state["where"], "note": "no outline or ring on keyboard focus"})
+    page.mouse.click(1, 1)
+    return found
+
+
 REDACT = """() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
@@ -73,21 +177,25 @@ def toon_value(v):
 
 
 def to_toon(rows, budget):
-    keys = ["view", "width", "words", "fold_words", "explainers", "longest_label", "over"]
+    keys = ["view", "width", "words", "fold_words", "explainers", "longest_label", "findings", "over"]
     out = ["budget:"] + [f"  {k}: {v}" for k, v in budget.items()]
     out.append(f"views[{len(rows)}]{{{','.join(keys)}}}:")
     out += ["  " + ",".join(toon_value(r[k]) for k in keys) for r in rows]
     samples = [(r["view"], r["width"], s) for r in rows for s in r["explainer_samples"]]
     out.append(f"explainer_samples[{len(samples)}]{{view,width,text}}:")
     out += ["  " + ",".join(toon_value(x) for x in s) for s in samples]
+    found = [(r["view"], r["width"], f["id"], f["where"], f["note"]) for r in rows for f in r["found"]]
+    out.append(f"findings[{len(found)}]{{view,width,id,where,note}}:")
+    out += ["  " + ",".join(toon_value(x) for x in f) for f in found]
     return "\n".join(out) + "\n"
 
 
-def over(row, budget):
-    return [k for k, limit in budget.items() if row[k] > limit]
+def over(row, budget, waive):
+    hits = [k for k, limit in budget.items() if row[k] > limit]
+    return hits + sorted({f["id"] for f in row["found"]} - waive)
 
 
-def measure(urls, widths, out, wait):
+def measure(urls, widths, out, wait, waive=frozenset()):
     from playwright.sync_api import sync_playwright
     out.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -99,13 +207,15 @@ def measure(urls, widths, out, wait):
                 page.goto(url, wait_until="networkidle")
                 page.wait_for_timeout(wait)
                 stats = page.evaluate(MEASURE)
+                found = page.evaluate(SLOP)
+                found += [f for f in focus_findings(page) if f not in found]
                 page.screenshot(path=str(out / f"{i}-{w}.png"), full_page=True)
                 page.evaluate(REDACT)
                 page.wait_for_timeout(100)
                 page.screenshot(path=str(out / f"{i}-{w}-blur.png"), full_page=True)
                 page.close()
-                row = {"view": url, "width": w, **stats}
-                row["over"] = "|".join(over(row, BUDGET)) or "-"
+                row = {"view": url, "width": w, **stats, "found": found, "findings": len(found)}
+                row["over"] = "|".join(over(row, BUDGET, waive)) or "-"
                 rows.append(row)
         browser.close()
     (out / "glance.toon").write_text(to_toon(rows, BUDGET), encoding="utf-8")
@@ -125,16 +235,29 @@ def selftest():
         d = Path(d)
         wordy = d / "wordy.html"
         wordy.write_text("<h1>Printer</h1><p>Press the button below to start scanning your network for printers now.</p>"
-                         "<button>Scan the whole network again now</button><p hidden>hidden words do not count here at all ok</p>")
+                         "<button style='padding:14px'>Scan the whole network again now</button><p hidden>hidden words do not count here at all ok</p>")
         quiet = d / "quiet.html"
-        quiet.write_text("<h1>Printer</h1><button aria-label='Scan the network'>⟳</button><span>78%</span>")
-        rows = measure([wordy.as_uri(), quiet.as_uri()], [390], d / "out", 0)
-        a, b = rows
+        quiet.write_text("<h1>Printer</h1><button aria-label='Scan the network' style='width:48px;height:48px'>⟳</button><span>78%</span>")
+        slop = d / "slop.html"
+        slop.write_text("<style>body{margin:0;background:linear-gradient(135deg,#6d28d9,#db2777);min-height:100vh}"
+                        ".card{backdrop-filter:blur(12px);border-radius:24px;padding:20px;color:#fff}"
+                        "button{background:#7c3aed;color:#fff;border-radius:999px;outline:none}"
+                        "input{border-radius:10px;width:300px} .hint{color:#bbb;background:#fff}</style>"
+                        "<div class=card><h2>Welcome back \U0001F44B</h2><input placeholder=Email>"
+                        "<p class=hint>Forgot</p><button>Sign in</button></div>"
+                        "<div style='width:900px;height:4px;border-radius:6px;background:#000'></div>")
+        rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
+        a, b, c = rows
         assert a["explainers"] == 1 and a["longest_label"] == 6 and a["over"] == "explainers|longest_label", a
         assert b["explainers"] == 0 and b["longest_label"] == 0 and b["over"] == "-", b
         assert a["words"] > b["words"]
+        ids = {f["id"] for f in c["found"]}
+        want = {"gradient-bg", "glass", "purple-accent", "emoji", "stock-copy", "unlabeled", "contrast", "tap-size", "focus", "overflow"}
+        assert want <= ids, want - ids
+        assert "contrast" not in c["over"] and "glass" in c["over"], c["over"]
         toon = (d / "out" / "glance.toon").read_text()
-        assert "views[2]{view,width,words,fold_words,explainers,longest_label,over}:" in toon, toon
+        assert "views[3]{view,width,words,fold_words,explainers,longest_label,findings,over}:" in toon, toon
+        assert "findings[" in toon and "stock-copy" in toon
         assert (d / "out" / "1-390-blur.png").stat().st_size > 0
     print("selftest ok")
 
@@ -145,6 +268,7 @@ def main(argv):
     ap.add_argument("--out", type=Path)
     ap.add_argument("--widths", default="390,1280")
     ap.add_argument("--wait", type=int, default=1500)
+    ap.add_argument("--waive", default="", help="finding ids judged false here, each with its reason in the report")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
@@ -153,7 +277,9 @@ def main(argv):
     if not a.urls or not a.out:
         ap.error("give --out and at least one url")
     out = inside_cwd(a.out)
-    rows = measure(a.urls, [int(w) for w in a.widths.split(",")], out, a.wait)
+    waive = frozenset(x.strip() for x in a.waive.split(",") if x.strip())
+    urls = [Path(u).resolve().as_uri() if Path(u).is_file() else u for u in a.urls]
+    rows = measure(urls, [int(w) for w in a.widths.split(",")], out, a.wait, waive)
     print((out / "glance.toon").read_text(encoding="utf-8"), end="")
     return 1 if any(r["over"] != "-" for r in rows) else 0
 
