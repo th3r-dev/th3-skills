@@ -90,9 +90,10 @@ Use it only when the references are laid out this way (workflow step 2).
    side by side, with the prompt from [cook-loop.md §6](../core/references/cook-loop.md#6-critics).
    Below 8/10, or on any off-default tell (an edge stripe, rows of equal weight, mono lists of
    names, a word count above the references'), fix the three biggest gaps and run it again.
-8. **Variants for review.** When the user wants options, keep the composition and vary two axes:
-   colour style (the brand's palette on 3-4 grounds) and making method (below). Build every
-   method x style, bench each, and show them on the review board.
+8. **Variants for review.** When the user wants options, keep the copy and vary three axes:
+   colour style (the brand's palette on 3-4 grounds), making method (below) and layout (two per
+   method, each placing the brand somewhere else). Build every method x layout x style, bench each,
+   and launch the review board for the user. Don't hand over a list of file paths instead.
 9. **Hand over** each variant: style name, preview, the bench results and the critic's score, the
    R numbers it took its composition from, file path and size.
    Name files `{campaign}/{style}-{w}x{h}.png`.
@@ -132,7 +133,7 @@ duplicate, a watermark) is skipped by the bench.
 
 ## Variants and the review board
 
-A variant changes how the picture is made, never the copy or the composition. These are the
+A variant changes how the picture is made and where things sit, never the copy. These are the
 methods a designer reaches for, from [off-default.md](../core/references/off-default.md#visual-work-made-to-be-looked-at):
 
 | Method | Made of | Fits |
@@ -146,6 +147,12 @@ methods a designer reaches for, from [off-default.md](../core/references/off-def
 Draw the method into the geometry with a short generator, not as a filter over the finished image.
 Type stays crisp in every method, so the bench still applies.
 
+Give each method two layouts of its own, so no two rows share a composition. The brand's position
+is what changes most: above the headline, inside the picture, top-right of a mirrored layout, a
+footer under a rule, a corner tag, set vertically up the edge, under a right-aligned headline,
+in a drawing's title block, or tied to the picture by a leader line. Fit the layout to the method:
+a title block suits blueprint, a vertical edge suits Swiss grid, a cropped poster suits riso.
+
 The review board shows each variant as a pipeline: **plan** (the wireframe: boxes for the brand,
 the headline and the picture, labelled with what the method draws there), **artwork** (the
 picture layer alone, without the type), **reference** (the R images that method draws on, with
@@ -153,10 +160,18 @@ the shot note), and **final** (the benched PNG, the phone-width copy and the ben
 `review.json` next to the images, then serve it:
 
 ```
-bun scripts/review.ts <dir> [--port 4173]    # http://127.0.0.1:4173, re-reads review.json on every load
-bun scripts/review.ts <dir> --html           # or write <dir>/index.html once, for file:// or an artifact
+bun scripts/review.ts <dir> [--port 4173] [--no-open] [--keep]
+bun scripts/review.ts <dir> --html           # static <dir>/index.html, no Send button
 bun scripts/review.ts --selftest
 ```
+
+When the user asks to review, launch the board yourself and let it open the browser (like
+Plannotator). Run it in the background and wait. The reviewer picks variants, writes a note per
+variant and an overall note, then presses **Send review**. The server writes `<dir>/feedback.json`,
+prints one line `REVIEW_FEEDBACK {"picks": [...], "notes": {...}, "overall": "..."}`, and exits.
+Read that line when the process ends, then act on the picks and notes: critic rounds on the
+picked variants, or the fixes the notes ask for. Only ids from `review.json` are kept. `--keep`
+keeps the board up after a send, and `--no-open` skips the browser on a headless machine.
 
 ```json
 {"title": "…", "brief": "…", "groups": [{"id": "pixel", "name": "Pixel", "intent": "one line",
