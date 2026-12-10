@@ -147,6 +147,17 @@ methods a designer reaches for, from [off-default.md](../core/references/off-def
 Draw the method into the geometry with a short generator, not as a filter over the finished image.
 Type stays crisp in every method, so the bench still applies.
 
+**Icons and floating chips.** Name what the product does with an icon plus one word, not a sentence
+(Search, Read, Browse, Scan). Icons come from Font Awesome Free: fetch the SVG from
+`https://unpkg.com/@fortawesome/fontawesome-free@<version>/svgs/solid/<name>.svg`, inline its path,
+and credit "Font Awesome Free, CC BY 4.0" once in the brand README. Draw an icon Font Awesome
+lacks with the `svg-icon-generator` skill, in the same stroke and grid. Never use emoji or unicode
+pictographs. Set the words as floating chips around the picture: a pill with an icon and the
+word, a hard offset shadow (no blur), a tilt of 2-3 degrees, a gap of at least 14 px between chips,
+and the chips read clockwise in order. Place them by script, keeping them off the copy, the
+brand, the picture's own content and the handle, and inside the safe zone. Chip text is core
+text: 32 px at 1280 wide so it holds 10 px at phone width.
+
 Give each method two layouts of its own, so no two rows share a composition. The brand's position
 is what changes most: above the headline, inside the picture, top-right of a mirrored layout, a
 footer under a rule, a corner tag, set vertically up the edge, under a right-aligned headline,
@@ -160,18 +171,29 @@ the shot note), and **final** (the benched PNG, the phone-width copy and the ben
 `review.json` next to the images, then serve it:
 
 ```
-bun scripts/review.ts <dir> [--port 4173] [--no-open] [--keep]
-bun scripts/review.ts <dir> --html           # static <dir>/index.html, no Send button
+bun scripts/review.ts <dir> [--no-open]                  # through Plannotator (default when installed)
+bun scripts/review.ts <dir> --own [--port 4173] [--keep]   # the board's own server
+bun scripts/review.ts <dir> --html                        # static <dir>/index.html
 bun scripts/review.ts --selftest
 ```
 
-When the user asks to review, launch the board yourself and let it open the browser (like
-Plannotator). Run it in the background and wait. The reviewer picks variants, writes a note per
-variant and an overall note, then presses **Send review**. The server writes `<dir>/feedback.json`,
-prints one line `REVIEW_FEEDBACK {"picks": [...], "notes": {...}, "overall": "..."}`, and exits.
-Read that line when the process ends, then act on the picks and notes: critic rounds on the
-picked variants, or the fixes the notes ask for. Only ids from `review.json` are kept. `--keep`
-keeps the board up after a send, and `--no-open` skips the browser on a headless machine.
+When the user asks to review, launch the board yourself, run it in the background and wait.
+The board is a wrapper over [Plannotator](https://github.com/backnotprop/plannotator): with
+`plannotator` on the PATH it writes `<dir>/board.html` (static, all variants shown, no Pick or Send)
+and runs `plannotator annotate board.html --gate --json`. Plannotator opens the browser. The
+reviewer selects any banner or label and comments, then approves or sends feedback, and Plannotator
+closes the session. Without Plannotator, or with `--own`, the board serves itself: Pick and a note
+per variant, then **Send review**. After the send, the page shows "Review sent" and closes the tab.
+If the server has stopped, the page keeps the picks and notes, and offers Try again and Copy review.
+
+Either way the result goes to `<dir>/feedback.json` and one stdout line,
+`REVIEW_FEEDBACK {...}`: `{"source": "plannotator", "decision": <Plannotator's JSON>}`, or
+`{"picks": [...], "notes": {...}, "overall": "..."}` from the own server. Read it when the process
+ends, then act on it: run critic rounds on the picks, or make the fixes the notes ask for. Never
+restart or stop a board that is waiting for the user, because their send would fail.
+
+The house theme for Plannotator is `assets/plannotator-th3.json` (ink and th3 yellow, both halves):
+`plannotator theme add assets/plannotator-th3.json && plannotator theme use th3`.
 
 ```json
 {"title": "…", "brief": "…", "groups": [{"id": "pixel", "name": "Pixel", "intent": "one line",
