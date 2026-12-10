@@ -13,7 +13,8 @@ description: >-
   are about to spawn subagents, forks, parallel agents or a Workflow, run /loop or ScheduleWakeup, pick
   a model for an agent, or the user says "save tokens", "agent cost", "which model", "prompt caching",
   "cache hit", "token usage", "ลด token", "agent team", "agentic loop", "orchestrate agents",
-  "lead agent", "/team-tick", "ทีม agent", "RAG", "project memory", "Obsidian vault", "claude-obsidian". Read the sub-skill's SKILL.md before acting.
+  "lead agent", "/team-tick", "ทีม agent", "RAG", "project memory", "Obsidian vault", "claude-obsidian",
+  or any skill needs web search, page reading or a browser (set up incsact first). Read the sub-skill's SKILL.md before acting.
 ---
 
 # agent-kit: sub-skills
@@ -28,6 +29,19 @@ description: >-
 They chain: `cost` decides whether to spawn and on which tier; `prompt-cache` makes the briefs those
 agents get share one cached prefix, then measures it; `team` runs them as a standing team on a
 project's issues, using both; `rag` feeds them project memory without breaking the shared prefix.
+
+## Web research: incsact
+
+Any th3-skills skill that searches the web, reads pages or drives a browser (references,
+og:images, docs, CVEs) does it through [incsact](https://github.com/th3r-dev/incsact), an MCP server
+with SearXNG search, page text, a headless browser and OCR. It works the same from any agent.
+
+1. Check: the `get-web-search-summaries` tool is listed, or `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8930/mcp` answers.
+2. If not, set it up from a clone of the repo: `podman compose up -d --build`, then
+   `claude plugin marketplace add th3r-dev/incsact` and `claude plugin install incsact@incsact`
+   (Codex: `codex plugin marketplace add th3r-dev/incsact`, then `codex plugin add incsact@incsact`).
+   The plugin brings the `incsact-research` skill; follow it (search, read 2-4 primary sources, cite).
+3. Use the agent's built-in web search only if incsact can't be started, and say so in the report.
 
 ## Rules every sub-skill keeps
 

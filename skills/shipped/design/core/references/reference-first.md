@@ -25,6 +25,7 @@ Number them in the work folder: `refs/R01.png`, `R02` … for stills, `refs/V01.
 | The product itself | Sibling screens, its components and tokens | Figma file, the live app, `design-flow` captures |
 | [Inspo MCP](https://github.com/Nutlope/inspo) | ~830 production sites, desktop + mobile, with palette, type ramp and a DESIGN.md per site | `claude mcp add --transport http inspo https://inspomcp.dev/api/mcp` |
 | [Awwwards MCP](https://github.com/INSANE0777/Awwwards-mcp) | Award-winning sites, design DNA, motion and section analysis of any URL | `claude mcp add awwwards -- npx -y awwwards-mcp` |
+| [incsact](https://github.com/th3r-dev/incsact) | Web search, page text and `og:image` URLs for banners and references outside the archives | [agent-kit: Web research](../../../agent-kit/SKILL.md#web-research-incsact) |
 | Browser | Screenshots and recordings of any URL the user names | Claude in Chrome, or Playwright (`~/.venvs/diagram-design`) |
 | Dribbble, Mobbin, the user's own picks | Single patterns | Screenshots dropped into `refs/` |
 
