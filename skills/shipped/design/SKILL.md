@@ -24,7 +24,7 @@ description: >-
 | build a page, screen or component from a short prompt ("create a login page", "make a settings screen", "ทำหน้า login") | [`core/SKILL.md`](core/SKILL.md#build-from-a-short-prompt) | `core/scripts/glance.py` (page bench), `core/scripts/seed.py` |
 | "review this design", "looks generic", design principles, UI copy, reference-first variants, a cook loop, a cutaway | [`core/SKILL.md`](core/SKILL.md) | `core/cutaway/check_page.mjs`, `core/assets/hero.py` |
 | a figma.com/design URL, "flow beside the screen", capture a page into Figma, screens lacking a flow | [`flow/SKILL.md`](flow/SKILL.md) + [`flow/README.md`](flow/README.md) Part 3 | `flow/scripts/*.py` (bridge, capture, flow_review) |
-| a banner, cover, header, social preview, hero image, ad, "which size for X" | [`banner-design/SKILL.md`](banner-design/SKILL.md) | `banner-design/scripts/banner.py` (spec → SVG), `banner-design/scripts/bench.py` (export + checks) |
+| a banner, cover, header, social preview, hero image, ad, "which size for X" | [`banner-design/SKILL.md`](banner-design/SKILL.md) | `banner-design/scripts/banner.py` (spec → SVG), `banner-design/scripts/bench.py` (export + checks), `banner-design/scripts/review.ts` (Bun review board: plan → artwork → reference → final) |
 | a game thumbnail, Roblox thumbnail, key art, update thumbnail, thumbnail variants, "match this app's look" | [`thumbnail-keyart/SKILL.md`](thumbnail-keyart/SKILL.md) | `banner.py` (`.keyart.toon` → SVG), `bench.py --bottom --max-kb`, `thumbnail-keyart/scripts/critic.py` (vision critic) |
 
 They chain: `core` sets the rules and the review table; `flow`, `banner-design` and `thumbnail-keyart` apply

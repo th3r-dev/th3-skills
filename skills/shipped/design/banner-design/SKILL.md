@@ -1,6 +1,6 @@
 ---
 name: design-banner-design
-description: Design a banner that puts the brand on one side and shows what the product does in four steps beside it, built in SVG or HTML at the exact platform size, exported to PNG and checked with the two-second, crop, contrast and grayscale tests. Use WHENEVER the user wants a banner, cover, header, social preview, README hero, ad or poster ("make a banner for this repo", "GitHub social preview", "X header", "LinkedIn cover", "YouTube channel art", "hero image", "ทำแบนเนอร์", "ปกโซเชียล", "แบนเนอร์โปรโมต"), wants a banner reviewed ("is this banner readable", "does it crop"), or asks which size or style a placement needs. Not for full pages (design-core) or video.
+description: Design a banner that puts the brand on one side and shows what the product does in four steps beside it, built in SVG or HTML at the exact platform size, exported to PNG and checked with the two-second, crop, contrast and grayscale tests. Use WHENEVER the user wants a banner, cover, header, social preview, README hero, ad or poster ("make a banner for this repo", "GitHub social preview", "X header", "LinkedIn cover", "YouTube channel art", "hero image", "ทำแบนเนอร์", "ปกโซเชียล", "แบนเนอร์โปรโมต"), wants a banner reviewed ("is this banner readable", "does it crop"), wants variants of one ("4 styles", "pixel / grid / riso / blueprint version", "let me review the options", "plan → artwork → reference → final"), or asks which size or style a placement needs. Not for full pages (design-core) or video.
 ---
 
 # Banner
@@ -90,7 +90,10 @@ Use it only when the references are laid out this way (workflow step 2).
    side by side, with the prompt from [cook-loop.md §6](../core/references/cook-loop.md#6-critics).
    Below 8/10, or on any off-default tell (an edge stripe, rows of equal weight, mono lists of
    names, a word count above the references'), fix the three biggest gaps and run it again.
-8. **Hand over** each variant: style name, preview, the bench results and the critic's score, the
+8. **Variants for review.** When the user wants options, keep the composition and vary two axes:
+   colour style (the brand's palette on 3-4 grounds) and making method (below). Build every
+   method x style, bench each, and show them on the review board.
+9. **Hand over** each variant: style name, preview, the bench results and the critic's score, the
    R numbers it took its composition from, file path and size.
    Name files `{campaign}/{style}-{w}x{h}.png`.
 
@@ -127,6 +130,46 @@ optional; presets `flat`, `dark`, `minimal` need no `styles` entry. Layouts are 
 grid and scaled, so any size from 2:1 to 16:9 renders. Text marked `data-zone="decor"` (a misregistered
 duplicate, a watermark) is skipped by the bench.
 
+## Variants and the review board
+
+A variant changes how the picture is made, never the copy or the composition. These are the
+methods a designer reaches for, from [off-default.md](../core/references/off-default.md#visual-work-made-to-be-looked-at):
+
+| Method | Made of | Fits |
+|---|---|---|
+| original | the composition as the references set it | the baseline every other row is judged against |
+| pixel | everything but the type snapped to a cell grid (16 px at 1280), cells with a 1-2 px gap | screens, terminals, games, dev tools |
+| Swiss grid | a visible column grid, crosshairs or rules through the focal point, thin strokes, square ends | tools, data, infrastructure |
+| riso print | two inks out of register (offset 6-10 px), a halftone field, a slightly rough edge | launches, posters, anything that should feel made |
+| blueprint | outlines only, a centre mark, one real dimension, a dot grid | hardware, APIs, protocols, anything engineered |
+
+Draw the method into the geometry with a short generator, not as a filter over the finished image.
+Type stays crisp in every method, so the bench still applies.
+
+The review board shows each variant as a pipeline: **plan** (the wireframe: boxes for the brand,
+the headline and the picture, labelled with what the method draws there), **artwork** (the
+picture layer alone, without the type), **reference** (the R images that method draws on, with
+the shot note), and **final** (the benched PNG, the phone-width copy and the bench lines). Write
+`review.json` next to the images, then serve it:
+
+```
+bun scripts/review.ts <dir> [--port 4173]    # http://127.0.0.1:4173, re-reads review.json on every load
+bun scripts/review.ts <dir> --html           # or write <dir>/index.html once, for file:// or an artifact
+bun scripts/review.ts --selftest
+```
+
+```json
+{"title": "…", "brief": "…", "groups": [{"id": "pixel", "name": "Pixel", "intent": "one line",
+  "plan": "plan/pixel.svg", "refs": [{"src": "refs/R04.png", "note": "R04 what to take"}],
+  "variants": [{"id": "pixel-night", "style": "night", "art": "art/pixel-night.svg",
+                "final": "final/pixel-night-1280x640.png", "phone": "final/pixel-night-1280x640-400.png",
+                "bench": ["worst contrast 15.86:1"], "pass": true}]}]}
+```
+
+A group is a method and its variants are the styles. The colour buttons switch every group at
+once, and the overview grid at the top shows all finals side by side. Keep the board folder out
+of git: it holds the references.
+
 ## Worked examples
 
 - [examples/th3-skills](examples/th3-skills/README.md): this repo's GitHub social preview, the nine
@@ -140,6 +183,7 @@ duplicate, a watermark) is skipped by the bench.
 - `refs/` + `SHOTS.md` hold 3-5 real banners, and the composition cites them.
 - Every string is grounded and spelled right; one CTA; no more words than the references carry.
 - A fresh critic scored it 8/10 or higher against the references.
+- When variants were asked for: every method x style is benched and on the review board.
 - The bench passes: nothing core outside the safe zone, every text color ≥ 4.5:1 (≥ 3:1 for
   large bold), the PNG under the platform limit, readable at phone width.
 - The variant set exists if the placement needs it (primary, tight crop, text-light).
