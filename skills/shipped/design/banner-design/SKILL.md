@@ -6,8 +6,10 @@ description: Design a banner that puts the brand on one side and shows what the 
 # Banner
 
 A banner gets two seconds. In that time it has to say whose it is and what the product does.
-This sub-skill always uses one structure: the brand on one side and four steps of what the product
-does beside it, read in order and ending on the call to action. Five layouts arrange it.
+**Real banners set the composition.** Collect them before any copy or layout (step 2 below). The
+house template, with the brand on one side and four steps beside it ending on the call to action,
+is a fallback. Use it only when the references show that shape, never as the starting point. A
+template with a new palette is the slop this skill exists to avoid.
 
 Rules come from [references/principles.md](references/principles.md); the five layouts and where
 each was seen from [references/layouts.md](references/layouts.md); sizes and the 22 art directions
@@ -15,7 +17,9 @@ from [references/sizes-and-styles.md](references/sizes-and-styles.md). The produ
 brand (logo, colors, fonts) always wins over both, the same order of authority as
 [`../core/SKILL.md`](../core/SKILL.md).
 
-## The layout: brand side, four steps
+## The fallback layout: brand side, four steps
+
+Use it only when the references are laid out this way (workflow step 2).
 
 ```
 ┌──────────────┬───────────┬───────────┬───────────┬───────────┐
@@ -49,24 +53,45 @@ brand (logo, colors, fonts) always wins over both, the same order of authority a
 
 1. **Brief.** Placement (it sets the exact size), audience, goal, the one idea. Gather the brand's logo,
    colors and fonts; if there are none, say so and use the core skill's defaults.
-2. **Copy first.** Name, promise line (6-12 words), four verbs with one line each, proof per
-   step, CTA. Ground every claim in the product: a step names what it really does.
-3. **Art direction.** Keep the brand's look if it has one. Otherwise pick 2-3 styles from the
-   table and build each as a variant. With Inspo or Awwwards available, collect 3-5 references
-   first (`../core/references/reference-first.md`).
-4. **Build** at the exact pixel size as SVG, text as live text, fonts subset and embedded. Write
+2. **References, always.** Collect 3-5 real banners for the same placement and the same kind of
+   product: for a GitHub social preview, the `og:image` of respected repos and project sites in
+   its category (read the `<meta property="og:image">` of the page and download the image), plus
+   Dribbble or Behance shots searched by placement ("github social preview", "open graph image").
+   Inspo and Awwwards hold websites, not banners: they can supply palette and type, never the
+   composition. Save the banners as `refs/R01.png` and so on, then write `SHOTS.md` as described in
+   [`reference-first.md`](../core/references/reference-first.md). For each reference, name its
+   composition (one product shot, a terminal frame, type only, a diagram), its word count and
+   what to take from it. If you find no banner, tell the user and ask for picks. Never fall back
+   to the template without saying so.
+3. **Copy, inside the references' word budget.** Name, promise line (6-12 words), CTA, and only as
+   much proof as the references carry. Tool names, IDs and flags are on-demand detail
+   ([see-first](../core/references/see-first.md)): they belong in the README, not on the banner.
+   Ground every claim in the product.
+4. **Composition and art direction.** Pick the composition from the references and cite the R
+   numbers. Keep the brand's look if it has one, and leave the first default
+   ([off-default.md](../core/references/off-default.md#visual-work-made-to-be-looked-at)). Show
+   the product doing its job, such as its output, its screen or its result, rather than a list of
+   what it does. The four-step template (`banner.py`) fits only when the references are laid out
+   that way. Otherwise hand-write the SVG with the same `data-zone` / `data-bg` markers.
+5. **Build** at the exact pixel size as SVG, text as live text, fonts subset and embedded. Write
    the banner as a spec (`<campaign>.banner.json`: size, brand, four steps, CTA, custom styles,
    variants) and render it with `uv run scripts/banner.py <spec>`. The spec is the file to save
    and share: anyone with the repo rebuilds every variant from it. Hand-written SVG works too. Critical content in the placement's safe zone (principles.md: central 80% under
    platform UI, otherwise 50px+ from every edge and outside the crop). Tag it `data-zone="core"`
    and each dark panel `data-bg` so the bench can measure it.
-5. **Export** to PNG at 1× and 2×. Under the platform's limit (GitHub: 1 MB).
-6. **Bench**: run every test in principles.md (two-second at ~400px, crop to the safe zone,
+6. **Export** to PNG at 1× and 2×. Under the platform's limit (GitHub: 1 MB).
+7. **Bench**: run every test in principles.md (two-second at ~400px, crop to the safe zone,
    contrast ≥ 4.5:1, grayscale, spelling). `uv run scripts/bench.py <banner.svg> [--margin 64]`
    exports the PNGs (1×, 2×, 400px, 1.91:1 crop) and measures safe zone, contrast, type size and
    file size; exit code = failures. It works on any SVG carrying the `data-zone` / `data-bg`
    markers. Grayscale and spelling stay eye checks on the exported PNGs.
-7. **Hand over** each variant: style name, preview, the bench results, file path and size.
+   Then run the slop gate. bench.py measures the mechanics and misses slop. Give a fresh critic
+   (a subagent with no brief, no history and no score) only the references and the 400px PNG, set
+   side by side, with the prompt from [cook-loop.md §6](../core/references/cook-loop.md#6-critics).
+   Below 8/10, or on any off-default tell (an edge stripe, rows of equal weight, mono lists of
+   names, a word count above the references'), fix the three biggest gaps and run it again.
+8. **Hand over** each variant: style name, preview, the bench results and the critic's score, the
+   R numbers it took its composition from, file path and size.
    Name files `{campaign}/{style}-{w}x{h}.png`.
 
 ## The spec
@@ -112,7 +137,9 @@ duplicate, a watermark) is skipped by the bench.
 
 ## Done when
 
-- Every string is grounded and spelled right; one CTA.
+- `refs/` + `SHOTS.md` hold 3-5 real banners, and the composition cites them.
+- Every string is grounded and spelled right; one CTA; no more words than the references carry.
+- A fresh critic scored it 8/10 or higher against the references.
 - The bench passes: nothing core outside the safe zone, every text color ≥ 4.5:1 (≥ 3:1 for
   large bold), the PNG under the platform limit, readable at phone width.
 - The variant set exists if the placement needs it (primary, tight crop, text-light).
