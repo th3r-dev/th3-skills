@@ -39,3 +39,4 @@ jobs:
           uv run --no-project python release-scope/scripts/release_scope.py --selftest
           uv run --no-project python change/scripts/jssh.py --help > /dev/null
           uv run --no-project python network-diagram/scripts/drawio_board.py --help > /dev/null
+          uv run --no-project python system-diagram/scripts/check_diagram.py --selftest
