@@ -30,18 +30,24 @@ const ico = (name: string, cls = "i") => {
   return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 };
 
-const esc = (s: unknown) =>
+const esc = (s: string | number | undefined | null) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+const missing = <T,>(o: T, keys: readonly (keyof T)[], label: string) =>
+  keys.filter((k) => !o[k]).map((k) => `${label}: ${String(k)} missing`);
+
+function groupErrors(g: Group): string[] {
+  const errors = missing(g, ["id", "name", "plan"], `group ${g.id ?? "?"}`);
+  if (!g.variants?.length) errors.push(`group ${g.id}: no variants`);
+  for (const v of g.variants ?? []) errors.push(...missing(v, ["id", "style", "art", "final"], `variant ${v.id ?? "?"}`));
+  return errors;
+}
 
 export function validate(m: Manifest): string[] {
   const errors: string[] = [];
   if (!m.title) errors.push("title missing");
   if (!Array.isArray(m.groups) || !m.groups.length) errors.push("groups missing");
-  for (const g of m.groups ?? []) {
-    for (const k of ["id", "name", "plan"] as const) if (!g[k]) errors.push(`group ${g.id ?? "?"}: ${k} missing`);
-    if (!g.variants?.length) errors.push(`group ${g.id}: no variants`);
-    for (const v of g.variants ?? []) for (const k of ["id", "style", "art", "final"] as const) if (!v[k]) errors.push(`variant ${v.id ?? "?"}: ${k} missing`);
-  }
+  for (const g of m.groups ?? []) errors.push(...groupErrors(g));
   return errors;
 }
 
@@ -55,8 +61,10 @@ export function render(m: Manifest, staticBoard = false): string {
       ? g.refs.map((r) => `<div class="ref"><img src="${esc(r.src)}" alt="" loading="lazy"><p>${esc(r.note)}</p></div>`).join("")
       : `<p class="none">No reference</p>`;
     const variants = g.variants.map((v) => {
+      const phone = v.phone ? `<img class="phone" src="${esc(v.phone)}" alt=""><span>Phone width</span>` : "";
       const bench = v.bench?.length ? `<pre>${esc(v.bench.join("\n"))}</pre>` : "";
-      const badge = v.pass === undefined ? "" : `<span class="badge ${v.pass ? "ok" : "bad"}">${v.pass ? "bench pass" : "bench fail"}</span>`;
+      const verdict = v.pass ? ["ok", "bench pass"] : ["bad", "bench fail"];
+      const badge = v.pass === undefined ? "" : `<span class="badge ${verdict[0]}">${verdict[1]}</span>`;
       return `<div class="variant" data-style="${esc(v.style)}">
         <div class="pipe">
           ${stage(1, "Plan", `<img src="${esc(g.plan)}" alt="Wireframe for ${esc(g.name)}">`)}
@@ -66,7 +74,7 @@ export function render(m: Manifest, staticBoard = false): string {
         </div>
         <div class="out">
           <img class="big" src="${esc(v.final)}" alt="">
-          <div class="side">${v.phone ? `<img class="phone" src="${esc(v.phone)}" alt=""><span>Phone width</span>` : ""}${badge}${bench}<code>${esc(v.id)}</code>
+          <div class="side">${phone}${badge}${bench}<code>${esc(v.id)}</code>
             <button class="pick" data-id="${esc(v.id)}" aria-pressed="false">${ico("check")}Pick this</button>
             <textarea class="note" data-id="${esc(v.id)}" rows="3" placeholder="Note on ${esc(v.id)}" aria-label="Note on ${esc(v.id)}"></textarea></div>
         </div>
@@ -189,7 +197,8 @@ async function viaPlannotator(root: string, m: Manifest, noOpen: boolean) {
 }
 
 function openBrowser(url: string) {
-  const cmd = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
+  const OPENERS: Record<string, string[]> = { darwin: ["open", url], win32: ["cmd", "/c", "start", "", url] };
+  const cmd = OPENERS[process.platform] ?? ["xdg-open", url];
   try {
     Bun.spawn(cmd, { stdout: "ignore", stderr: "ignore" });
   } catch {
