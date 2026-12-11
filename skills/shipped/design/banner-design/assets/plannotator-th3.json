@@ -1,0 +1,33 @@
+{
+  "plannotatorTheme": 1,
+  "id": "th3",
+  "name": "th3",
+  "dark": {
+    "background": "#0A0A0A", "foreground": "#ECECEA",
+    "card": "#161616", "card-foreground": "#ECECEA",
+    "popover": "#1E1E1E", "popover-foreground": "#ECECEA",
+    "primary": "#FFD60A", "primary-foreground": "#0A0A0A",
+    "secondary": "#2B2B2B", "secondary-foreground": "#ECECEA",
+    "muted": "#1E1E1E", "muted-foreground": "#A0A09A",
+    "accent": "#FFD60A", "accent-foreground": "#0A0A0A",
+    "destructive": "#E5484D", "destructive-foreground": "#0A0A0A",
+    "success": "#3DD68C", "success-foreground": "#0A0A0A",
+    "warning": "#FFD60A", "warning-foreground": "#0A0A0A",
+    "border": "#2B2B2B", "input": "#1E1E1E", "ring": "#FFD60A",
+    "code-bg": "#121212", "focus-highlight": "#FFD60A"
+  },
+  "light": {
+    "background": "#E9E9E5", "foreground": "#141414",
+    "card": "#FFFFFF", "card-foreground": "#141414",
+    "popover": "#FFFFFF", "popover-foreground": "#141414",
+    "primary": "#0A0A0A", "primary-foreground": "#FFD60A",
+    "secondary": "#FFD60A", "secondary-foreground": "#0A0A0A",
+    "muted": "#F2F2EF", "muted-foreground": "#5B5B55",
+    "accent": "#FFD60A", "accent-foreground": "#0A0A0A",
+    "destructive": "#A3261A", "destructive-foreground": "#FFFFFF",
+    "success": "#1F7A3A", "success-foreground": "#FFFFFF",
+    "warning": "#5E5200", "warning-foreground": "#FFFFFF",
+    "border": "#DCDCD6", "input": "#F2F2EF", "ring": "#0A0A0A",
+    "code-bg": "#F2F2EF", "focus-highlight": "#FFD60A"
+  }
+}

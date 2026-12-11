@@ -8,9 +8,11 @@ description: >-
   up in the next release and what is still pending, from git keys across the product's repos plus
   the issue boards, written as the PM list and checked against the customer message; (3)
   network-diagram — the team's system / network diagram as one draw.io file with a board per
-  version, exported to a clean one-page PDF, rebuilt from a PDF, benchmarked. Use WHENEVER the work
+  version, exported to a clean one-page PDF, rebuilt from a PDF, benchmarked; (4) system-diagram — what goes on a system / deployment
+  diagram and how it is laid out (one view per question, zero crossings, A-size page), checked before
+  anyone looks. Use WHENEVER the work
   is "ssh to the server", "edit haproxy", "root cause / postmortem", "what's in release X",
-  "release note for the PM", "update the system diagram", "export the drawio", "เขียน rootcause",
+  "release note for the PM", "update the system diagram", "export the drawio", "draw the architecture diagram", "เขียน rootcause",
   "สรุป release ให้ PM", "แก้ diagram ระบบ". Read the sub-skill's SKILL.md before acting.
 ---
 
@@ -20,6 +22,7 @@ description: >-
 |---|---|---|
 | "ssh to <ip>", "kubectl on the cluster", "edit haproxy.cfg", "root cause", "before/after/rollback report" | [`change/SKILL.md`](change/SKILL.md) + [`references/`](change/references/) (change template TH/EN, incident template) | `change/scripts/jssh.py` (jump-host ssh from an ini, `--sudo` `--kube` `--forward`) · `snapshot_haproxy.sh` |
 | "what's in v1.2.x", "pending for the next release", "summary for the PM", "check the PM's customer message" | [`release-scope/SKILL.md`](release-scope/SKILL.md) | `release-scope/scripts/release_scope.py` (`--repo` × N, `--key-regex`, `--board` × N → `scope.md` + `scope.json`) |
+| "draw the system / architecture / deployment diagram", "what should the diagram show", "too many crossings", "print it on A2" | [`system-diagram/SKILL.md`](system-diagram/SKILL.md) + [`references/`](system-diagram/references/) (C4 + cloud notation, public reference architectures, layout research) | `system-diagram/scripts/check_diagram.py` (`pdf` `png` `text` `--selftest`) |
 | "update the system diagram", "export the drawio to one PDF", "rebuild the drawio from the PDF", "compare with the final PDF" | [`network-diagram/SKILL.md`](network-diagram/SKILL.md) | `network-diagram/scripts/drawio_board.py` (`list` `clone` `export` `trace` `compare`) + `assets/icons/` |
 
 They chain: a `change/` report links the diagram that explains it (`rootcause.html`, or a version
