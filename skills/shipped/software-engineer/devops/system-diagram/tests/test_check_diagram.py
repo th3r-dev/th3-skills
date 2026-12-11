@@ -31,8 +31,15 @@ def test_px_fonts_convert_to_points(tmp_path):
     assert cd.check_text(f, 10, [])[0][1] is False
 
 
-def test_text_command_exit_code(tmp_path, capsys):
+def test_text_command_exit_code(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     f = tmp_path / "d.html"
     f.write_text("<div>Status: Live</div>", encoding="utf-8")
     assert cd.main(["text", str(f), "--ban", r"\bLive\b"]) == 1
     assert "FAIL" in capsys.readouterr().out
+
+
+def test_file_outside_cwd_refused(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit):
+        cd.main(["text", "/etc/hosts"])
