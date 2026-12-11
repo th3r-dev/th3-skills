@@ -47,6 +47,7 @@ h1.title { font-family: var(--font-heading); font-size: var(--size-title); margi
 
 h1, h2, h3 { font-family: var(--font-heading); break-after: avoid; }
 h1 { font-size: var(--size-h1); margin: 14pt 0 4pt; }
+h1:not(.title) { break-before: page; }
 h2 { font-size: var(--size-h2); margin: 10pt 0 2pt; }
 h3 { font-size: var(--size-h3); margin: 8pt 0 2pt; }
 p, li { margin: 0 0 4pt; }

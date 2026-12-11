@@ -7,7 +7,7 @@
                       break-after: page; margin: 0; }
 
 /* every section starts on a new page, its heading centred */
-h1:not(.title) { break-before: page; text-align: center; }
+h1:not(.title) { text-align: center; }
 #title-block-header + h1 { break-before: auto; }   /* the cover already ends its page */
 
 /* screenshots in a before/after table: full cell width, capped so two ticket blocks fit on a page */

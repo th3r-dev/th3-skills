@@ -27,3 +27,4 @@ They chain: `doc-style` builds the PDF; `pdf-operations` merges it with annexes 
 
 - **Ground every fact in the source.** A document states only what the code, ticket or output shows.
 - **Reuse before building.** One theme file, one existing PDF pipeline; no second copy of either.
+- **Prose is humanized before hand-over.** English paragraphs go through the `humanizer` skill, Thai through `kien-thai`, when installed. Facts, tables and code are never rewritten.

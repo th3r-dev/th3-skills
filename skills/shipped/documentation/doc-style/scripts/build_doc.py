@@ -143,6 +143,8 @@ def reference_docx(path: Path, t: dict[str, str]) -> Path:
             st.font.color.rgb = RGBColor.from_string(hexcolor(t["color-text"]))
         if st.name in ("Title", "Subtitle", "Author", "Date", "Image Caption"):
             st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if st.name == "Heading 1":
+            st.paragraph_format.page_break_before = True
         if st.name == "Image Caption":
             st.font.italic = True
             st.font.color.rgb = RGBColor.from_string(hexcolor(t["color-caption"]))

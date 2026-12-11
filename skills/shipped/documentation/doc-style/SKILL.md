@@ -58,6 +58,13 @@ The usual failure is a document that looks right and describes the system wrongl
 - **Thai prose.** Headings and fixed labels stay Thai as in the skeleton. Field names, types, commands and
   JSON stay as they are. For paragraphs of Thai, use a Thai-writing skill such as `kien-thai` if one is
   installed. Keep technical terms that practitioners say in English (`deploy`, `schema`, `endpoint`).
+- **English prose goes through `humanizer`.** Before building, run every English paragraph (summaries,
+  explanations, FAQ answers, changelog entries) through the `humanizer` skill if it is installed. It strips
+  AI tells without changing facts. Skip tables, code, field names and fixed labels. Thai stays with
+  `kien-thai`.
+- **Each `#` section starts a new page** in the PDF and the DOCX. The title block and revision history
+  sit on page 1. Use `##` for anything that should not start a page; a `<div class="pagebreak"></div>`
+  forces a break anywhere else (HTML/PDF only).
 - **Never hand-edit the output.** Fix the Markdown (or the theme) and rebuild.
 
 ## Build
