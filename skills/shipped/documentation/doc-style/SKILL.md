@@ -6,7 +6,7 @@ description: >-
   Markdown source. Use whenever the user wants to document, write up, report on, or hand over something:
   "write an API spec", "เขียนเอกสาร", "ทำรายงานอัปเดต", "document this endpoint", "make a user guide",
   "write the README", "changelog for this release", "system overview for onboarding", "report for the
-  client", "export as PDF and Word", or asks to make an existing document match the house style. Covers
+  client", "developer report", "PM report", "executive summary", "สรุปให้ PM", "รายงานสำหรับ dev", "export as PDF and Word", or asks to make an existing document match the house style. Covers
   seven document types (report/change record, API reference, user guide/quickstart, FAQ,
   architecture/onboarding, README, changelog) with fixed skeletons, and a theme of TH Sarabun fonts, a
   plain black/grey palette, and green/yellow/red change highlighting. Thai-first headings; English works
@@ -27,9 +27,10 @@ The usual failure is a document that looks right and describes the system wrongl
 2. **Ground.** Check each fact against the real thing before writing it: the controller and DTO for an API,
    the server's own output for a deploy, the running screen for a guide. When the user's notes and the
    system disagree, the system wins. Tell the user about the conflict.
-3. **Pick the reader and the type.** Decide who reads it (end user, integrator, operator, developer,
-   approver outside the team), then pick the type from `references/doc-types.md`. The reader decides
-   what to leave out.
+3. **Pick the reader and the type.** Decide who reads it (developer, PM, BA, QA, ops, executive,
+   customer) from `references/audiences.md`, then pick the type from `references/doc-types.md`. The reader
+   decides the depth: a developer report shows everything, a PM report shows value and a summary. With
+   several readers, write the developer report first and cut the others from it.
 4. **Summarize.** List the sections, the tables, and what changed since the last version, as a short
    scannable list.
 5. **Confirm.** Show the summary and wait for a go-ahead, unless the user said to just build it.
