@@ -32,6 +32,13 @@ def paper_size(name, orientation):
     return (long, short) if orientation == "landscape" else (short, long)
 
 
+def local_file(name):
+    path = Path(name).resolve()
+    if not path.is_relative_to(Path.cwd().resolve()):
+        raise SystemExit(f"{name}: outside the working directory")
+    return path
+
+
 def check_pdf(path, paper, orientation):
     import pymupdf
 
@@ -153,11 +160,11 @@ def main(argv=None):
     if args.selftest:
         return selftest()
     if args.cmd == "pdf":
-        return report(check_pdf(args.file, args.paper, args.orientation))
+        return report(check_pdf(local_file(args.file), args.paper, args.orientation))
     if args.cmd == "png":
-        return report(check_png(args.file, args.paper, args.orientation, args.dpi))
+        return report(check_png(local_file(args.file), args.paper, args.orientation, args.dpi))
     if args.cmd == "text":
-        return report(check_text(args.file, args.min_font, args.ban))
+        return report(check_text(local_file(args.file), args.min_font, args.ban))
     parser.print_help()
     return 2
 

@@ -51,7 +51,7 @@ for k, (route, source, mode) in enumerate([
         ("/now", "content/now.mdx (assumption)", "static"),
         ("/admin", "leads inbox · behind Access", "SSR · D1")]):
     r, c = divmod(k, 5)
-    b.node(345 + c * 326, 690 + r * 200, 300, 160 if r else 160, route, source, mode, size=20)
+    b.node(345 + c * 326, 690 + r * 200, 300, 160, route, source, mode, size=20)
 
 play = b.group(335, 1140, 1630, 460, "Playground  ·  play.th3r.dev/<slug>  ·  one Worker per demo", K.GREEN, size=17)
 for k, (name, tech, line, dashed) in enumerate([
