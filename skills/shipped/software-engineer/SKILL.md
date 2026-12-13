@@ -26,6 +26,11 @@ description: >-
 | The release report for the PM / BA / QA | [`release-docs/SKILL.md`](release-docs/SKILL.md) |
 | Write code: flow first, then data-driven code with no hardcoded values (the `flow-coder` agent) | [`flow-coder/SKILL.md`](flow-coder/SKILL.md) |
 
+Security findings on the team's own systems come from [`security-team`](../security-team/SKILL.md),
+which runs only when the user calls it; never start it from here. Its confirmed findings arrive as fix
+tickets: fix them with the group that owns the layer (code, `devops`, `containers`, a dependency), then
+hand the retest to `qa`.
+
 Release chain: `devops-release-scope` collects what goes up (`scope.md`), `release-docs` writes the
 document, `documentation-doc-style` renders it.
 

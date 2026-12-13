@@ -60,6 +60,13 @@ SKILLS = {
          ("Images", "service, steps, work sample"),
          ("Post", "a blog post and cover, benched")],
         ["a listing that pastes clean", "and packages that never lose money"]),
+    "security-team": (
+        ["Attack your own system,", "then guard it."],
+        ["Blue team: runs only when you call it,", "fixes through software-engineer and qa."],
+        [("Scope", "the owner signs off, staging first"), ("Assess", "harness, ARTEX, a coverage ledger"),
+         ("Confirm", "reproduced twice, a negative control"), ("Fix", "a ticket for software-engineer"),
+         ("Retest", "qa posts the evidence"), ("Guard", "a regression test, a detection rule")],
+        ["every finding fixed, retested", "and caught next time"]),
     "agent-kit": (
         ["Cheaper agent runs,", "same prefix every time."],
         ["The right tier, a finish line,", "one cached prefix for every brief."],

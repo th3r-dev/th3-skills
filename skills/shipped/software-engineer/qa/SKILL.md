@@ -26,6 +26,10 @@ They chain: `export-evidence` and a page-timing run produce the evidence folder 
 `ticket-report` drafts from (`steps.csv` / `results.json` → one case); `excel-import`'s
 `report.xlsx` and screenshots become a ticket's `cases.json` evidence.
 
+A security fix from [`security-team`](../../security-team/SKILL.md) is retested like any
+ticket: replay its reproduce steps on the fixed build and post the result with `ticket-report`, fixed or
+still reproducible. security-team runs only when the user calls it.
+
 ## Rules every sub-skill keeps
 
 - **A person signs in; the agent never types a password into a login form.** Sessions are

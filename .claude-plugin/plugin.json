@@ -1,6 +1,6 @@
 {
   "name": "th3-skills",
-  "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation, cross-agent-skills, game-dev, marketing (incl. social-media), plans, software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
+  "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation, cross-agent-skills, game-dev, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
   "version": "4.3.0",
   "author": {
     "name": "TheeraphatStudent"
@@ -31,7 +31,9 @@
     "blog",
     "marketing",
     "podman",
-    "thai"
+    "thai",
+    "security",
+    "blue-team"
   ],
   "icon": ".claude-plugin/icon.svg",
   "skills": [
@@ -42,6 +44,7 @@
     "./skills/shipped/game-dev",
     "./skills/shipped/marketing",
     "./skills/shipped/plans",
+    "./skills/shipped/security-team",
     "./skills/shipped/software-engineer",
     "./skills/shipped/th3-skills",
     "./skills/shipped/thai-mock-naming"
