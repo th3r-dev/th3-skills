@@ -7,10 +7,12 @@ description: >-
   the Jira ticket; (3) containers: install the container tools, write a small non-root image from a
   best-practices reference, a container security audit, reclaim Podman disk; (4) dependency-vuln-explainer:
   does a Dependabot alert / CVE reach the app, with the fix ranked; (5) release-docs: the release report
-  for the PM, the BA and QA. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
+  for the PM, the BA and QA; (6) flow-coder: draw the flow first, then data-driven code with no
+  hardcoded values, plus the flow-coder agent that runs it. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
   release X", "update the system diagram", "test evidence", "QA report", "ลงผลเทสในตั๋ว", "install
   podman", "write a Dockerfile", "scan this image", "container security audit", "is this CVE real for
-  us", "the release report", "เอกสาร release". Read the group's SKILL.md before acting.
+  us", "the release report", "เอกสาร release",
+  "design the flow then code", "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด". Read the group's SKILL.md before acting.
 ---
 
 # software-engineer: sub-skills
@@ -22,6 +24,7 @@ description: >-
 | Container tools, a Containerfile / Dockerfile, a container security audit, Podman disk | [`containers/SKILL.md`](containers/SKILL.md) |
 | A Dependabot alert, a CVE / GHSA, "does this vuln reach us" | [`dependency-vuln-explainer/SKILL.md`](dependency-vuln-explainer/SKILL.md) |
 | The release report for the PM / BA / QA | [`release-docs/SKILL.md`](release-docs/SKILL.md) |
+| Write code: flow first, then data-driven code with no hardcoded values (the `flow-coder` agent) | [`flow-coder/SKILL.md`](flow-coder/SKILL.md) |
 
 Release chain: `devops-release-scope` collects what goes up (`scope.md`), `release-docs` writes the
 document, `documentation-doc-style` renders it.
