@@ -58,8 +58,15 @@ reads `Closes #N` from PR bodies. Otherwise their issues look ready, and two age
 
 ## Rules for the lead
 
-- At most **2 workers** at once, and **1 playtest** (one Studio or one device). More costs more
-  than it saves on small issues (`../cost`).
+- At most **2 running workers** (`max_workers` in team.json), and **1 playtest** (one Studio or one
+  device). More costs more than it saves on small issues (`../cost`).
+- **A waiting worker frees its slot.** A worker whose PR sits in needs-playtest, playtesting,
+  needs-review or ready-for-owner, or whose issue is `blocked`, is waiting on someone else: it doesn't
+  count. `team.py board` prints the running workers and the free slots; fill every free slot in the
+  same pass (`team.py next` defaults to that many), so the team never idles while one agent waits.
+- **One message, all spawns.** The playtester, the reviewers, the fixers and the new workers of a pass
+  are independent: spawn them together in the background, then end the pass. The next tick picks up
+  whatever finished.
 - Briefs come from `../prompt-cache` `pcache.py brief`: the outline first, the task last, so sibling
   agents share one cached prefix.
 - `/loop /team-tick` wakes every ~1200 s while agents run and never waits more than 3600 s (cache TTL).
