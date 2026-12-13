@@ -30,10 +30,27 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.join(os.path.dirname(HERE), "harness")
 TARGETS = os.path.join(HARNESS, "targets")
+SUFFIX = ".expected.json"
+EXPECTED_FIELDS = (
+    ("target", lambda v: bool(v), "missing 'target'"),
+    ("url", lambda v: bool(v), "missing 'url'"),
+    ("min_findings", lambda v: isinstance(v, int), "missing/invalid 'min_findings'"),
+    ("expected_classes", lambda v: isinstance(v, list), "missing 'expected_classes'"),
+)
+
+
+def known_targets() -> list[str]:
+    return sorted(fn[: -len(SUFFIX)] for fn in os.listdir(TARGETS) if fn.endswith(SUFFIX))
+
+
+def safe_target(name: str) -> str:
+    if name not in known_targets():
+        raise argparse.ArgumentTypeError(f"unknown target {name!r}; known: {', '.join(known_targets())}")
+    return name
 
 
 def _load_expected(target: str) -> dict:
-    path = os.path.join(TARGETS, f"{target}.expected.json")
+    path = os.path.join(TARGETS, f"{safe_target(target)}{SUFFIX}")
     if not os.path.isfile(path):
         print(f"ERROR: no expected findings at {path}")
         sys.exit(3)
@@ -184,7 +201,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         "comparison": msgs,
         "passed": passed,
     }
-    report_path = os.path.join(HARNESS, f"bench-{args.target}-report.json")
+    report_path = os.path.join(HARNESS, f"bench-{safe_target(args.target)}-report.json")
     with open(report_path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, indent=2, default=str)
     print(f"\n  report: {report_path}")
@@ -195,27 +212,35 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_validate(_args: argparse.Namespace) -> int:
     """Validate all expected-findings files."""
     ok = True
-    for fn in sorted(os.listdir(TARGETS)):
-        if not fn.endswith(".expected.json"):
-            continue
-        path = os.path.join(TARGETS, fn)
+    for name in known_targets():
+        fn = f"{name}{SUFFIX}"
         try:
-            with open(path, encoding="utf-8") as f:
+            with open(os.path.join(TARGETS, fn), encoding="utf-8") as f:
                 data = json.load(f)
-            assert data.get("target"), "missing 'target'"
-            assert data.get("url"), "missing 'url'"
-            assert isinstance(data.get("min_findings"), int), "missing/invalid 'min_findings'"
-            assert isinstance(data.get("expected_classes"), list), "missing 'expected_classes'"
-            print(f"  OK  {fn}: {data['target']} -> {len(data['expected_classes'])} classes")
-        except (json.JSONDecodeError, AssertionError) as e:
+        except json.JSONDecodeError as e:
             print(f"  FAIL  {fn}: {e}")
             ok = False
+            continue
+        problems = [msg for key, valid, msg in EXPECTED_FIELDS if not valid(data.get(key))]
+        if problems:
+            print(f"  FAIL  {fn}: {'; '.join(problems)}")
+            ok = False
+        else:
+            print(f"  OK  {fn}: {data['target']} -> {len(data['expected_classes'])} classes")
     return 0 if ok else 1
 
 
 def cmd_selftest(_args: argparse.Namespace) -> int:
     """Test script logic without Docker."""
     errors = 0
+
+    for bad in ("../../etc/passwd", "dvwa/../x", ""):
+        try:
+            safe_target(bad)
+            print(f"  FAIL target {bad!r} accepted")
+            errors += 1
+        except argparse.ArgumentTypeError:
+            print(f"  OK   target {bad!r} rejected")
 
     test_cases = [
         ({"title": "SQL Injection in login"}, {"sql-injection"}),
@@ -277,7 +302,7 @@ if __name__ == "__main__":
     sub = parser.add_subparsers(dest="cmd")
 
     p_run = sub.add_parser("run", help="Run ARTEX against a target and compare findings")
-    p_run.add_argument("--target", required=True, help="Target name (matches <name>.expected.json)")
+    p_run.add_argument("--target", required=True, type=safe_target, help="Target name (matches <name>.expected.json)")
     p_run.add_argument("--artex", default="http://127.0.0.1:8787", help="ARTEX base URL")
     p_run.add_argument("--timeout", type=int, default=300, help="Max seconds to wait for task")
 

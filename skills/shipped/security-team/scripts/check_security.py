@@ -51,7 +51,15 @@ TEXT_EXTS = {".md", ".py", ".json", ".yml", ".yaml", ".svg", ".html", ".txt"}
 
 def frontmatter(text):
     m = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
-    return dict(line.split(":", 1) for line in m.group(1).splitlines() if ":" in line and not line.startswith(" ")) if m else {}
+    if not m:
+        return {}
+    pairs = (line.split(":", 1) for line in m.group(1).splitlines() if ":" in line and not line.startswith(" "))
+    return {k: v for k, v in pairs}
+
+
+def is_table_row(line):
+    s = line.strip()
+    return s.startswith("|") and s.endswith("|") and s.count("|") >= 3
 
 
 def check_frontmatter(root):
@@ -88,7 +96,7 @@ def check_sections(root):
         errs += [f"{rel}: missing '{s}'" for s in needed if s.lower() not in text]
     for rel, n in TABLES.items():
         p = root / rel
-        rows = len(re.findall(r"^\|.*\|.*\|$", p.read_text(encoding="utf-8"), re.MULTILINE)) if p.is_file() else 0
+        rows = sum(is_table_row(line) for line in p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
         if rows < n * 3:
             errs.append(f"{rel}: expected at least {n} table(s), found ~{rows // 3}")
     return errs
