@@ -2,7 +2,7 @@
 
 # software-engineer
 
-Software engineering toolkit, one skill with five groups of sub-skills under one rule set.
+Software engineering toolkit, one skill with six groups of sub-skills under one rule set.
 
 | Group | What it does |
 |---|---|
@@ -11,6 +11,7 @@ Software engineering toolkit, one skill with five groups of sub-skills under one
 | [`containers`](containers/README.md) | Container tool setup, images from a best-practices reference, a container security audit, Podman disk reclaim |
 | [`dependency-vuln-explainer`](dependency-vuln-explainer/README.md) | Does a Dependabot alert or CVE reach the app, with the fix options ranked |
 | [`release-docs`](release-docs/SKILL.md) | The release report for the PM, the BA and QA, checked by a script and rendered to PDF |
+| [`flow-coder`](flow-coder/SKILL.md) | Flow first (Mermaid flowchart, data table, cases), then data-driven code and a hardcode scan; ships the `flow-coder` agent |
 
 ## Rules
 
