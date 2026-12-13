@@ -8,8 +8,8 @@
     {
       "name": "th3-skills",
       "source": "./",
-      "description": "Claude Code skills that each do a whole job: agent-kit, containers, dependency-vuln-explainer, design, devops, documentation, cross-agent-skills, game-dev, marketing (incl. social-media), plans, qa, software-engineer, th3-skills, thai-mock-naming.",
-      "version": "3.2.0",
+      "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation, cross-agent-skills, game-dev, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
+      "version": "4.4.0",
       "category": "productivity",
       "keywords": [
         "claude-code",
@@ -34,7 +34,9 @@
         "blog",
         "marketing",
         "podman",
-        "thai"
+        "thai",
+        "security",
+        "blue-team"
       ],
       "homepage": "https://github.com/th3r-dev/th3-skills"
     }
