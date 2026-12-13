@@ -52,6 +52,9 @@ ART = {
         + "".join(f'<circle cx="{x}" cy="23" r="3.5" {_f()}/>' for x in (20, 32, 44))
         + f'<path d="M40 48L28 61L40 74M80 48L92 61L80 74M66 44L54 78" {_s(5)}/>'
         f'<path d="M58 96H96L110 106L96 116H58Z" {_s(4, fill=Y)}/><circle cx="66" cy="106" r="3.5" {_f()}/>'),
+    "security-team": (
+        f'<path d="M60 14L100 28V58C100 82 84 100 60 110C36 100 20 82 20 58V28Z" {_s()}/>'
+        f'<path d="M42 60L55 73L80 46" {_s(6)}/>'),
     "qa": (
         f'<rect x="20" y="18" width="80" height="94" rx="6" {_s()}/>'
         f'<rect x="42" y="8" width="36" height="18" rx="4" {_f()}/>'
