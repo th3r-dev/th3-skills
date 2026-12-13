@@ -44,6 +44,8 @@ SKILLS = [
      ["a test user who looks", "like a real person"], ["a marker name: fake on sight,", "one grep finds every row"]),
     ("software-engineer", "devops, qa, containers, release",
      ["a server change, a CVE,", "a Dockerfile, a release"], ["a change report, a scan,", "QA evidence, a release PDF"]),
+    ("security-team", "blue team for your own systems",
+     ["“security pass on our staging”", "a signed scope"], ["fix tickets, qa retests,", "a test and an alert per finding"]),
     ("documentation", "docs in one house style",
      ["a Markdown file,", "two annex PDFs"], ["one PDF + DOCX in the house", "theme, annexes merged"]),
     ("game-dev", "idea to playable game",

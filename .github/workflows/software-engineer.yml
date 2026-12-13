@@ -6,12 +6,14 @@ on:
     paths:
       - 'skills/shipped/software-engineer/*'
       - 'skills/shipped/software-engineer/release-docs/**'
+      - 'skills/shipped/software-engineer/flow-coder/**'
       - 'skills/shipped/software-engineer/scripts/**'
       - '.github/workflows/software-engineer.yml'
   pull_request:
     paths:
       - 'skills/shipped/software-engineer/*'
       - 'skills/shipped/software-engineer/release-docs/**'
+      - 'skills/shipped/software-engineer/flow-coder/**'
       - 'skills/shipped/software-engineer/scripts/**'
       - '.github/workflows/software-engineer.yml'
   workflow_dispatch:
@@ -42,3 +44,4 @@ jobs:
         run: |
           uv run --no-build --locked --no-project python release-docs/scripts/check_report.py --selftest
           uv run --no-build --locked --no-project python scripts/no_comments.py --selftest
+          uv run --no-build --locked --no-project python flow-coder/scripts/hardcode_scan.py --selftest

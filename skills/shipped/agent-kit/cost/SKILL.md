@@ -41,7 +41,13 @@ Prompt-cache rules (byte-stable prefixes, forks, SendMessage, TTL) live in
 7. **Pre-allow what is reversible.** An agent stalled on a permission prompt burns wall-clock and
    context. Allowlist reads, tests and builds in `settings.json` (`/fewer-permission-prompts`); keep
    deletes, pushes and anything outward-facing behind a confirmation.
-8. **The final report stands alone.** Written for someone who didn't watch: what changed, the proof
+8. **Never idle on a wait.** Work that doesn't depend on each other starts together: every
+   independent Agent call goes in one message, run in the background. When one agent waits (on a
+   review, a playtest, CI, a device, the owner's answer, a permission), start the next ready task now,
+   as another agent or inline, instead of waiting for the first to finish. Only work that needs the
+   waiting agent's output waits. Before ending a turn with an agent still out, name what else could run
+   and start it, or say why nothing can.
+9. **The final report stands alone.** Written for someone who didn't watch: what changed, the proof
    (test or command output), what's left. Relay what matters; the user never sees an agent's report.
 
 ## The hook

@@ -48,6 +48,8 @@ with SearXNG search, page text, a headless browser and OCR. It works the same fr
 - **No agent is free.** Count the brief, the re-read and the summary against doing it inline.
 - **Measure, don't estimate.** Report hit rates and token counts from the session logs (`pcache.py stats`).
 - **Never block the user's work.** The hook nudges; it doesn't refuse a call.
+- **Never idle on a wait.** Independent agents start together; while one waits (review, playtest, CI,
+  the owner), the next ready task starts. Only dependent work waits (`cost` rule 8, `team` free slots).
 
 ## Tests
 

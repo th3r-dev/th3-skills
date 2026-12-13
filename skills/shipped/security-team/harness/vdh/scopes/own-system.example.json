@@ -1,0 +1,30 @@
+{
+  "name": "own-system-example",
+  "owner": "system owner: ทดสอบ นามสมมุติ (sign-off on file before the first test)",
+  "authorization": "Written approval from the system owner for the targets and dates below. Copy this file per system; keep real copies out of git.",
+  "window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"},
+  "targets": {
+    "note": "Staging or a lab first. Production only after the owner says yes, production.",
+    "domains": ["staging.example.test"],
+    "urls": ["https://staging.example.test"]
+  },
+  "prefer_non_production": true,
+  "non_production_note": "Test staging.example.test, not production.",
+  "excluded_finding_classes": [],
+  "excluded_endpoints": [
+    "/payments/live",
+    "/admin/delete"
+  ],
+  "excluded_test_types": [
+    "denial-of-service",
+    "social-engineering",
+    "physical-access"
+  ],
+  "requires_exploitability_proof": true,
+  "guidelines": [
+    "Stop and tell the owner at once if real personal or financial data shows up",
+    "Minimum-impact proof only: a marker, a sentinel, never data exfiltration",
+    "No pivoting from a confirmed finding to another system",
+    "Every confirmed finding becomes a fix ticket and gets a QA retest"
+  ]
+}
