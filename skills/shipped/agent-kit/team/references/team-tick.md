@@ -18,8 +18,11 @@ You are the lead (the main session; subagents can't spawn subagents). All state 
 3. Review: each `status:needs-review` PR → spawn `reviewer` "PR #<n>".
 4. Changes: each `status:changes-requested` PR with no commit since the last review → SendMessage
    the worker if alive, else spawn its `agent:<role>`: "Fix PR #<n>: address the latest review comment".
-5. New work, while fewer than 2 workers run: `T next --limit 1` → `T claim <n> <role>` → spawn `<role>`
-   with `pcache.py brief "Issue #<n>: <title>" --role <role>` (or just "Issue #<n>: <title>").
+5. New work: `T next` lists one ready issue per free slot (`T board` shows the count; a worker whose
+   PR waits on playtest, review or the owner doesn't hold a slot). For each: `T claim <n> <role>` → spawn
+   `<role>` with `pcache.py brief "Issue #<n>: <title>" --role <role>` (or just "Issue #<n>: <title>").
+   Send every spawn of steps 2-5 in one message, in the background; never wait on one agent while
+   another step has work.
 6. Update <state file> (who is on what, what waits for the owner).
 7. Report in one paragraph: spawned, finished, blocked, what needs the owner.
 

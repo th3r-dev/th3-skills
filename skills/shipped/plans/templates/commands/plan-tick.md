@@ -12,8 +12,10 @@ the project's state file, so any session can run a pass. `T` = `uv run --script 
 2. Review: each `status:needs-review` PR → spawn `reviewer` "PR #<n>".
 3. Changes: each `status:changes-requested` PR with no new commit since the last review → SendMessage
    the worker if alive, else spawn its `agent:<role>`: "Fix PR #<n>: address the latest review comment".
-4. New work, while fewer than 2 workers run: `T next --limit 1` → `T claim <n> <role>` → spawn `<role>`
-   with a brief from `pcache.py brief "Issue #<n>: <title>" --role <role>`.
+4. New work, one per free slot (a worker whose PR waits on playtest, review or the owner doesn't hold
+   one): `T next` → for each, `T claim <n> <role>` → spawn `<role>` with a brief from
+   `pcache.py brief "Issue #<n>: <title>" --role <role>`. Send every spawn of steps 1-4 in one message,
+   in the background; never wait on one agent while another step has work.
 5. Update the state file (who is on what, what waits for the owner).
 6. Report in one paragraph: spawned, finished, blocked, what needs the owner.
 

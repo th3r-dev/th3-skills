@@ -8,17 +8,19 @@ handoff step. GitHub labels are the state; this script only reads them and write
 
   team.py doctor                 # tools each role needs on this machine (config "needs")
   team.py board                  # PRs by status, ready issues, waiting issues with the reason
-  team.py next [--limit N] [--role R]   # ready issues as JSON lines {"number","title","role"}
+  team.py next [--limit N] [--role R]   # ready issues as JSON lines; N defaults to the free worker slots
   team.py claim <n> <role>       # agent:<role> + status:in-progress, plus a comment
   team.py release <n> "<why>" [--blocked]
   team.py --selftest
 
 Config (optional) `.claude/team.json` in the repo, defaults below:
   {"roles": [["bug","developer"],["feature","developer"],["design","designer"]],
-   "needs": {"developer": ["npm"]}, "workers": ["developer","designer"]}
+   "needs": {"developer": ["npm"]}, "workers": ["developer","designer"], "max_workers": 2}
 "roles" is an ordered label -> role list (first match wins). An issue is ready when it is open,
 not `blocked`, has no `status:*` label, no open PR closes it, every "Depends on #N" is closed,
 a label maps to a role, and that role's tools are on PATH. Order: milestone "M<n>", then number.
+A worker holds a slot only while it runs: an in-progress issue whose PR waits for playtest, review or
+the owner, or that is blocked, frees its slot for the next ready issue.
 """
 import argparse
 import json
@@ -32,9 +34,11 @@ DEFAULT = {
     "roles": [["bug", "developer"], ["feature", "developer"], ["design", "designer"]],
     "needs": {},
     "workers": ["developer", "designer"],
+    "max_workers": 2,
 }
 PR_FLOW = ("status:needs-playtest", "status:playtesting", "status:needs-review",
            "status:changes-requested", "status:ready-for-owner")
+WAITING = {"status:needs-playtest", "status:playtesting", "status:needs-review", "status:ready-for-owner", "blocked"}
 DEP_RE = re.compile(r"depends on\s+((?:#\d+[\s,]*(?:and\s+)?)+)", re.I)
 CLOSES_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 
@@ -75,6 +79,18 @@ def closed_by_prs(prs):
         nums += [int(n) for n in CLOSES_RE.findall(pr.get("body") or "")]
         out.update({n: pr["number"] for n in nums})
     return out
+
+
+def running(issues, prs):
+    """In-progress issues whose worker is still working, not waiting on someone else."""
+    stage = {n: pr_stage(pr) for pr in prs for n in closed_by_prs([pr])}
+    return [i["number"] for i in issues
+            if "status:in-progress" in names(i) and "blocked" not in names(i)
+            and stage.get(i["number"]) not in WAITING]
+
+
+def free_slots(issues, prs, cfg):
+    return max(0, cfg["max_workers"] - len(running(issues, prs)))
 
 
 def wait_reason(issue, open_numbers, have_tool, cfg, in_prs=None):
@@ -166,6 +182,9 @@ def cmd_board(cfg, _):
         print(f"#{pr['number']}\t{pr_stage(pr)}\t{agent}\t{pr['title']}")
     issues, in_prs = open_issues(), closed_by_prs(prs)
     open_numbers = {i["number"] for i in issues}
+    busy = running(issues, prs)
+    print(f"\n## Workers: running {' '.join(f'#{n}' for n in busy) or '-'}, "
+          f"{free_slots(issues, prs, cfg)} free slot(s) of {cfg['max_workers']}")
     print("\n## Ready issues (next first)")
     for i in ready(issues, have_tool, cfg, in_prs):
         print(f"#{i['number']}\t{role_for(names(i), cfg['roles'])}\t{i['title']}")
@@ -181,8 +200,10 @@ def cmd_board(cfg, _):
 
 def cmd_next(cfg, a):
     roles = a.role or cfg["workers"]
-    for i in [i for i in ready(open_issues(), have_tool, cfg, closed_by_prs(open_prs()))
-              if role_for(names(i), cfg["roles"]) in roles][: a.limit]:
+    issues, prs = open_issues(), open_prs()
+    limit = free_slots(issues, prs, cfg) if a.limit is None else a.limit
+    for i in [i for i in ready(issues, have_tool, cfg, closed_by_prs(prs))
+              if role_for(names(i), cfg["roles"]) in roles][:limit]:
         print(json.dumps({"number": i["number"], "title": i["title"], "role": role_for(names(i), cfg["roles"])}))
 
 
@@ -231,6 +252,13 @@ def selftest():
     pr = {"labels": [{"name": "status:needs-review"}], "isDraft": True}
     assert pr_stage(pr) == "status:needs-review"
     assert pr_stage({"labels": [], "isDraft": True}) == "draft (working)"
+    work = [issue(n, ["feature", "status:in-progress"]) for n in (11, 12, 13)] + [issue(14, ["feature", "status:in-progress", "blocked"])]
+    prs = [{"number": 21, "body": "Closes #11", "labels": [{"name": "status:needs-review"}]},
+           {"number": 22, "body": "Closes #12", "labels": [], "isDraft": True}]
+    assert running(work, prs) == [12, 13]
+    assert free_slots(work, prs, cfg) == 0
+    prs[1]["labels"] = [{"name": "status:needs-playtest"}]
+    assert running(work, prs) == [13] and free_slots(work, prs, cfg) == 1
     print("selftest ok")
 
 
@@ -243,7 +271,7 @@ def main(argv=None):
     sub.add_parser("doctor")
     sub.add_parser("board")
     p = sub.add_parser("next")
-    p.add_argument("--limit", type=int, default=2)
+    p.add_argument("--limit", type=int)
     p.add_argument("--role", action="append")
     p = sub.add_parser("claim")
     p.add_argument("number", type=int)
