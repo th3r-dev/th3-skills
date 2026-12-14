@@ -24,6 +24,10 @@ Every group keeps the rules in [SKILL.md](SKILL.md#rules-every-sub-skill-keeps).
   "command": "uv run --no-project python <path>/software-engineer/scripts/no_comments.py --hook"}]}
 ```
 
+A repo whose own convention keeps some comments (a ticket key on a change, say) keeps them: pass
+`--allow 'PROJ-\d+'` (repeatable) to `--hook`, CI and local runs, so only comments that match pass.
+The repo's convention wins over this rule; if most of its comments are wanted, skip the hook there.
+
 Other agents: run `uv run --no-project python <path>/software-engineer/scripts/no_comments.py` in CI or a pre-commit hook.
 
 ```

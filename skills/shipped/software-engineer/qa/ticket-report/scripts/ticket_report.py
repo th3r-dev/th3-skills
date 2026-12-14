@@ -277,7 +277,8 @@ def draft(a, ini: Path | None = None, fetch_badge=live_badge) -> Path:
 def jira_session():
     base, email, token = (os.environ.get(k, "").strip() for k in ("JIRA_BASE_URL", "JIRA_EMAIL", "JIRA_API_TOKEN"))
     if not (base and email and token):
-        die("set JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN (Atlassian API token) in the environment")
+        die("set JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN (Atlassian API token) in the environment; "
+            "no token: attach the files in ticket-report.json and paste ticket-report.wiki by hand")
     import requests
     s = requests.Session()
     s.auth = (email, token)

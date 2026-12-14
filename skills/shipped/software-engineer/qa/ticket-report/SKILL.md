@@ -24,6 +24,11 @@ uv run $S/ticket_report.py post <evidence dir> --ticket PROJ-123 [--update <comm
 uv run $S/ticket_report.py --selftest
 ```
 
+No API token, only a browser session: `post` can't run. Draft as usual, then post `ticket-report.wiki`
+through an Atlassian MCP connector if the agent has one (add a comment on the ticket), or paste it into the
+ticket by hand. Attach the files listed in `ticket-report.json` first, under those names, so the inline
+images resolve.
+
 `accounts.ini` holds `[Section]` → `UserName` / `Password` and lives **outside** any repo.
 `--test-data "<text>"` prints a value as-is instead.
 
