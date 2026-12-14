@@ -344,7 +344,11 @@ def main(argv):
     if unknown or "" in allow_src:
         print(f"unknown or incomplete option: {' '.join(sorted(unknown)) or '--allow'}; see --help", file=sys.stderr)
         return 2
-    allow = [re.compile(a) for a in allow_src]
+    try:
+        allow = [re.compile(a) for a in allow_src]
+    except re.error as e:
+        print(f"bad --allow regex: {e}", file=sys.stderr)
+        return 2
     if "--selftest" in flags:
         selftest()
         return 0

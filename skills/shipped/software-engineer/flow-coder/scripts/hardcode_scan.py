@@ -25,8 +25,14 @@ RULES = {
     "threshold": re.compile(r"(?:[<>]=?|[=!]=)\s*-?(\d+(?:\.\d+)?)\b"),
 }
 TRIVIAL = {"0", "1", "2", "0.0", "1.0", "0.5"}
-TEST_FILE = re.compile(r"(?:^|[/\\])(?:tests?|__tests__|spec)[/\\]|(?:^|[/\\])test_[^/\\]*\.py$|_test\.\w+$|\.(?:spec|test)\.\w+$")
+TEST_DIRS = {"test", "tests", "__tests__", "spec"}
+TEST_NAME = re.compile(r"^test_.*\.py$|_test\.\w+$|\.(?:spec|test)\.\w+$")
 LOCAL = re.compile(r"^(?:127\.0\.0\.1|0\.0\.0\.0)$|://(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?:[:/]|$)")
+
+
+def is_test_file(path):
+    *dirs, name = str(path).replace("\\", "/").split("/")
+    return bool(TEST_DIRS.intersection(dirs) or TEST_NAME.search(name))
 
 
 def scan_line(line, allow, test_file=False):
@@ -65,7 +71,7 @@ def file_lines(paths):
 
 def scan(lines, allow):
     return [(p, n, kind, value) for p, n, line in lines
-            for kind, value in scan_line(line, allow, bool(TEST_FILE.search(str(p))))]
+            for kind, value in scan_line(line, allow, is_test_file(p))]
 
 
 def selftest():

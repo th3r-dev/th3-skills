@@ -23,8 +23,9 @@ def test_secret_still_flagged_in_test_files():
 
 
 def test_test_word_inside_name_is_not_a_test_file():
-    assert hs.TEST_FILE.search("app/latest/rules.py") is None
-    assert hs.TEST_FILE.search("app/contest.py") is None
+    assert not hs.is_test_file("app/latest/rules.py")
+    assert not hs.is_test_file("app/contest.py")
+    assert not hs.is_test_file("app/test_data.json")
 
 
 def test_allow_regex():
