@@ -27,7 +27,7 @@ TLS is verified (a self-signed or expired certificate fails the check). Credenti
 never printed. Exit 1 when any check fails or the spec is invalid.
 
 Run:
-  uv run --no-project python smoke.py smoke.toon [--dry-run] [--only name,name]
+  uv run --no-project python <this-script> smoke.toon [--dry-run] [--only name,name]   (spec inside the working dir)
   uv run --no-project python smoke.py --selftest
 """
 import csv
@@ -57,7 +57,15 @@ def scalar(v):
 
 
 def row(line):
-    return [c for c in next(csv.reader([line.strip()], skipinitialspace=True))]
+    return list(next(csv.reader([line.strip()], skipinitialspace=True)))
+
+
+def read_rows(lines, i, names):
+    rows = []
+    while i < len(lines) and lines[i].startswith("  "):
+        rows.append(dict(zip(names, row(lines[i]))))
+        i += 1
+    return rows, i
 
 
 def load_toon(text):
@@ -71,43 +79,49 @@ def load_toon(text):
         if not m:
             raise ValueError(f"line {i}: not TOON: {line!r}")
         key, n, cols, rest = m.groups()
-        if cols:
-            names = [c.strip() for c in cols.split(",")]
-            rows = []
-            while i < len(lines) and lines[i].startswith("  "):
-                rows.append(dict(zip(names, row(lines[i]))))
-                i += 1
-            if len(rows) != int(n):
-                raise ValueError(f"{key}: declared {n} rows, found {len(rows)}")
-            out[key] = rows
-        else:
+        if not cols:
             out[key] = scalar(rest)
+            continue
+        rows, i = read_rows(lines, i, [c.strip() for c in cols.split(",")])
+        if len(rows) != int(n):
+            raise ValueError(f"{key}: declared {n} rows, found {len(rows)}")
+        out[key] = rows
     return out
 
 
-def validate(spec):
+def check_errors(c):
+    name = c.get("name", "")
     errors = []
-    checks = spec.get("checks") or []
-    if not checks:
-        errors.append("no checks")
-    names = set()
+    if c.get("kind") not in KINDS:
+        errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if c.get("kind") in ("http", "login") and len((c.get("target") or "").split(None, 1)) != 2:
+        errors.append(f"{name}: target must be 'METHOD path'")
+    if c.get("status") and not str(c["status"]).isdigit():
+        errors.append(f"{name}: status must be a number")
+    return errors
+
+
+def order_errors(checks):
+    errors, seen, logged_in = [], set(), False
     for c in checks:
         name = c.get("name", "")
-        if name in names:
+        if name in seen:
             errors.append(f"{name}: duplicate name")
-        names.add(name)
-        if c.get("kind") not in KINDS:
-            errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if c.get("kind") in ("http", "login") and len((c.get("target") or "").split(None, 1)) != 2:
-            errors.append(f"{name}: target must be 'METHOD path'")
-        if c.get("status") and not str(c["status"]).isdigit():
-            errors.append(f"{name}: status must be a number")
+        seen.add(name)
+        if c.get("auth") == "yes" and not logged_in:
+            errors.append(f"{name}: auth=yes needs a login check before it")
+        logged_in = logged_in or c.get("kind") == "login"
+    return errors
+
+
+def validate(spec):
+    checks = spec.get("checks") or []
+    errors = [] if checks else ["no checks"]
+    for c in checks:
+        errors += check_errors(c)
+    errors += order_errors(checks)
     if any(c.get("kind") == "login" for c in checks) and not spec.get("credentials"):
         errors.append("a login check needs credentials: <file>")
-    logins = [i for i, c in enumerate(checks) if c.get("kind") == "login"]
-    for i, c in enumerate(checks):
-        if c.get("auth") == "yes" and not any(j < i for j in logins):
-            errors.append(f"{c.get('name')}: auth=yes needs a login check before it")
     return errors
 
 
@@ -211,8 +225,8 @@ def selftest():
     from http.server import BaseHTTPRequestHandler, HTTPServer
 
     class App(BaseHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
+        def log_message(self, fmt, *args):
+            self.server.last_log = fmt % args
 
         def reply(self, code, body):
             data = json.dumps(body).encode()
@@ -244,6 +258,7 @@ def selftest():
     base = f"http://127.0.0.1:{server.server_port}"
     py = shlex.quote(sys.executable)
     with tempfile.TemporaryDirectory() as d:
+        wrong_cred = Path(d) / "wrong.json"
         cred = Path(d) / "cred.json"
         cred.write_text(json.dumps({"user": "smoke", "password": "x"}), encoding="utf-8")
         cred.chmod(0o600)
@@ -272,9 +287,9 @@ checks[6]{{name,kind,target,status,contains,reject,auth,body}}:
         code, out = smoke(bad)
         assert code == 1 and "got 500, want 200" in out and "found 'ERROR'" in out, out
 
-        wrong = dict(spec, credentials=str(Path(d) / "wrong.json"))
-        (Path(d) / "wrong.json").write_text(json.dumps({"user": "smoke", "password": "no"}), encoding="utf-8")
-        (Path(d) / "wrong.json").chmod(0o600)
+        wrong = dict(spec, credentials=str(wrong_cred))
+        wrong_cred.write_text(json.dumps({"user": "smoke", "password": "no"}), encoding="utf-8")
+        wrong_cred.chmod(0o600)
         code, out = smoke(wrong, only={"me"})
         assert code == 1 and "| login | login | FAIL" in out and "| me | http | FAIL" in out, out
 
@@ -292,8 +307,15 @@ checks[6]{{name,kind,target,status,contains,reject,auth,body}}:
             ["me: auth=yes needs a login check before it"]
         assert "a login check needs credentials: <file>" in validate({"checks": [{"name": "l", "kind": "login", "target": "POST /l"}]})
         assert smoke(spec, dry_run=True)[1].startswith("health: http GET /health")
+        assert inside_cwd("/") in (None, Path("/")) and inside_cwd(".") == Path.cwd().resolve()
     server.shutdown()
     print("selftest ok")
+
+
+def inside_cwd(path):
+    base = Path.cwd().resolve()
+    full = Path(path).resolve()
+    return full if full.is_relative_to(base) else None
 
 
 def main(argv):
@@ -303,7 +325,10 @@ def main(argv):
     if "--help" in argv or "-h" in argv or not argv:
         print(__doc__)
         return 0
-    path = Path(argv[0])
+    path = inside_cwd(argv[0])
+    if path is None:
+        print("the spec must be inside the working directory: run from the folder that holds smoke.toon", file=sys.stderr)
+        return 1
     only = None
     if "--only" in argv:
         only = set(argv[argv.index("--only") + 1].split(","))
