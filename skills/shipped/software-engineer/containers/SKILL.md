@@ -4,11 +4,15 @@ description: >-
   Container toolkit, one skill with sub-skills. (1) setup: check and install the container tools
   (podman or docker, hadolint, trivy, syft, grype, dive, cosign) on macOS, Linux and Windows;
   (2) images: write, review or shrink a Containerfile / Dockerfile from a best-practices reference and
-  reference images per stack (multi-stage, pinned digest, non-root, small); (3) security-audit: a static
+  reference images per stack (multi-stage, pinned digest, non-root, small); (3) server: run a stack on one server with Podman Quadlet
+  or Compose (restart, boot, healthchecks, limits, log rotation, secrets, ports behind a Caddy proxy, auto-update
+  with rollback, volume backups), linted by one stdlib script; (4) security-audit: a static
   audit of the build file, an image CVE and secret scan, an SBOM and a runtime check, as one findings
-  table; (4) podman: reclaim Podman disk space (prune, fstrim, compact the WSL ext4.vhdx). Use WHENEVER
+  table; (5) podman: reclaim Podman disk space (prune, fstrim, compact the WSL ext4.vhdx). Use WHENEVER
   the work is "install podman / docker", "containerize this", "write a Dockerfile", "image too big",
   "scan this image", "container security audit", "secrets in the image", "podman storage too big",
+  "deploy with compose", "quadlet", "run it as a service", "start on boot", "auto-update containers", "watchtower",
+  "reverse proxy for my containers", "รัน container บน server",
   "ติดตั้ง podman", "ตรวจ security ของ container", "ดิสก์เต็มเพราะ podman". Read the sub-skill's SKILL.md
   before acting.
 ---
@@ -19,10 +23,11 @@ description: >-
 |---|---|---|
 | "install podman / docker", "which tools do I need", a tool not found | [`setup/SKILL.md`](setup/SKILL.md) | `setup/scripts/doctor.py` (stdlib, read-only) |
 | "write a Dockerfile", "containerize", "image too big", "which base image" | [`images/SKILL.md`](images/SKILL.md) + [`references/best-practices.md`](images/references/best-practices.md) | — |
+| "deploy with compose / quadlet", "run it as a service", "start on boot", "auto-update", "reverse proxy", "back up a volume" | [`server/SKILL.md`](server/SKILL.md) + [`references/`](server/references/) (reference stack: Quadlet + Compose, operations notes) | `server/scripts/stack_lint.py` (stdlib) |
 | "scan this image", "is this container secure", "secrets in the image" | [`security-audit/SKILL.md`](security-audit/SKILL.md) | `security-audit/scripts/audit.py` (stdlib) |
 | "podman storage too big", "ext4.vhdx keeps growing", "prune / compact podman" | [`podman/SKILL.md`](podman/SKILL.md) | `podman/scripts/reclaim.py` (stdlib, `--dry-run`) |
 
-The usual chain for a new service: `setup` → `images` → `security-audit`.
+The usual chain for a new service: `setup` → `images` → `security-audit` → `server`.
 
 ## Rules every sub-skill keeps
 
@@ -38,4 +43,5 @@ cd skills/shipped/software-engineer/containers && uv run --no-project python -m 
 uv run --no-project python setup/scripts/doctor.py --selftest
 uv run --no-project python security-audit/scripts/audit.py --selftest
 uv run --no-project python podman/scripts/reclaim.py --help > /dev/null
+uv run --no-project python server/scripts/stack_lint.py --selftest
 ```

@@ -1,0 +1,21 @@
+[Unit]
+Description=Postgres for the app
+
+[Container]
+ContainerName=db
+Image=docker.io/library/postgres:17.6-alpine
+Network=stack.network
+Volume=db-data.volume:/var/lib/postgresql/data
+Secret=db-password
+Environment=POSTGRES_USER=app POSTGRES_DB=app POSTGRES_PASSWORD_FILE=/run/secrets/db-password
+HealthCmd=pg_isready -U app -d app
+HealthInterval=10s
+Notify=healthy
+
+[Service]
+Restart=always
+MemoryMax=512M
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target
