@@ -89,8 +89,8 @@ SKILLS = {
         ["CVSS 10.0, real priority low:", "not reachable from your app"]),
     "devops": (
         ["Infra changes,", "in a fixed order."],
-        ["Three sub-skills: change,", "release-scope, network-diagram."],
-        [("Triage", "what broke, and its SEV level"), ("Investigate", "read-only first"),
+        ["change, server-setup, release-scope,", "network and system diagrams."],
+        [("Harden", "a fresh server, audited"), ("Investigate", "read-only first"),
          ("Plan", "steps and rollback, approved"), ("Change", "one step at a time"),
          ("Verify", "the same command as before"), ("Report", "before, steps, after, rollback")],
         ["a change record with", "its SEV level and timeline"]),
