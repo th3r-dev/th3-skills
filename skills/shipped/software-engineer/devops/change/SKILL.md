@@ -60,6 +60,8 @@ Five phases of incident response: detect → triage → investigate → fix → 
    one you did not look at. Search secrets by key name, not only by value.
 3. **Capture evidence before touching anything.** `snapshot_haproxy.sh` or the equivalent + md5 +
    inode + container `StartedAt` + the numbers you will measure the result by → the "Before" section.
+   Host hardening work: the [`server-setup`](../server-setup/SKILL.md) audit bundle and table are the
+   Before, the same audit after is the After.
 4. **Write the plan and get approval.** Copy `references/change-template-<th|en>.md` to
    `changes/<YYYYMMDD>-<slug>/README.md` (root-cause work: `references/incident-template.md` into
    `incidents/<YYYYMMDD>-<slug>/`). Offer options with their impact. An option that removes something
