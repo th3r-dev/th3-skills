@@ -25,9 +25,10 @@ react-toastify) beat a generic word like "modal".
 A build starts from this file: reuse what it lists, and report what it lacks as a gap.
 
 Run:
-  uv run --script inventory.py <project-root> --pattern alert,swal,modal,toast [--out <dir>]
+  cd <project-root> && uv run --script <this-script> . --pattern swal,sweetalert [--out design-inventory]
   uv run --script inventory.py --selftest
-Exit 1 when the root does not exist. Writes <out>/inventory.toon (default: ./design-inventory).
+The root and --out must sit inside the working directory. Exit 1 when either is outside it or the
+root does not exist. Writes <out>/inventory.toon (default: ./design-inventory).
 """
 import argparse
 import json
@@ -39,9 +40,15 @@ from pathlib import Path
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", "out", ".next", ".nuxt", ".turbo", ".cache",
              "coverage", "vendor", "__pycache__", ".venv", "venv", "target", ".svelte-kit", "storybook-static"}
-CODE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".vue", ".svelte", ".html", ".css", ".scss", ".sass",
-            ".less", ".py", ".dart", ".swift", ".kt", ".cshtml", ".razor", ".php", ".erb", ".luau", ".lua"}
-STYLE_EXT = {".css", ".scss", ".sass", ".less"}
+CODE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".py", ".dart", ".swift", ".kt", ".cshtml", ".razor",
+            ".php", ".erb", ".luau", ".lua", ".vue", ".svelte", ".html", ".css", ".less", ".scss", ".sass"}
+SASS_EXT = {".scss", ".sass"}
+STYLE_EXT = {".css", ".less"} | SASS_EXT
+MARKUP_EXT = {".vue", ".svelte", ".html"}
+STORYBOOK = ".storybook"
+PACKAGE_JSON = "package.json"
+STORYBOOK_ONLY = {"main.js", "main.ts", "main.cjs", "main.mjs", "preview.js", "preview.ts", "preview.tsx", "preview.jsx"}
+NOT_FONTS = {"null", "inherit", "initial"}
 TOKEN_WORDS = {"ui", "css", "mui", "ds", "less", "sass", "emotion", "styled", "motion", "toast"}
 UI_WORDS = ("icon", "font", "theme", "style", "css", "tailwind", "bootstrap", "antd", "mui",
             "chakra", "mantine", "radix", "shadcn", "headless", "prime", "element", "vuetify", "quasar",
@@ -68,7 +75,7 @@ MAX_SITES = 25
 
 def walk(root):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and (d == ".storybook" or not d.startswith(".")))
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and (d == STORYBOOK or not d.startswith(".")))
         for name in sorted(filenames):
             yield Path(dirpath) / name
 
@@ -87,78 +94,109 @@ def is_ui_dep(name):
     return bool(set(re.split(r"[@/\-_.]", low)) & TOKEN_WORDS) or any(w in low for w in UI_WORDS)
 
 
+def package_deps(text):
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    return [(name, str(version))
+            for key in ("dependencies", "devDependencies", "peerDependencies")
+            for name, version in (data.get(key) or {}).items() if is_ui_dep(name)]
+
+
+def python_deps(text):
+    found = []
+    for line in text.splitlines():
+        m = re.match(r'\s*"?([A-Za-z0-9_.\-]+)\s*([<>=~!]=?[^",;\s]*)?', line)
+        if m and is_ui_dep(m.group(1)) and not line.strip().startswith(("#", "[")):
+            found.append((m.group(1), m.group(2) or ""))
+    return found
+
+
+def is_manifest(path):
+    return path.name in (PACKAGE_JSON, "pyproject.toml") or (path.name.startswith("requirements") and path.suffix == ".txt")
+
+
 def deps_from(path, text):
-    if path.name == "package.json":
-        try:
-            data = json.loads(text)
-        except ValueError:
-            return []
-        found = []
-        for key in ("dependencies", "devDependencies", "peerDependencies"):
-            for name, version in (data.get(key) or {}).items():
-                if is_ui_dep(name):
-                    found.append((name, str(version)))
-        return found
-    if path.name.startswith("requirements") and path.suffix == ".txt" or path.name == "pyproject.toml":
-        found = []
-        for line in text.splitlines():
-            m = re.match(r'\s*"?([A-Za-z0-9_.\-]+)\s*([<>=~!]=?[^",;\s]*)?', line)
-            if m and is_ui_dep(m.group(1)) and not line.strip().startswith(("#", "[")):
-                found.append((m.group(1), m.group(2) or ""))
-        return found
-    return []
+    if path.name == PACKAGE_JSON:
+        return package_deps(text)
+    return python_deps(text) if is_manifest(path) else []
 
 
 def pattern_regex(terms):
     return re.compile("|".join(re.escape(t) for t in terms), re.I) if terms else None
 
 
+def new_result():
+    return {"stack": [], "config": [], "tokens": [], "fonts": {}, "font_faces": 0, "components": {},
+            "wrappers": [], "styles": [], "hits": {}, "site_total": 0, "storybook": False}
+
+
+def is_config(path, rel):
+    return bool(CONFIG_NAMES.match(path.name)) and (path.name not in STORYBOOK_ONLY or STORYBOOK in rel)
+
+
+def add_styles(result, rel, suffix, text):
+    css_vars = sorted(set(CSS_VAR.findall(text)))
+    scss_vars = sorted(set(SCSS_VAR.findall(text))) if suffix in SASS_EXT else []
+    if css_vars or scss_vars:
+        result["tokens"].append((rel, len(css_vars), len(scss_vars), " ".join((css_vars + scss_vars)[:8])))
+    for raw in FONT_FAMILY.findall(text):
+        fam = re.sub(r"['\"]", "", raw).strip()
+        if fam and fam not in NOT_FONTS and not fam.startswith(("var(", "$")):
+            result["fonts"][fam] = result["fonts"].get(fam, 0) + 1
+    result["font_faces"] += len(FONT_FACE.findall(text))
+
+
+def add_component(result, rel, stem):
+    dirs = Path(rel).parts[:-1]
+    cut = next((i for i, d in enumerate(dirs) if d in COMPONENT_DIRS), None)
+    if cut is not None:
+        result["components"].setdefault("/".join(dirs[:cut + 1]), []).append(stem)
+
+
+def add_pattern(result, rx, path, rel, text):
+    hits = sum(1 for line in text.splitlines() if rx.search(line))
+    if hits:
+        result["hits"][rel] = hits
+        result["site_total"] += hits
+    if rx.search("/".join(Path(rel).parts[-3:-1]) + "/" + path.stem):
+        result["styles" if path.suffix.lower() in STYLE_EXT else "wrappers"].append(rel)
+
+
+def scan_file(result, rx, path, rel):
+    if STORYBOOK in rel:
+        result["storybook"] = True
+    if is_config(path, rel):
+        result["config"].append(rel)
+    suffix = path.suffix.lower()
+    manifest = is_manifest(path)
+    if not manifest and suffix not in CODE_EXT:
+        return
+    text = read(path)
+    if manifest:
+        result["stack"] += [(name, version, rel) for name, version in deps_from(path, text)]
+    if suffix in STYLE_EXT or suffix in MARKUP_EXT:
+        add_styles(result, rel, suffix, text)
+    if suffix in CODE_EXT:
+        add_component(result, rel, path.stem)
+        if rx and not TEST_PATH.search(rel):
+            add_pattern(result, rx, path, rel, text)
+
+
 def scan(root, terms):
     root = Path(root).resolve()
-    result = {"stack": [], "config": [], "tokens": [], "fonts": {}, "font_faces": 0, "components": {},
-              "wrappers": [], "styles": [], "hits": {}, "site_total": 0, "storybook": False}
+    result = new_result()
     rx = pattern_regex(terms)
     for path in walk(root):
-        rel = path.relative_to(root).as_posix()
-        if ".storybook" in rel:
-            result["storybook"] = True
-        text = None
-        if path.name in ("package.json", "pyproject.toml") or path.name.startswith("requirements"):
-            text = read(path)
-            for name, version in deps_from(path, text):
-                result["stack"].append((name, version, rel))
-        if CONFIG_NAMES.match(path.name) and (path.name not in ("main.js", "main.ts", "main.cjs", "main.mjs",
-                                                                "preview.js", "preview.ts", "preview.tsx",
-                                                                "preview.jsx") or ".storybook" in rel):
-            result["config"].append(rel)
-        if path.suffix.lower() not in CODE_EXT:
-            continue
-        if text is None:
-            text = read(path)
-        if path.suffix.lower() in STYLE_EXT or path.suffix.lower() in {".vue", ".svelte", ".html"}:
-            css_vars = sorted(set(CSS_VAR.findall(text)))
-            scss_vars = sorted(set(SCSS_VAR.findall(text))) if path.suffix.lower() in {".scss", ".sass"} else []
-            if css_vars or scss_vars:
-                names = css_vars + scss_vars
-                result["tokens"].append((rel, len(css_vars), len(scss_vars), " ".join(names[:8])))
-            for fam in FONT_FAMILY.findall(text):
-                fam = re.sub(r"['\"]", "", fam).strip()
-                if fam and fam not in ("null", "inherit", "initial") and not fam.startswith(("var(", "$")):
-                    result["fonts"][fam] = result["fonts"].get(fam, 0) + 1
-            result["font_faces"] += len(FONT_FACE.findall(text))
-        dirs = Path(rel).parts[:-1]
-        cut = next((i for i, d in enumerate(dirs) if d in COMPONENT_DIRS), None)
-        if cut is not None:
-            result["components"].setdefault("/".join(dirs[:cut + 1]), []).append(path.stem)
-        if rx and not TEST_PATH.search(rel):
-            hits = sum(1 for line in text.splitlines() if rx.search(line))
-            if hits:
-                result["hits"][rel] = hits
-                result["site_total"] += hits
-            if rx.search("/".join(Path(rel).parts[-3:-1]) + "/" + path.stem):
-                bucket = "styles" if path.suffix.lower() in STYLE_EXT else "wrappers"
-                result[bucket].append(rel)
+        scan_file(result, rx, path, path.relative_to(root).as_posix())
     return result
+
+
+def inside_cwd(path):
+    base = Path.cwd().resolve()
+    full = Path(path).resolve()
+    return full if full == base or full.is_relative_to(base) else None
 
 
 def q(value):
@@ -204,17 +242,18 @@ def to_toon(root, terms, r):
 
 
 def selftest():
+    swal = "Swal.fire()"
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / "node_modules" / "x").mkdir(parents=True)
-        (root / "node_modules" / "x" / "alert.js").write_text("Swal.fire()", encoding="utf-8")
+        (root / "node_modules" / "x" / "alert.js").write_text(swal, encoding="utf-8")
         (root / "package.json").write_text(json.dumps({"dependencies": {"sweetalert2": "^11", "bootstrap": "^5", "lodash": "4", "electron-builder": "26"}}), encoding="utf-8")
         (root / "e2e").mkdir()
-        (root / "e2e" / "alert.pw.ts").write_text("Swal.fire()", encoding="utf-8")
+        (root / "e2e" / "alert.pw.ts").write_text(swal, encoding="utf-8")
         (root / "src" / "scss" / "plugins").mkdir(parents=True)
         (root / "src" / "scss" / "plugins" / "_sweetalert2.scss").write_text(".swal2-popup { border-radius: 8px; }", encoding="utf-8")
         (root / "src" / "features").mkdir(parents=True)
-        (root / "src" / "features" / "ImportAlert.tsx").write_text("Swal.fire()", encoding="utf-8")
+        (root / "src" / "features" / "ImportAlert.tsx").write_text(swal, encoding="utf-8")
         (root / "src" / "components").mkdir(parents=True)
         (root / "src" / "components" / "AppAlert.tsx").write_text("export const show = () => Swal.fire({icon: 'error'})\n", encoding="utf-8")
         (root / ".storybook").mkdir()
@@ -238,6 +277,8 @@ def selftest():
         empty = Path(d) / "empty"
         empty.mkdir()
         assert "no design config" in to_toon(str(empty), ["alert"], scan(empty, ["alert"]))
+        assert inside_cwd(Path.cwd()) == Path.cwd().resolve() and inside_cwd("/") in (None, Path("/"))
+        assert main(["/", "--out", "/tmp/x"]) == 1 or Path.cwd().resolve() == Path("/")
     print("selftest ok")
 
 
@@ -250,13 +291,16 @@ def main(argv):
     ap.add_argument("--pattern", default="", help="comma-separated terms for the thing being designed")
     ap.add_argument("--out", default="design-inventory")
     args = ap.parse_args(argv)
-    root = Path(args.root)
+    root = inside_cwd(args.root)
+    out = inside_cwd(args.out)
+    if root is None or out is None:
+        print("run from the project root: the root and --out must be inside the working directory", file=sys.stderr)
+        return 1
     if not root.is_dir():
         print(f"no such project: {root}", file=sys.stderr)
         return 1
     terms = [t.strip() for t in args.pattern.split(",") if t.strip()]
-    toon = to_toon(str(root.resolve()), terms, scan(root, terms))
-    out = Path(args.out)
+    toon = to_toon(str(root), terms, scan(root, terms))
     out.mkdir(parents=True, exist_ok=True)
     (out / "inventory.toon").write_text(toon, encoding="utf-8")
     print(out / "inventory.toon")

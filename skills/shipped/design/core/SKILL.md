@@ -108,7 +108,7 @@ centered glass card, purple gradient, "Welcome back 👋". Don't stop to ask; ru
 over the result with its bench.
 
 0. **Inventory** ([workflow.md § 2](references/workflow.md#2-inventory)) whenever there is a project:
-   `scripts/inventory.py <root> --pattern <terms>`, plus the three-agent swarm on a large one. Every
+   `scripts/inventory.py . --pattern <terms>` from the project root, plus the three-agent swarm on a large one. Every
    later step builds from what it lists: the wrapper, its theme, the tokens, the sibling screens.
    No project: say so and go on.
 1. **Facts.** One line each: what the product is, who signs in or uses it, the one main action.
