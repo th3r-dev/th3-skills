@@ -2,8 +2,8 @@
 name: documentation-doc-style
 description: >-
   Write and build documentation for any work product (an API, a deploy or update, a system, a feature, a
-  release, a test round) in one consistent house style, and output a matching PDF + DOCX from a single
-  Markdown source. Use whenever the user wants to document, write up, report on, or hand over something:
+  release, a test round) in one consistent house style, and output a PDF (DOCX on request) from a single
+  Markdown source, versioned vN.n. Use whenever the user wants to document, write up, report on, or hand over something:
   "write an API spec", "เขียนเอกสาร", "ทำรายงานอัปเดต", "document this endpoint", "make a user guide",
   "write the README", "changelog for this release", "system overview for onboarding", "report for the
   client", "developer report", "PM report", "executive summary", "สรุปให้ PM", "รายงานสำหรับ dev", "export as PDF and Word", or asks to make an existing document match the house style. Covers
@@ -50,9 +50,18 @@ The usual failure is a document that looks right and describes the system wrongl
   owners by role ("IT ของลูกค้า", "ทีมพัฒนา").
 - **Unknown is `-`, never invented.** A production URL that does not exist yet is `-`.
 - **Blank is not zero.** An empty value stays empty or `-`. Never write `0` for "not measured".
-- **Revisions are visible.** Add a revision-history row (`Version | วันที่ | ผู้เขียน | รายละเอียด`), mark
-  changed table rows `[+]` / `[~]` / `[-]`, and include the legend once (see `references/theme.md`).
-  Keep removed rows in the table, struck through; do not delete them.
+- **Every document has a version, `vN.n`.** Front matter carries `version: v1.0`; the builder puts it in
+  the file name and refuses any other shape (`1.0.0`, `v1`). The first issue is `v1.0`. Each edit after a
+  hand-over bumps the minor number (`v1.0` → `v1.1`); a re-issue, a sign-off or a rewrite of the scope
+  bumps the major and resets the minor (`v1.4` → `v2.0`). A draft nobody has received yet keeps its number.
+- **Revisions are visible.** Add a revision-history row for the new version (`Version | วันที่ | ผู้เขียน |
+  รายละเอียด`), mark changed table rows `[+]` / `[~]` / `[-]`, and include the legend once (see
+  `references/theme.md`). Keep removed rows in the table, struck through; do not delete them.
+- **The user can change any part.** Skeletons, section titles and order, fixed labels, the header fields,
+  wording, the reader cut, the theme tokens: all of them are defaults. When the user edits something, keep
+  the edit on every later rebuild and never restore the skeleton's version. Make edits in the Markdown
+  source, which is the one master, and bump the version. When someone edits the DOCX in Word, carry their
+  changes back into the Markdown before the next build so a rebuild does not wipe them.
 - **Dates.** Thai readers get Buddhist-era `dd/mm/yyyy+543` (`13/10/2569`). Follow whatever an existing
   document already uses.
 - **Thai prose.** Headings and fixed labels stay Thai as in the skeleton. Field names, types, commands and
@@ -62,17 +71,22 @@ The usual failure is a document that looks right and describes the system wrongl
   explanations, FAQ answers, changelog entries) through the `humanizer` skill if it is installed. It strips
   AI tells without changing facts. Skip tables, code, field names and fixed labels. Thai stays with
   `kien-thai`.
-- **Each `#` section starts a new page** in the PDF and the DOCX. The title block and revision history
-  sit on page 1. Use `##` for anything that should not start a page; a `<div class="pagebreak"></div>`
-  forces a break anywhere else (HTML/PDF only).
+- **Each `#` and `##` heading starts a new page** in the PDF and the DOCX. A `##` placed directly under
+  its `#` stays on that page. The title block and revision history sit on page 1. Use `###` for anything
+  that should not start a page; a `<div class="pagebreak"></div>` forces a break anywhere else (HTML/PDF
+  only). A layout stylesheet can turn a break off, as `release-docs` does for its ticket blocks.
+- **PDF is the default output.** Build the DOCX only when the user asks for Word or an editable copy.
 - **Never hand-edit the output.** Fix the Markdown (or the theme) and rebuild.
 
 ## Build
 
 ```bash
-uv run scripts/build_doc.py doc.md                         # -> "doc - Update <ddmmyyyy>.pdf" + ".docx"
+uv run scripts/build_doc.py doc.md                         # -> "doc v1.1 - Update <ddmmyyyy>.pdf"
+uv run scripts/build_doc.py doc.md --formats pdf,docx      # add the DOCX, only when asked
 uv run scripts/build_doc.py doc.md --prefix ACME --out dist --formats html,pdf,docx
-uv run scripts/build_doc.py doc.md --no-date               # -> "doc.pdf" + "doc.docx"
+uv run scripts/build_doc.py doc.md --no-date               # -> "doc v1.1.pdf"
+uv run scripts/build_doc.py doc.md --version v2.0          # overrides front-matter `version`
+uv run scripts/build_doc.py --selftest                     # version and file-name checks, no pandoc needed
 uv run scripts/build_doc.py doc.md --css layout.css        # a layout stylesheet after the theme (HTML/PDF), e.g. software-engineer/release-docs
 ```
 
@@ -81,7 +95,7 @@ Needs `pandoc` on PATH. The PDF needs Chromium for playwright once:
 full path; it finds `assets/theme.css` relative to itself.
 
 The Markdown is pandoc Markdown:
-- Front matter sets `title`, `subtitle`, `author` and `date`.
+- Front matter sets `title`, `subtitle`, `author`, `date` and `version` (`vN.n`).
 - Pipe tables take their column widths from the separator dashes.
 - A table with an empty header row becomes a key/value table, with the key column shaded.
 - `![caption](img.png)` gives a captioned figure.
@@ -89,8 +103,8 @@ The Markdown is pandoc Markdown:
 
 `references/example.md` exercises all of it. Build it once to check the setup.
 
-File names follow `[<PREFIX>_]<name> - Update <ddmmyyyy>.<ext>`, so a folder groups documents by topic and
-a rebuild on the same day replaces the earlier file.
+File names follow `[<PREFIX>_]<name> <vN.n> - Update <ddmmyyyy>.<ext>`, so a folder groups documents by
+topic, each version keeps its own file, and a rebuild of the same version on the same day replaces it.
 
 ## Theme
 
@@ -101,8 +115,9 @@ nothing else.
 
 ## Check before handing over
 
-1. Open the PDF and the DOCX. Check that headings, tables and code blocks look the same in both, that header
-   rows repeat across pages, and that no row is cut in half.
+1. Open the PDF (and the DOCX when one was built). Check that each `#` and `##` starts its page, that
+   headings, tables and code blocks look the same in both, that header rows repeat across pages, and that
+   no row is cut in half.
 2. Re-read the result and issue tables against the evidence: every result row should trace to something
    the reader can see.
 3. For an outside reader, search the Markdown for internal paths, hostnames, config labels and handles
