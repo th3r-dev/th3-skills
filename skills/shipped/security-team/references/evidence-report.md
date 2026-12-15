@@ -117,8 +117,8 @@ the report.
 ## 7. Build the document
 
 Use `documentation/doc-style` so the report matches the house style instead of a one-off
-layout: one Markdown source, front matter with `title`/`subtitle`/`author`/`date`, then
-`build_doc.py` to PDF + DOCX. Set `author` to the person filing so the report is attributable.
+layout: one Markdown source, front matter with `title`/`subtitle`/`author`/`date`/`version`, then
+`build_doc.py` to PDF (add `--formats pdf,docx` when the reader asked for Word). Set `author` to the person filing so the report is attributable.
 
 ## 8. Handoff
 

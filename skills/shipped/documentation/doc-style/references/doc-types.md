@@ -12,11 +12,16 @@ title: <what this is>
 subtitle: <system / version / scope>
 author: <team or role, not an internal handle>
 date: <dd/mm/yyyy+543 for Thai readers, e.g. 13/10/2569>
+version: v1.0
 ---
 ```
 
-Add a revision-history table (`ประวัติการแก้ไข` / Revision history) right after the front matter for any
-document that will be revised: `Version | วันที่ | ผู้เขียน | รายละเอียด`.
+Add a revision-history table (`ประวัติการแก้ไข` / Revision history) right after the front matter:
+`Version | วันที่ | ผู้เขียน | รายละเอียด`, one row per version, newest last. Its last row carries the same
+`vN.n` as `version`; the builder warns when it does not.
+
+The skeletons below are defaults. When the user renames, drops, reorders or adds a section, their
+structure wins and stays on every rebuild.
 
 ---
 

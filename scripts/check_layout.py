@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 BUCKETS = ("shipped", "in-progress", "personal", "deprecated")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -50,7 +51,7 @@ def _broken_links(f, text):
     for target in LINK.findall(body):
         if re.match(r"[a-z]+:|#|/|<", target):
             continue
-        path = target.split("#")[0].split("?")[0]
+        path = unquote(target.split("#")[0].split("?")[0])
         if path and not (f.parent / path).exists():
             yield f"{f.name}: broken link {target}"
 
@@ -93,13 +94,14 @@ def selftest():
         subprocess.run(["git", "add", "-A"], cwd=r, check=True)
         assert check(r) == [], check(r)
         (r / "README.md").write_text("[alpha](skills/shipped/alpha/SKILL.md) [beta](skills/in-progress/beta/SKILL.md) skills/alpha/x\n")
-        (r / "skills/shipped/alpha/SKILL.md").write_text("[gone](missing.md) `[code](ignored.md)`\n")
+        (r / "skills/shipped/alpha/a v1.0.pdf").write_text("")
+        (r / "skills/shipped/alpha/SKILL.md").write_text("[gone](missing.md) `[code](ignored.md)` [pdf](a%20v1.0.pdf)\n")
         (r / ".claude-plugin/plugin.json").write_text(json.dumps({"skills": ["./skills/in-progress/beta"]}))
         errs = "\n".join(check(r))
         for want in ("README.md links into skills/in-progress/", "flat path skills/alpha/", "broken link missing.md",
                      "plugin.json skills", "non-shipped path"):
             assert want in errs, (want, errs)
-        assert "ignored.md" not in errs
+        assert "ignored.md" not in errs and "a%20v1.0.pdf" not in errs
     print("selftest ok")
 
 

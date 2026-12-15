@@ -24,7 +24,7 @@ actually have first.
 | `--size-title` | 26 | document title (front-matter `title`), centered |
 | `--size-subtitle` | 18 bold | front-matter `subtitle`, centered |
 | `--size-h1` | 20 | `#` section, starts a new page (PDF and DOCX) |
-| `--size-h2` | 17 | `##` subsection |
+| `--size-h2` | 17 | `##` subsection, starts a new page unless it directly follows its `#` |
 | `--size-h3` | 16 | `###` |
 | `--size-body` | 16 | body, tables, lists |
 | `--size-caption` | 14 italic | figure captions |

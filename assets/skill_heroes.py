@@ -109,11 +109,11 @@ SKILLS = {
         ["an evidence .xlsx and", "a report on the ticket"]),
     "documentation": (
         ["Any work product,", "documented one way."],
-        ["Seven skeletons, one house theme,", "PDF + DOCX, then merge or stamp."],
+        ["Skeletons, minutes, man-days,", "a versioned PDF, then merge or stamp."],
         [("Gather", "the facts from the work"), ("Ground", "checked against the source"),
-         ("Summarize", "into the right skeleton"), ("Build", "Markdown to PDF + DOCX"),
+         ("Summarize", "into the right skeleton"), ("Build", "Markdown to a vN.n PDF"),
          ("Merge", "annexes and stamps via pdf-lib")],
-        ["a matching PDF and DOCX,", "changes highlighted"]),
+        ["a versioned PDF,", "changes highlighted"]),
     "game-dev": (
         ["Idea to playable game,", "motivation first."],
         ["Design, Roblox, VFX, UI, models,", "and MCP for every engine."],
