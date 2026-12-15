@@ -107,6 +107,10 @@ that survive see-first:
 centered glass card, purple gradient, "Welcome back 👋". Don't stop to ask; run this and hand
 over the result with its bench.
 
+0. **Inventory** ([workflow.md § 2](references/workflow.md#2-inventory)) whenever there is a project:
+   `scripts/inventory.py . --pattern <terms>` from the project root, plus the three-agent swarm on a large one. Every
+   later step builds from what it lists: the wrapper, its theme, the tokens, the sibling screens.
+   No project: say so and go on.
 1. **Facts.** One line each: what the product is, who signs in or uses it, the one main action.
    From the repo when there is one (its tokens, fonts, sibling screens win). Thin request with no
    product: roll `scripts/seed.py visual`, tie it to a product with a reason, and mark every such
@@ -128,7 +132,9 @@ over the result with its bench.
    folders, blind A/B against the previous round when there is one, plus one side-by-side
    (reference left, build right) scored for closeness. Glance ≥ 8 of 9 and
    "not generic" ≥ 8 median; otherwise fix the top faults, at most three rounds.
-8. **Hand over** the refs, the bench row, the critic scores, the faults left, every waiver and assumed fact.
+8. **Hand over** the `inventory.toon` path and what was reused from it, the refs, the bench row, the
+   critic scores, the faults left, every waiver and assumed fact. A new colour, radius, font or component
+   that the inventory already had an answer for is a fault, not a style choice.
 
 The benchmark for this path is [`benchmarks/thin-prompts.toon`](benchmarks/thin-prompts.toon):
 re-run it after any change to these rules.
@@ -140,8 +146,9 @@ inventory → intent → build → review → hand off, with a check at the end 
 Its short form:
 
 1. Write the screen's job in one sentence. Take behavior from the source, never guess it.
-2. Inventory the product's components, tokens, text styles and words before drawing; collect
-   references for what it leaves open.
+2. Inventory the product's components, tokens, text styles and words before drawing, with
+   `scripts/inventory.py` (and the swarm on a large project); collect references only for what it
+   leaves open.
 3. Show the plan as the glance first (per view: the object, how each state looks, where the next
    action sits), then the fewest words; for a new page, three static variants.
 4. Build the default state first from instances and tokens, then the other states.
