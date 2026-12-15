@@ -2,7 +2,7 @@ base: https://app.example.com
 credentials: ~/.config/smoke/app.example.com.json
 token_field: access_token
 timeout: 10
-checks[9]{name,kind,target,status,contains,reject,auth,body}:
+checks[10]{name,kind,target,status,contains,reject,auth,body}:
   https,http,GET /healthz,200,,,no,
   http-redirect,http,GET http://app.example.com/healthz,200,,,no,
   login,login,POST /api/auth/login,200,access_token,,no,
@@ -11,4 +11,5 @@ checks[9]{name,kind,target,status,contains,reject,auth,body}:
   anon-blocked,http,GET /api/me,401,,,no,
   db,cmd,podman exec db psql -U app -d app -tAc "select 1",0,1,,,
   db-not-public,cmd,"sh -c ""! nc -z -w 3 app.example.com 5432""",0,,,,
+  app-restarts,cmd,sh -c 'test $(systemctl --user show app -p NRestarts --value) -eq 0',0,,,,
   app-logs,cmd,podman logs --since 15m app,0,,ERROR|FATAL|panic|Traceback|Unhandled,,

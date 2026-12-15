@@ -36,7 +36,11 @@ and [`compose.yaml`](references/compose.yaml) are the same stack. The why behind
    `uv run --no-project python scripts/smoke.py smoke.toon` from **another machine** (the `cmd`
    checks run where `podman` is, so run them on the host with `--only`). Every row PASS, or the
    stack is not up. Ask the owner for the smoke account and the calls that matter; never guess an
-   endpoint, and never use a real user's login.
+   endpoint, and never use a real user's login. No smoke account yet: create one only where the
+   project allows it (a non-production copy, an `@example.test` address, the password in a chmod 600
+   file, never on a command line), list it for removal, or ask. Until the login row passes, report
+   the stack as **not proven**, never as up, and never hand the check to the user as "your sign-in".
+   A service can read `active` while it crash-loops: the restart count must stay 0.
 6. **Again after a reboot**: the health status of every service (`podman healthcheck run <ctr>` /
    `docker compose ps`), then the same smoke run.
 7. **Updates**: pick one way and write it down. `podman auto-update` (with `AutoUpdate=registry`, `Notify=healthy` and a `HealthCmd` so a bad image rolls back; `--dry-run` first), or Renovate PRs that bump the pinned tags and deploy on merge. Watchtower was archived in Dec 2025; don't add it.
