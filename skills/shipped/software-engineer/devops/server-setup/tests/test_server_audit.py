@@ -92,7 +92,8 @@ def test_selftest():
 
 def test_ubuntu_default_sshd_allows_passwords_but_not_root_password():
     found = rules(S("sshd", 0, UBUNTU_SSHD_DEFAULT))
-    assert "ssh-password-auth" in found and "ssh-root-login" not in found
+    assert "ssh-password-auth" in found
+    assert "ssh-root-login" not in found
 
 
 def test_firewall_sources():
@@ -127,7 +128,8 @@ def test_listener_parse_handles_ipv6_star_and_iface():
 
 def test_rhel_auto_updates_and_reboot():
     found = rules(S("dnf_automatic", 3, "active\ninactive\ninactive") + S("reboot_rpm", 1, "Reboot is required"))
-    assert "auto-updates-off" not in found and "reboot-pending" in found
+    assert "auto-updates-off" not in found
+    assert "reboot-pending" in found
     download_only = S("dnf_automatic", 3, "inactive\ninactive\nactive") + S("dnf_conf", 0, "[commands]\napply_updates = no")
     assert "auto-updates-off" in rules(download_only)
     dnf5_on = S("dnf_automatic", 3, "inactive\ninactive\nactive") + S("dnf_conf", 0, "[commands]\napply_updates = yes")
@@ -171,7 +173,8 @@ def test_no_sudo_is_unknown_not_absent():
     bundle += S("firewalld", 127, "") + S("nft", 126, "sudo: not available")
     rows = sa.audit(sa.parse_bundle(bundle))
     found = {r["rule"] for r in rows}
-    assert {"ssh-unreadable", "firewall-unreadable"} <= found and not found & {"no-firewall", "no-sshd"}, found
+    assert {"ssh-unreadable", "firewall-unreadable"} <= found, found
+    assert not found & {"no-firewall", "no-sshd"}, found
     assert sa.exit_code(rows) == 2
 
 

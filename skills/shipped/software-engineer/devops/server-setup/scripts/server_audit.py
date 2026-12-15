@@ -106,12 +106,27 @@ def sshd_options(out):
     return opts
 
 
+def nft_chains(out):
+    body = None
+    for line in out.splitlines():
+        text = line.strip()
+        if text.startswith("chain ") and text.endswith("{"):
+            body = []
+        elif text == "}" and body is not None:
+            yield body
+            body = None
+        elif body is not None:
+            body.append(text)
+
+
 def nft_input_filters(out):
-    for chain in re.finditer(r"chain\s+\S+\s*\{(.*?)\n\s*\}", out, re.S):
-        body = chain.group(1)
-        if not re.search(r"hook\s+input\b", body):
+    for body in nft_chains(out):
+        hooks = [line for line in body if line.startswith("type ")]
+        if not any("hook input" in line for line in hooks):
             continue
-        if re.search(r"policy\s+drop\s*;", body) or re.search(r"^\s*(?!type\b).*\b(drop|reject)\b", body, re.M):
+        if any("policy drop;" in line for line in hooks):
+            return True
+        if any({"drop", "reject"} & set(line.replace(";", " ").split()) for line in body if not line.startswith("type ")):
             return True
     return False
 
@@ -128,74 +143,98 @@ def listeners(out):
     return found
 
 
-def audit(bundle, allow_ports=()):
-    found = []
-    add = lambda sev, rule, msg: found.append({"severity": sev, "rule": rule, "message": msg, "fix": FIX.get(rule, "")})
-    unknown = lambda check, msg: found.append({"severity": "UNKNOWN", "rule": f"{check}-unreadable", "message": msg,
-                                               "fix": "re-run the collector as root, or allow sudo -n for this command",
-                                               "check": check})
+def finding(sev, rule, msg):
+    return {"severity": sev, "rule": rule, "message": msg, "fix": FIX.get(rule, "")}
 
+
+def unknown(check, msg):
+    return {"severity": "UNKNOWN", "rule": f"{check}-unreadable", "message": msg,
+            "fix": "re-run the collector as root, or allow sudo -n for this command", "check": check}
+
+
+def check_ssh(bundle, _ports):
     sshd = entry(bundle, "sshd")
-    opts = sshd_options(sshd["out"]) if sshd["rc"] == 0 else {}
     if absent(sshd):
-        add("INFO", "no-sshd", "sshd not installed; nothing listens for ssh")
-    elif "passwordauthentication" not in opts:
-        unknown("ssh", f"sshd -T gave no effective config: {first_line(sshd)}")
-    else:
-        if opts.get("passwordauthentication") == "yes":
-            add("HIGH", "ssh-password-auth", "sshd accepts passwords; brute force is one guess away")
-        if opts.get("permitrootlogin") == "yes":
-            add("HIGH", "ssh-root-login", "root can log in over ssh with a password")
+        return [finding("INFO", "no-sshd", "sshd not installed; nothing listens for ssh")]
+    opts = sshd_options(sshd["out"]) if sshd["rc"] == 0 else {}
+    if "passwordauthentication" not in opts:
+        return [unknown("ssh", f"sshd -T gave no effective config: {first_line(sshd)}")]
+    rows = []
+    if opts.get("passwordauthentication") == "yes":
+        rows.append(finding("HIGH", "ssh-password-auth", "sshd accepts passwords; brute force is one guess away"))
+    if opts.get("permitrootlogin") == "yes":
+        rows.append(finding("HIGH", "ssh-root-login", "root can log in over ssh with a password"))
+    return rows
 
+
+def check_firewall(bundle, _ports):
     ufw, fwd, nft = entry(bundle, "ufw"), entry(bundle, "firewalld"), entry(bundle, "nft")
-    active = ("Status: active" in ufw["out"]) or fwd["out"].strip() == "running" or (
-        nft["rc"] == 0 and nft_input_filters(nft["out"]))
-    readable = [absent(ufw) or "Status:" in ufw["out"], absent(fwd) or fwd["out"].strip() in ("running", "not running"),
-                absent(nft) or nft["rc"] == 0]
-    if not active:
-        if all(readable):
-            add("HIGH", "no-firewall", "no host firewall: ufw inactive, firewalld not running, no nft input filter")
-        else:
-            unknown("firewall", f"firewall state could not be read: {first_line(nft if nft['rc'] else ufw)}")
+    state = fwd["out"].strip()
+    if "Status: active" in ufw["out"] or state == "running" or (nft["rc"] == 0 and nft_input_filters(nft["out"])):
+        return []
+    readable = (absent(ufw) or "Status:" in ufw["out"]) and (absent(fwd) or state in ("running", "not running")) and (
+        absent(nft) or nft["rc"] == 0)
+    if readable:
+        return [finding("HIGH", "no-firewall", "no host firewall: ufw inactive, firewalld not running, no nft input filter")]
+    return [unknown("firewall", f"firewall state could not be read: {first_line(nft if nft['rc'] else ufw)}")]
 
+
+def check_ports(bundle, ports):
     ss = entry(bundle, "ss")
     if ss["rc"] != 0:
-        unknown("ports", f"ss -H -tln could not run: {first_line(ss)}")
-    else:
-        allowed = DEFAULT_PORTS | set(allow_ports)
-        for port in sorted({p for a, p in listeners(ss["out"]) if a in WILDCARD and p not in allowed}):
-            add("MEDIUM", "port-exposed", f"TCP {port} listens on every interface")
+        return [unknown("ports", f"ss -H -tln could not run: {first_line(ss)}")]
+    allowed = DEFAULT_PORTS | set(ports)
+    exposed = sorted({p for a, p in listeners(ss["out"]) if a in WILDCARD and p not in allowed})
+    return [finding("MEDIUM", "port-exposed", f"TCP {port} listens on every interface") for port in exposed]
 
-    apt, pkg, dnf = entry(bundle, "apt_periodic"), entry(bundle, "apt_uu_pkg"), entry(bundle, "dnf_automatic")
-    apt_on = '"1"' in apt["out"] and "install ok installed" in pkg["out"]
-    timers = [line.strip() for line in dnf["out"].splitlines()]
-    applies = re.search(r"^\s*apply_updates\s*=\s*(yes|true|1)\b", entry(bundle, "dnf_conf")["out"], re.M | re.I)
-    dnf_on = timers[:1] == ["active"] or ("active" in timers[1:] and bool(applies))
-    if not (apt_on or dnf_on):
-        add("MEDIUM", "auto-updates-off", "automatic security updates are off")
 
+def check_updates(bundle, _ports):
+    apt_on = '"1"' in entry(bundle, "apt_periodic")["out"] and "install ok installed" in entry(bundle, "apt_uu_pkg")["out"]
+    timers = [line.strip() for line in entry(bundle, "dnf_automatic")["out"].splitlines()]
+    conf = [line.replace(" ", "").lower() for line in entry(bundle, "dnf_conf")["out"].splitlines()]
+    applies = any(line in ("apply_updates=yes", "apply_updates=true", "apply_updates=1") for line in conf)
+    dnf_on = timers[:1] == ["active"] or ("active" in timers[1:] and applies)
+    return [] if apt_on or dnf_on else [finding("MEDIUM", "auto-updates-off", "automatic security updates are off")]
+
+
+def check_time(bundle, _ports):
     ts, svc = entry(bundle, "timesync"), entry(bundle, "timesvc")
     svc_on = any(line.strip() == "active" for line in svc["out"].splitlines())
+    if svc_on or "NTP=yes" in ts["out"]:
+        return []
     if ts["rc"] == 0 and "NTP=" in ts["out"]:
-        if "NTP=yes" not in ts["out"] and not svc_on:
-            add("MEDIUM", "time-sync-off", "NTP is off; logs, TLS and TOTP drift")
-    elif not svc_on:
-        if svc["out"].strip() and svc["rc"] not in (None, 127):
-            add("MEDIUM", "time-sync-off", "no time sync service is active (timedatectl unreadable)")
-        else:
-            unknown("time", f"timedatectl could not run: {first_line(ts)}")
+        return [finding("MEDIUM", "time-sync-off", "NTP is off; logs, TLS and TOTP drift")]
+    if svc["out"].strip() and svc["rc"] not in (None, 127):
+        return [finding("MEDIUM", "time-sync-off", "no time sync service is active (timedatectl unreadable)")]
+    return [unknown("time", f"timedatectl could not run: {first_line(ts)}")]
 
-    if entry(bundle, "reboot_deb")["rc"] == 0 or entry(bundle, "reboot_rpm")["rc"] == 1:
-        add("LOW", "reboot-pending", "updates are waiting for a reboot")
-    if entry(bundle, "fail2ban")["out"].strip() != "active":
-        add("LOW", "fail2ban-inactive", "fail2ban is not running")
-    for line in entry(bundle, "df")["out"].splitlines()[1:]:
+
+def disk_usage(out):
+    for line in out.splitlines()[1:]:
         cols = line.split()
-        if len(cols) >= 6 and cols[4].endswith("%") and cols[4][:-1].isdigit():
-            if cols[0] in PSEUDO_FS or cols[5].startswith(("/snap/", "/run", "/dev", "/sys", "/proc")):
-                continue
-            if int(cols[4][:-1]) >= 90:
-                add("LOW", "disk-full", f"{cols[5]} is {cols[4]} used")
+        if len(cols) < 6 or not cols[4].endswith("%") or not cols[4][:-1].isdigit():
+            continue
+        if cols[0] in PSEUDO_FS or cols[5].startswith(("/snap/", "/run", "/dev", "/sys", "/proc")):
+            continue
+        yield cols[5], int(cols[4][:-1])
+
+
+def check_ops(bundle, _ports):
+    rows = []
+    if entry(bundle, "reboot_deb")["rc"] == 0 or entry(bundle, "reboot_rpm")["rc"] == 1:
+        rows.append(finding("LOW", "reboot-pending", "updates are waiting for a reboot"))
+    if entry(bundle, "fail2ban")["out"].strip() != "active":
+        rows.append(finding("LOW", "fail2ban-inactive", "fail2ban is not running"))
+    rows += [finding("LOW", "disk-full", f"{mount} is {used}% used") for mount, used in disk_usage(entry(bundle, "df")["out"])
+             if used >= 90]
+    return rows
+
+
+CHECKS = (check_ssh, check_firewall, check_ports, check_updates, check_time, check_ops)
+
+
+def audit(bundle, allow_ports=()):
+    found = [row for check in CHECKS for row in check(bundle, allow_ports)]
     return sorted(found, key=lambda f: (ORDER[f["severity"]], f["rule"], f["message"]))
 
 
@@ -259,6 +298,25 @@ def selftest():
     print("selftest ok")
 
 
+def parse_args(argv):
+    allow, files, args = [], [], iter(argv)
+    for a in args:
+        if a == "--allow-port":
+            allow.append(int(next(args)))
+        elif a == "-" or not a.startswith("--"):
+            files.append(a)
+    return allow, files
+
+
+def render(rows):
+    lines = [f"{len(rows)} finding(s)"]
+    for r in rows:
+        lines.append(f"  {r['severity']:<8} {r['rule']:<20} {r['message']}")
+        if r["fix"]:
+            lines.append(f"           fix: {r['fix']}")
+    return "\n".join(lines)
+
+
 def main(argv, stdin=None):
     if "--selftest" in argv:
         selftest()
@@ -269,25 +327,13 @@ def main(argv, stdin=None):
     if "--collect" in argv:
         sys.stdout.write(subprocess.run(["sh"], input=collector_script(), text=True, capture_output=True).stdout)
         return 0
-    allow, files, args = [], [], iter(argv)
-    for a in args:
-        if a == "--allow-port":
-            allow.append(int(next(args)))
-        elif a == "-" or not a.startswith("--"):
-            files.append(a)
+    allow, files = parse_args(argv)
     if len(files) != 1:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     text = (stdin or sys.stdin).read() if files[0] == "-" else open(files[0], encoding="utf-8").read()
     rows = audit(parse_bundle(text), allow)
-    if "--json" in argv:
-        print(json.dumps(rows, indent=2))
-    else:
-        print(f"{len(rows)} finding(s)")
-        for r in rows:
-            print(f"  {r['severity']:<8} {r['rule']:<20} {r['message']}")
-            if r["fix"]:
-                print(f"           fix: {r['fix']}")
+    print(json.dumps(rows, indent=2) if "--json" in argv else render(rows))
     return exit_code(rows)
 
 
