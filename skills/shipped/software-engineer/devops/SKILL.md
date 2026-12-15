@@ -35,6 +35,7 @@ board from `network-diagram/`); `release-scope/` tells `change/` which tag a pro
 
 ## Rules every sub-skill keeps
 
+- **No comments in code** ([the group rule](../SKILL.md#rules-every-sub-skill-keeps)); the plugin's PostToolUse hook blocks a Write or Edit that adds one.
 - **Read the project's own `docs/`, `changes/` and `incidents/` before guessing about a machine.**
   Facts about your fleet beat any generic cloud / Kubernetes advice.
 - **Passwords never appear on a command line, in a report, or in chat.** `jssh.py` reads them from

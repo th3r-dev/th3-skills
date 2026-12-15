@@ -31,6 +31,7 @@ The usual chain for a new service: `setup` → `images` → `security-audit` →
 
 ## Rules every sub-skill keeps
 
+- **No comments in code** ([the group rule](../SKILL.md#rules-every-sub-skill-keeps)); the plugin's PostToolUse hook blocks a Write or Edit that adds one.
 - **Podman first**, Docker when the project already uses it. Commands are written for `podman`; `docker` takes the same flags.
 - **Measure before and after.** Report the tool's own numbers (`podman system df`, image size, scanner counts), never an estimate.
 - **Nothing is deleted or installed without a yes.** Show the dry run or the install line first. Removing volumes can lose data.
