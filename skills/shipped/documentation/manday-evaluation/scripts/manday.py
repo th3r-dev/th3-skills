@@ -18,6 +18,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+SKILLS = Path(__file__).resolve().parents[3]
+
 TITLE = "Timesheet บันทึกและประเมินงาน (Man-days Evaluation)"
 CRITERIA = "1 Man-day = 1 ชั่วโมง"
 ESTIMATED = "ประเมินเวลา"
@@ -55,6 +57,19 @@ def dow(day: dict) -> str:
     return ""
 
 
+def load_row(row: dict, where: str, projects: dict, owner: str) -> tuple[str, float, list[list[str]]]:
+    md = row.get("manday")
+    if isinstance(md, bool) or not isinstance(md, (int, float)) or md < 0:
+        raise ValueError(f"{where}: manday must be a number >= 0, got {md!r}")
+    code = row.get("project", "")
+    if projects and code not in projects:
+        raise ValueError(f"{where}: project {code!r} is not in projects[]")
+    note = lines(row.get("note")) or ([ESTIMATED] if row.get("estimated") else [])
+    cells = [lines(row.get("task")), lines(projects.get(code, {}).get("column_label", code)),
+             lines(row.get("activity")), lines(row.get("responsible") or owner), [number(md)], note]
+    return code, md, cells
+
+
 def load(data: dict) -> tuple[list[dict], list[tuple[str, str]]]:
     """rows grouped by day, and the (label, total) summary lines in order"""
     if not data.get("days"):
@@ -69,18 +84,11 @@ def load(data: dict) -> tuple[list[dict], list[tuple[str, str]]]:
             raise ValueError(f"day {d} ({day.get('date', '?')}) has no rows")
         rows = []
         for r, row in enumerate(day["rows"], 1):
-            md = row.get("manday")
-            if isinstance(md, bool) or not isinstance(md, (int, float)) or md < 0:
-                raise ValueError(f"day {d} row {r}: manday must be a number >= 0, got {md!r}")
-            code = row.get("project", "")
-            if projects and code not in projects:
-                raise ValueError(f"day {d} row {r}: project {code!r} is not in projects[]")
+            code, md, cells = load_row(row, f"day {d} row {r}", projects, owner)
             if code not in order:
                 order.append(code)
             totals[code] = totals.get(code, 0) + md
-            note = lines(row.get("note")) or ([ESTIMATED] if row.get("estimated") else [])
-            rows.append([lines(row.get("task")), lines(projects.get(code, {}).get("column_label", code)),
-                         lines(row.get("activity")), lines(row.get("responsible") or owner), [number(md)], note])
+            rows.append(cells)
         date = str(day.get("date") or "-").split("\n") + ([f"({dow(day)})"] if dow(day) else [])
         groups.append({"date": lines(date), "rows": rows})
     summary = [(f"รวม {projects.get(c, {}).get('subtotal_label', c)}", number(totals[c])) for c in order]
@@ -204,6 +212,14 @@ def selftest() -> None:
     print("selftest ok")
 
 
+def local_path(path: Path) -> Path:
+    """an input or output path must sit under the working directory or the installed skills"""
+    resolved = path.resolve()
+    if not any(resolved.is_relative_to(root) for root in (Path.cwd().resolve(), SKILLS)):
+        sys.exit(f"{path}: outside the working directory and the skills folder")
+    return resolved
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("src", type=Path, nargs="?", help="timesheet JSON (references/timesheet-schema.md)")
@@ -214,11 +230,12 @@ def main() -> None:
         return selftest()
     if args.src is None:
         ap.error("src is required")
+    src = local_path(args.src)
     try:
-        md = render(json.loads(args.src.read_text(encoding="utf-8")))
+        md = render(json.loads(src.read_text(encoding="utf-8")))
     except (ValueError, KeyError) as err:
         sys.exit(f"{args.src}: {err}")
-    out = args.out or args.src.with_suffix(".md")
+    out = local_path(args.out or src.with_suffix(".md"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8")
     print(out)

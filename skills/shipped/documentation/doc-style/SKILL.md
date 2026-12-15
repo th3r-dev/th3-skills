@@ -93,6 +93,8 @@ uv run scripts/build_doc.py doc.md --css layout.css        # a layout stylesheet
 Needs `pandoc` on PATH. The PDF needs Chromium for playwright once:
 `uv run --with playwright playwright install chromium`. Run the script from this skill's folder or give its
 full path; it finds `assets/theme.css` relative to itself.
+The source, `--out` and every `--css` must sit under the working directory or the installed skills
+folder. Anything else is refused, so `cd` into the project before building.
 
 The Markdown is pandoc Markdown:
 - Front matter sets `title`, `subtitle`, `author`, `date` and `version` (`vN.n`).
