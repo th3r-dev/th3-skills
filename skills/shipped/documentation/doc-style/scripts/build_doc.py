@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = Path(__file__).resolve().parents[3]
 H1, H2 = "Heading 1", "Heading 2"
 FORMATS = {"html", "pdf", "docx"}
+PREFIX_RE = re.compile(r"[\w.-]*")
 CSS = ROOT / "assets" / "theme.css"
 MARKS = {"+": "added", "~": "edited", "-": "removed"}
 MARK_RE = re.compile(r"^\[([+~-])\]\s*")
@@ -88,6 +89,8 @@ def in_revision_table(text: str, version: str) -> bool:
 
 
 def out_name(stem: str, prefix: str, version: str | None, today: dt.date | None) -> str:
+    if not PREFIX_RE.fullmatch(prefix) or prefix.strip(".") == "" and prefix:
+        raise ValueError(f"prefix {prefix!r} may hold only letters, digits, '.', '_' and '-'")
     name = (f"{prefix}_" if prefix else "") + stem
     if version:
         name += f" {version}"
@@ -362,6 +365,12 @@ def selftest() -> None:
     day = dt.date(2026, 12, 15)
     assert out_name("doc", "", "v1.2", day) == "doc v1.2 - Update 15122026"
     assert out_name("doc", "ACME", None, None) == "ACME_doc"
+    for bad in ("../x", "a/b", "..", "a\\b"):
+        try:
+            out_name("doc", bad, None, None)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
     assert mark_html_rows('<tr class="odd"><td>[+] a</td>') == '<tr class="odd added"><td>a</td>'
     cols = '<colgroup><col style="width: 31%" /><col style="width: 62%" /></colgroup>'
     assert fill_columns(cols) == '<colgroup><col style="width: 33.33%" /><col style="width: 66.67%" /></colgroup>'
@@ -385,7 +394,10 @@ def output_name(args, src: Path, text: str) -> str:
         sys.exit(str(err))
     if version and not in_revision_table(text, version):
         print(f"warning: no revision-history row for {version}", file=sys.stderr)
-    return out_name(src.stem, args.prefix, version, None if args.no_date else dt.date.today())
+    try:
+        return out_name(src.stem, args.prefix, version, None if args.no_date else dt.date.today())
+    except ValueError as err:
+        sys.exit(str(err))
 
 
 def build(src: Path, out_dir: Path, name: str, formats: set[str], css: tuple[Path, ...]) -> None:
