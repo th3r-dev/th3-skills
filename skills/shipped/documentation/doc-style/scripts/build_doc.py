@@ -32,11 +32,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILLS = Path(__file__).resolve().parents[3]
+H1, H2 = "Heading 1", "Heading 2"
+FORMATS = {"html", "pdf", "docx"}
 CSS = ROOT / "assets" / "theme.css"
 MARKS = {"+": "added", "~": "edited", "-": "removed"}
 MARK_RE = re.compile(r"^\[([+~-])\]\s*")
 VERSION_RE = re.compile(r"^v\d+\.\d+$")
-FRONT_RE = re.compile(r"\A---\s*\n(.*?)\n(?:---|\.\.\.)\s*\n", re.S)
 A4_W, A4_H, MARGIN_X, MARGIN_Y = 210, 297, 20, 18
 
 
@@ -62,10 +64,13 @@ def pandoc(*args: str) -> None:
 
 
 def front_matter(text: str) -> dict[str, str]:
-    m = FRONT_RE.match(text)
-    if not m:
+    rows = text.splitlines()
+    if not rows or rows[0].strip() != "---":
         return {}
-    pairs = (line.split(":", 1) for line in m[1].splitlines() if ":" in line and not line.startswith((" ", "\t")))
+    end = next((i for i, line in enumerate(rows[1:], 1) if line.strip() in ("---", "...")), None)
+    if end is None:
+        return {}
+    pairs = (line.split(":", 1) for line in rows[1:end] if ":" in line and not line.startswith((" ", "\t")))
     return {k.strip(): v.strip().strip("'\"") for k, v in pairs}
 
 
@@ -179,7 +184,7 @@ def reference_docx(path: Path, t: dict[str, str]) -> Path:
     body, head, code = first_font(t["font-body"]), first_font(t["font-heading"]), first_font(t["font-code"])
     sizes = {"Normal": "size-body", "Body Text": "size-body", "First Paragraph": "size-body", "Compact": "size-body",
              "Title": "size-title", "Subtitle": "size-subtitle", "Author": "size-body", "Date": "size-body",
-             "Heading 1": "size-h1", "Heading 2": "size-h2", "Heading 3": "size-h3",
+             H1: "size-h1", H2: "size-h2", "Heading 3": "size-h3",
              "Image Caption": "size-caption", "Table Caption": "size-caption",
              "Source Code": "size-code-block", "Verbatim Char": "size-code"}
     for st in doc.styles:
@@ -195,7 +200,7 @@ def reference_docx(path: Path, t: dict[str, str]) -> Path:
             st.font.color.rgb = RGBColor.from_string(hexcolor(t["color-text"]))
         if st.name in ("Title", "Subtitle", "Author", "Date", "Image Caption"):
             st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        if st.name in ("Heading 1", "Heading 2"):
+        if st.name in (H1, H2):
             st.paragraph_format.page_break_before = True
         if st.name == "Image Caption":
             st.font.italic = True
@@ -307,7 +312,7 @@ def keep_h2_with_h1(doc) -> None:
     """a ## right under its # stays on the #'s page"""
     from docx.oxml.ns import qn
     for para in doc.paragraphs:
-        if para.style.name != "Heading 2":
+        if para.style.name != H2:
             continue
         prev = para._p.getprevious()
         while prev is not None and prev.tag in (qn("w:bookmarkStart"), qn("w:bookmarkEnd")):
@@ -346,6 +351,7 @@ def selftest() -> None:
     assert front_matter(doc) == {"title": "x", "version": "v1.2"}
     assert doc_version(doc, None) == "v1.2" and doc_version(doc, "v2.0") == "v2.0"
     assert doc_version("# no front matter\n", None) is None
+    assert front_matter("---\ntitle: x\n") == {} and front_matter("---\nversion: v2.0\n...\nbody") == {"version": "v2.0"}
     for bad in ("1.2", "v1", "v1.2.3", "V1.2"):
         try:
             doc_version("", bad)
@@ -362,6 +368,42 @@ def selftest() -> None:
     assert fill_columns('<table style="width:96%;">') == "<table>"
     assert fill_columns('<colgroup><col style="width: 40%" /><col style="width: 60%" /></colgroup>').count("40%") == 1
     print("selftest ok")
+
+
+def local_path(path: Path) -> Path:
+    """an input or output path must sit under the working directory or the installed skills"""
+    resolved = path.resolve()
+    if not any(resolved.is_relative_to(root) for root in (Path.cwd().resolve(), SKILLS)):
+        sys.exit(f"{path}: outside the working directory and the skills folder")
+    return resolved
+
+
+def output_name(args, src: Path, text: str) -> str:
+    try:
+        version = doc_version(text, args.doc_version)
+    except ValueError as err:
+        sys.exit(str(err))
+    if version and not in_revision_table(text, version):
+        print(f"warning: no revision-history row for {version}", file=sys.stderr)
+    return out_name(src.stem, args.prefix, version, None if args.no_date else dt.date.today())
+
+
+def build(src: Path, out_dir: Path, name: str, formats: set[str], css: tuple[Path, ...]) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        if formats & {"html", "pdf"}:
+            html = (out_dir if "html" in formats else work) / f"{name}.html"
+            build_html(src, html, css)
+            if "html" in formats:
+                print(html)
+            if "pdf" in formats:
+                pdf = out_dir / f"{name}.pdf"
+                build_pdf(html, pdf)
+                print(pdf)
+        if "docx" in formats:
+            docx = out_dir / f"{name}.docx"
+            build_docx(src, docx, work, tokens())
+            print(docx)
 
 
 def main() -> None:
@@ -383,37 +425,14 @@ def main() -> None:
 
     if not shutil.which("pandoc"):
         sys.exit("pandoc not found on PATH")
-    src = args.src.resolve()
+    src = local_path(args.src)
     formats = {f.strip() for f in args.formats.split(",") if f.strip()}
-    if not formats <= {"html", "pdf", "docx"}:
-        sys.exit(f"unknown format: {', '.join(formats - {'html', 'pdf', 'docx'})}")
-    out_dir = (args.out or src.parent).resolve()
+    if not formats <= FORMATS:
+        sys.exit(f"unknown format: {', '.join(formats - FORMATS)}")
+    out_dir = local_path(args.out or src.parent)
     out_dir.mkdir(parents=True, exist_ok=True)
-    text = src.read_text(encoding="utf-8")
-    try:
-        version = doc_version(text, args.doc_version)
-    except ValueError as err:
-        sys.exit(str(err))
-    if version and not in_revision_table(text, version):
-        print(f"warning: no revision-history row for {version}", file=sys.stderr)
-    name = out_name(src.stem, args.prefix, version, None if args.no_date else dt.date.today())
-    t = tokens()
-
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
-        if formats & {"html", "pdf"}:
-            html = (out_dir if "html" in formats else work) / f"{name}.html"
-            build_html(src, html, tuple(c.resolve() for c in args.css))
-            if "html" in formats:
-                print(html)
-            if "pdf" in formats:
-                pdf = out_dir / f"{name}.pdf"
-                build_pdf(html, pdf)
-                print(pdf)
-        if "docx" in formats:
-            docx = out_dir / f"{name}.docx"
-            build_docx(src, docx, work, t)
-            print(docx)
+    name = output_name(args, src, src.read_text(encoding="utf-8"))
+    build(src, out_dir, name, formats, tuple(local_path(c) for c in args.css))
 
 
 if __name__ == "__main__":
