@@ -97,11 +97,23 @@ def mark_html_rows(html: str) -> str:
     return pat.sub(lambda m: f'<tr class="{((m[2] or "") + " " + MARKS[m[4]]).strip()}">{m[3]}', html)
 
 
+def fill_columns(html: str) -> str:
+    """pandoc's grid-table col widths can sum under 100%; scale each colgroup to the full text width"""
+    def scale(group: re.Match) -> str:
+        widths = [float(w) for w in re.findall(r'width: ([\d.]+)%', group[0])]
+        total = sum(widths)
+        if not total or abs(total - 100) < 0.5:
+            return group[0]
+        it = iter(widths)
+        return re.sub(r'width: [\d.]+%', lambda _: f"width: {next(it) * 100 / total:.2f}%", group[0])
+    return re.sub(r"<colgroup>.*?</colgroup>", scale, html, flags=re.S)
+
+
 def build_html(src: Path, out: Path, extra_css: tuple[Path, ...] = ()) -> None:
     css = [arg for c in (CSS, *extra_css) for arg in ("--css", str(c))]
     pandoc(str(src), "-f", "markdown", "-t", "html5", "-s", "--embed-resources", *css,
            "--resource-path", str(src.parent), "-M", "lang=th", "-o", str(out))
-    out.write_text(mark_html_rows(out.read_text(encoding="utf-8")), encoding="utf-8")
+    out.write_text(fill_columns(mark_html_rows(out.read_text(encoding="utf-8"))), encoding="utf-8")
 
 
 def build_pdf(html: Path, out: Path) -> None:
@@ -344,6 +356,9 @@ def selftest() -> None:
     assert out_name("doc", "", "v1.2", day) == "doc v1.2 - Update 15122026"
     assert out_name("doc", "ACME", None, None) == "ACME_doc"
     assert mark_html_rows('<tr class="odd"><td>[+] a</td>') == '<tr class="odd added"><td>a</td>'
+    cols = '<colgroup><col style="width: 31%" /><col style="width: 62%" /></colgroup>'
+    assert fill_columns(cols) == '<colgroup><col style="width: 33.33%" /><col style="width: 66.67%" /></colgroup>'
+    assert fill_columns('<colgroup><col style="width: 40%" /><col style="width: 60%" /></colgroup>').count("40%") == 1
     print("selftest ok")
 
 
