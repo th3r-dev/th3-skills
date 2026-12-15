@@ -1,0 +1,21 @@
+{
+  "maker": "ทดสอบ นามสมมุติ",
+  "month_label": "สิงหาคม 2569 (7 - 8 ส.ค. 2569)",
+  "scope": "เฉพาะระบบตัวอย่าง A และ B",
+  "date": "09/08/2569",
+  "version": "v1.0",
+  "projects": [
+    {"code": "PA", "subtotal_label": "ระบบตัวอย่าง A (PA)"},
+    {"code": "PB", "subtotal_label": "ระบบตัวอย่าง B (PB)"}
+  ],
+  "days": [
+    {"date": "7 ส.ค. 2569", "date_iso": "2026-08-07", "rows": [
+      {"task": ["- ทดสอบ API ที่ Dev Environment", "- เตรียมแผน E2E Test"], "project": "PA",
+       "activity": "ทดสอบ", "manday": 6},
+      {"task": "- สรุปผล Defect", "project": "PB", "activity": "เอกสาร", "manday": 1.5, "estimated": true}
+    ]},
+    {"date": "8 ส.ค. 2569", "dow": "ส.", "rows": [
+      {"task": "- ประสานงานทีม", "project": "PA", "activity": "ประสานงาน", "manday": 0.25}
+    ]}
+  ]
+}

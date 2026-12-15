@@ -98,7 +98,7 @@ def mark_html_rows(html: str) -> str:
 
 
 def fill_columns(html: str) -> str:
-    """pandoc's grid-table col widths can sum under 100%; scale each colgroup to the full text width"""
+    """pandoc sizes a grid table under 100% (table style and col widths); make it span the full text width"""
     def scale(group: re.Match) -> str:
         widths = [float(w) for w in re.findall(r'width: ([\d.]+)%', group[0])]
         total = sum(widths)
@@ -106,6 +106,7 @@ def fill_columns(html: str) -> str:
             return group[0]
         it = iter(widths)
         return re.sub(r'width: [\d.]+%', lambda _: f"width: {next(it) * 100 / total:.2f}%", group[0])
+    html = re.sub(r'<table style="width:\s*[\d.]+%;?">', "<table>", html)
     return re.sub(r"<colgroup>.*?</colgroup>", scale, html, flags=re.S)
 
 
@@ -358,6 +359,7 @@ def selftest() -> None:
     assert mark_html_rows('<tr class="odd"><td>[+] a</td>') == '<tr class="odd added"><td>a</td>'
     cols = '<colgroup><col style="width: 31%" /><col style="width: 62%" /></colgroup>'
     assert fill_columns(cols) == '<colgroup><col style="width: 33.33%" /><col style="width: 66.67%" /></colgroup>'
+    assert fill_columns('<table style="width:96%;">') == "<table>"
     assert fill_columns('<colgroup><col style="width: 40%" /><col style="width: 60%" /></colgroup>').count("40%") == 1
     print("selftest ok")
 

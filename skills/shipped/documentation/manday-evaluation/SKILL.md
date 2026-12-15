@@ -67,6 +67,7 @@ A corrected timesheet gets a new version: bump `version` (`v1.0` → `v1.1`), ad
 uv run --no-project python $D/manday-evaluation/scripts/manday.py --selftest
 ```
 
+A finished build to compare against is in [`examples/august-2569/`](examples/august-2569/README.md).
 Open the PDF and check the following:
 
 - Each date cell spans exactly its day's rows.

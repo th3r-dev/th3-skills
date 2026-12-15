@@ -79,5 +79,6 @@ grep -nE '\*\*|__' work/mom/mom-<yyyymmdd>.md          # must print nothing
 grep -n 'ต้องยืนยัน' work/mom/mom-<yyyymmdd>.md         # each hit is named in the hand-over line
 ```
 
+A finished build to compare against is in [`examples/progress-sync/`](examples/progress-sync/README.md).
 Then open the PDF. The header and revision table are on page 1, every name matches the sources, every
 quote is in the transcript, and the version in the file name matches the last revision row.

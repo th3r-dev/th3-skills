@@ -101,7 +101,8 @@ The Markdown is pandoc Markdown:
 - `![caption](img.png)` gives a captioned figure.
 - A first cell that starts with `[+]`, `[~]` or `[-]` marks the row as added, edited or removed.
 
-`references/example.md` exercises all of it. Build it once to check the setup.
+`references/example.md` exercises all of it. Build it once to check the setup. The build it should
+match, with pages and checks, is in [`examples/api-spec/`](examples/api-spec/README.md).
 
 File names follow `[<PREFIX>_]<name> <vN.n> - Update <ddmmyyyy>.<ext>`, so a folder groups documents by
 topic, each version keeps its own file, and a rebuild of the same version on the same day replaces it.
