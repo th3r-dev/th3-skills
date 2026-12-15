@@ -123,11 +123,11 @@ SKILLS = {
         ["a game you can play,", "and the next feature named"]),
     "containers": (
         ["Containers, set up,", "small and audited."],
-        ["Four sub-skills: setup, images,", "security-audit, podman."],
+        ["Five sub-skills: setup, images,", "security-audit, server, podman."],
         [("setup", "doctor.py: what is installed"), ("images", "multi-stage, pinned, non-root"),
-         ("audit", "build file, CVEs, secrets"), ("runtime", "caps, mounts, user checked"),
+         ("audit", "build file, CVEs, secrets"), ("server", "quadlet or compose, linted"),
          ("podman", "the disk space back")],
-        ["an image that passes audit.py", "and a findings table"]),
+        ["an audited image, running", "as a stack that survives a reboot"]),
 }
 
 
