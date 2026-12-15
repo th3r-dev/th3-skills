@@ -256,7 +256,7 @@ def selftest():
         (root / "src" / "features" / "ImportAlert.tsx").write_text(swal, encoding="utf-8")
         (root / "src" / "components").mkdir(parents=True)
         (root / "src" / "components" / "AppAlert.tsx").write_text("export const show = () => Swal.fire({icon: 'error'})\n", encoding="utf-8")
-        (root / ".storybook").mkdir()
+        (root / STORYBOOK).mkdir()
         (root / ".storybook" / "preview.ts").write_text("export default {}", encoding="utf-8")
         (root / "src" / "page.tsx").write_text("import {show} from './components/AppAlert'\nshow()\n", encoding="utf-8")
         (root / "src" / "_variables.scss").write_text("$primary: #123;\n:root { --brand: #fff; --gap: 4px; }\nbody { font-family: 'Sarabun', sans-serif; }\n", encoding="utf-8")
@@ -278,7 +278,7 @@ def selftest():
         empty.mkdir()
         assert "no design config" in to_toon(str(empty), ["alert"], scan(empty, ["alert"]))
         assert inside_cwd(Path.cwd()) == Path.cwd().resolve() and inside_cwd("/") in (None, Path("/"))
-        assert main(["/", "--out", "/tmp/x"]) == 1 or Path.cwd().resolve() == Path("/")
+        assert main(["/", "--out", str(Path(d) / "out")]) == 1 or Path.cwd().resolve() == Path("/")
     print("selftest ok")
 
 
