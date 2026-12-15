@@ -3,12 +3,19 @@
 # requires-python = ">=3.10"
 # dependencies = ["python-docx>=1.1", "playwright>=1.40"]
 # ///
-"""Markdown -> house-style PDF + DOCX (and HTML on request), all styled from assets/theme.css.
+"""Markdown -> house-style PDF (DOCX and HTML on request), all styled from assets/theme.css.
 
-    uv run scripts/build_doc.py doc.md                      # -> "doc - Update <ddmmyyyy>.pdf" + ".docx" beside doc.md
+    uv run scripts/build_doc.py doc.md                      # -> "doc v1.2 - Update <ddmmyyyy>.pdf" beside doc.md
+    uv run scripts/build_doc.py doc.md --formats pdf,docx   # add the editable Word copy
     uv run scripts/build_doc.py doc.md --prefix ACME --out dist --formats html,pdf,docx
-    uv run scripts/build_doc.py doc.md --no-date            # -> "doc.pdf" + "doc.docx"
+    uv run scripts/build_doc.py doc.md --no-date            # -> "doc v1.2.pdf"
+    uv run scripts/build_doc.py doc.md --version v2.0       # overrides front-matter `version`
     uv run scripts/build_doc.py doc.md --css layout.css     # extra stylesheet after the theme (HTML/PDF)
+    uv run scripts/build_doc.py --selftest
+
+The version comes from front-matter `version: vN.n` (or --version) and goes into the file name; the build
+warns when the revision-history table has no row for it. Every `#` and `##` heading starts a new page,
+except a `##` that directly follows its `#`.
 
 Needs pandoc on PATH. PDF needs Chromium for playwright once: `uv run --with playwright playwright install chromium`.
 
@@ -28,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "assets" / "theme.css"
 MARKS = {"+": "added", "~": "edited", "-": "removed"}
 MARK_RE = re.compile(r"^\[([+~-])\]\s*")
+VERSION_RE = re.compile(r"^v\d+\.\d+$")
+FRONT_RE = re.compile(r"\A---\s*\n(.*?)\n(?:---|\.\.\.)\s*\n", re.S)
 A4_W, A4_H, MARGIN_X, MARGIN_Y = 210, 297, 20, 18
 
 
@@ -50,6 +59,36 @@ def hexcolor(value: str) -> str:
 def pandoc(*args: str) -> None:
     subprocess.run(["pandoc", "--columns=1", "--syntax-highlighting=none", *args], check=True)
 
+
+
+def front_matter(text: str) -> dict[str, str]:
+    m = FRONT_RE.match(text)
+    if not m:
+        return {}
+    pairs = (line.split(":", 1) for line in m[1].splitlines() if ":" in line and not line.startswith((" ", "\t")))
+    return {k.strip(): v.strip().strip("'\"") for k, v in pairs}
+
+
+def doc_version(text: str, override: str | None) -> str | None:
+    version = override or front_matter(text).get("version")
+    if version is None:
+        return None
+    if not VERSION_RE.match(version):
+        raise ValueError(f"version {version!r} is not vN.n, e.g. v1.0 or v2.3")
+    return version
+
+
+def in_revision_table(text: str, version: str) -> bool:
+    return bool(re.search(rf"^\|\s*(\[[+~-]\]\s*)?{re.escape(version)}\s*\|", text, re.M))
+
+
+def out_name(stem: str, prefix: str, version: str | None, today: dt.date | None) -> str:
+    name = (f"{prefix}_" if prefix else "") + stem
+    if version:
+        name += f" {version}"
+    if today:
+        name += f" - Update {today:%d%m%Y}"
+    return name
 
 
 def mark_html_rows(html: str) -> str:
@@ -143,7 +182,7 @@ def reference_docx(path: Path, t: dict[str, str]) -> Path:
             st.font.color.rgb = RGBColor.from_string(hexcolor(t["color-text"]))
         if st.name in ("Title", "Subtitle", "Author", "Date", "Image Caption"):
             st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        if st.name == "Heading 1":
+        if st.name in ("Heading 1", "Heading 2"):
             st.paragraph_format.page_break_before = True
         if st.name == "Image Caption":
             st.font.italic = True
@@ -251,6 +290,19 @@ def box_code_style(style, t: dict[str, str]) -> None:
     ppr.insert(at, border)
 
 
+def keep_h2_with_h1(doc) -> None:
+    """a ## right under its # stays on the #'s page"""
+    from docx.oxml.ns import qn
+    for para in doc.paragraphs:
+        if para.style.name != "Heading 2":
+            continue
+        prev = para._p.getprevious()
+        while prev is not None and prev.tag in (qn("w:bookmarkStart"), qn("w:bookmarkEnd")):
+            prev = prev.getprevious()
+        if prev is not None and prev.tag == qn("w:p") and prev.xpath("string(./w:pPr/w:pStyle/@w:val)") == "Heading1":
+            para.paragraph_format.page_break_before = False
+
+
 def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
     from docx import Document
     from docx.shared import Mm, Pt
@@ -259,6 +311,7 @@ def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
            "--resource-path", str(src.parent), "-M", "lang=th", "-o", str(out))
     doc = Document(str(out))
     style_tables(doc, t)
+    keep_h2_with_h1(doc)
     code_size = Pt(pt(t["size-code-block"]))
     for para in doc.paragraphs:
         if para.style.name == "Source Code":
@@ -275,16 +328,41 @@ def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
     doc.save(str(out))
 
 
+def selftest() -> None:
+    doc = "---\ntitle: x\nversion: v1.2\n---\n\n| Version | d |\n|---|---|\n| [~] v1.2 | y |\n"
+    assert front_matter(doc) == {"title": "x", "version": "v1.2"}
+    assert doc_version(doc, None) == "v1.2" and doc_version(doc, "v2.0") == "v2.0"
+    assert doc_version("# no front matter\n", None) is None
+    for bad in ("1.2", "v1", "v1.2.3", "V1.2"):
+        try:
+            doc_version("", bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+    assert in_revision_table(doc, "v1.2") and not in_revision_table(doc, "v1.3")
+    day = dt.date(2026, 12, 15)
+    assert out_name("doc", "", "v1.2", day) == "doc v1.2 - Update 15122026"
+    assert out_name("doc", "ACME", None, None) == "ACME_doc"
+    assert mark_html_rows('<tr class="odd"><td>[+] a</td>') == '<tr class="odd added"><td>a</td>'
+    print("selftest ok")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("src", type=Path, help="Markdown source (front matter: title, subtitle, author, date)")
+    ap.add_argument("src", type=Path, nargs="?", help="Markdown source (front matter: title, subtitle, author, date, version)")
     ap.add_argument("--out", type=Path, help="output folder (default: beside the source)")
     ap.add_argument("--prefix", default="", help="file-name prefix, e.g. a client or system code")
     ap.add_argument("--no-date", action="store_true", help='omit " - Update <ddmmyyyy>" from the file name')
-    ap.add_argument("--formats", default="pdf,docx", help="comma list of html, pdf, docx")
+    ap.add_argument("--formats", default="pdf", help="comma list of html, pdf, docx (default: pdf; add docx only when asked)")
+    ap.add_argument("--version", dest="doc_version", help="document version vN.n, overrides front-matter `version`")
+    ap.add_argument("--selftest", action="store_true", help="check the version and file-name logic, then exit")
     ap.add_argument("--css", type=Path, action="append", default=[],
                     help="extra stylesheet loaded after theme.css, repeatable (HTML/PDF only)")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if args.src is None:
+        ap.error("src is required")
 
     if not shutil.which("pandoc"):
         sys.exit("pandoc not found on PATH")
@@ -294,9 +372,14 @@ def main() -> None:
         sys.exit(f"unknown format: {', '.join(formats - {'html', 'pdf', 'docx'})}")
     out_dir = (args.out or src.parent).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    name = (f"{args.prefix}_" if args.prefix else "") + src.stem
-    if not args.no_date:
-        name += f" - Update {dt.date.today():%d%m%Y}"
+    text = src.read_text(encoding="utf-8")
+    try:
+        version = doc_version(text, args.doc_version)
+    except ValueError as err:
+        sys.exit(str(err))
+    if version and not in_revision_table(text, version):
+        print(f"warning: no revision-history row for {version}", file=sys.stderr)
+    name = out_name(src.stem, args.prefix, version, None if args.no_date else dt.date.today())
     t = tokens()
 
     with tempfile.TemporaryDirectory() as tmp:
