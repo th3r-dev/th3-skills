@@ -21,7 +21,7 @@ description: >-
 
 | When the work is… | Read | Scripts |
 |---|---|---|
-| build a page, screen or component from a short prompt ("create a login page", "make a settings screen", "ทำหน้า login") | [`core/SKILL.md`](core/SKILL.md#build-from-a-short-prompt) | `core/scripts/glance.py` (page bench), `core/scripts/seed.py` |
+| build a page, screen or component from a short prompt ("create a login page", "make a settings screen", "ทำหน้า login") | [`core/SKILL.md`](core/SKILL.md#build-from-a-short-prompt) | `core/scripts/inventory.py` (what the project has), `core/scripts/glance.py` (page bench), `core/scripts/seed.py` |
 | "review this design", "looks generic", design principles, UI copy, reference-first variants, a cook loop, a cutaway | [`core/SKILL.md`](core/SKILL.md) | `core/cutaway/check_page.mjs`, `core/assets/hero.py` |
 | a figma.com/design URL, "flow beside the screen", capture a page into Figma, screens lacking a flow | [`flow/SKILL.md`](flow/SKILL.md) + [`flow/README.md`](flow/README.md) Part 3 | `flow/scripts/*.py` (bridge, capture, flow_review) |
 | a banner, cover, header, social preview, hero image, ad, "which size for X" | [`banner-design/SKILL.md`](banner-design/SKILL.md) | `banner-design/scripts/banner.py` (spec → SVG), `banner-design/scripts/bench.py` (export + checks), `banner-design/scripts/review.ts` (Bun review board: plan → artwork → reference → final) |
@@ -33,6 +33,10 @@ them, and their checks feed the same score. A Roblox game's interface applies th
 
 ## Rules every sub-skill keeps
 
+- **Inventory before any pixel.** In an existing project, run `core/scripts/inventory.py` first (and
+  the three-agent swarm in [workflow.md § 2](core/references/workflow.md#2-inventory) on a large
+  one). A redesign starts from the project's own wrapper, theme, tokens and sibling screens; a
+  variant that ignores them is not a variant.
 - **The product's own system first.** Its components, tokens, fonts, brand and terms win over any
   default here. Report gaps instead of restyling over them.
 - **See first.** A glance shows what it is, its state and the next press, before any word is read;

@@ -21,6 +21,7 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 | When the work is… | Route to |
 |---|---|
 | Build / prove an idea, plan then build, "is this feasible", a PoC, spec-driven work (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
+| Write or change code inside an existing project: flow first, data-driven, no hardcoded values, no comments | [`flow-coder`](../software-engineer/flow-coder/SKILL.md) |
 | A screen, page, component, flow, UI copy, a banner, a game thumbnail or key art | [`design`](../design/SKILL.md) |
 | Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../software-engineer/qa/SKILL.md) |
 | ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../software-engineer/devops/SKILL.md) |
@@ -41,3 +42,5 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 3. **Default to `plans`** whenever something is getting built or proven and no single row is obviously it — `plans` sets up the team (via `agent-kit`), cleans the requirement (with `design`), builds cheap and fast (`qa` + `devops`), and ships.
 4. **Open that skill's SKILL.md and follow it.** This front door only routes; the owning skill does the work.
 5. If nothing fits, say so and proceed without a skill — don't force one.
+
+Whatever the route, code follows the software-engineer rules: no comments, Python through uv.

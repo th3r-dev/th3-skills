@@ -39,7 +39,9 @@ document, `documentation-doc-style` renders it.
 - **No comments in code.** Names and structure carry the meaning; the why goes in the commit message,
   the PR or the SKILL.md. Only what a tool needs stays: shebang, encoding line, the PEP 723 `# /// script`
   block, lint and type pragmas (`noqa`, `type:`, `pragma:`, `eslint-disable`, `shellcheck`). Docstrings
-  are documentation, not comments. Check with [`scripts/no_comments.py`](scripts/no_comments.py).
+  are documentation, not comments. Check with [`scripts/no_comments.py`](scripts/no_comments.py); the plugin
+  runs it as a PostToolUse hook on every Write/Edit, subagents included (a `.allow-comments` file in
+  the project root turns it off). An Agent brief for code work states the rule: the agent never reads this file.
 - **Python runs through uv**: `uv run --no-project python <script>`, or `uv run --script` for a PEP 723
   script. Never a bare `python` or `pip install` into the system interpreter.
 - **Ground every fact in the source**: the ticket, the command output, the PR. Never invent a number.

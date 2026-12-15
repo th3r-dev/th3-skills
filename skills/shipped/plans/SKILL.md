@@ -35,6 +35,8 @@ Phase 0 drops into the project.
 - **Cheap and fast is the default.** Any fan-out (the step-2.2 council, parallel workers) follows
   agent-kit `cost` + `prompt-cache`: the cheapest tier that finishes, a checkable finish line, a shared cached prefix.
 - **A `--selftest` on anything stateful**, so a phase can prove itself without a full run.
+- **No comments in code**, the [software-engineer rule](../software-engineer/SKILL.md#rules-every-sub-skill-keeps):
+  names carry the meaning, the why goes in the commit or the PR. Every worker brief states it.
 - **No PR without a green build.** Phase 3 runs only after Phase 2's tests pass.
 
 Background and the skills this pipeline is built on: [`references/best-practices.md`](references/best-practices.md).

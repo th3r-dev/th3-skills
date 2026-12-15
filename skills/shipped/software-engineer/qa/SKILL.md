@@ -32,6 +32,7 @@ still reproducible. security-team runs only when the user calls it.
 
 ## Rules every sub-skill keeps
 
+- **No comments in code** ([the group rule](../SKILL.md#rules-every-sub-skill-keeps)); the plugin's PostToolUse hook blocks a Write or Edit that adds one.
 - **A person signs in; the agent never types a password into a login form.** Sessions are
   reused from a signed-in CDP Chrome or a saved Playwright storage state outside the repo.
 - **Read-only on production.** Click only filters, query buttons, export buttons and queue
