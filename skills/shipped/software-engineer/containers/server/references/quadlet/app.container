@@ -1,0 +1,25 @@
+[Unit]
+Description=The app
+Requires=db.service
+After=db.service
+
+[Container]
+ContainerName=app
+Image=ghcr.io/example/app:1.0.0
+Network=stack.network
+Secret=db-password
+Environment=DATABASE_HOST=db DATABASE_USER=app DATABASE_PASSWORD_FILE=/run/secrets/db-password
+HealthCmd=wget -qO- http://127.0.0.1:8000/healthz
+HealthInterval=15s
+Notify=healthy
+AutoUpdate=registry
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+
+[Service]
+Restart=always
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

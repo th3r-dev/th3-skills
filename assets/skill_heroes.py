@@ -89,8 +89,8 @@ SKILLS = {
         ["CVSS 10.0, real priority low:", "not reachable from your app"]),
     "devops": (
         ["Infra changes,", "in a fixed order."],
-        ["Three sub-skills: change,", "release-scope, network-diagram."],
-        [("Triage", "what broke, and its SEV level"), ("Investigate", "read-only first"),
+        ["change, server-setup, release-scope,", "network and system diagrams."],
+        [("Harden", "a fresh server, audited"), ("Investigate", "read-only first"),
          ("Plan", "steps and rollback, approved"), ("Change", "one step at a time"),
          ("Verify", "the same command as before"), ("Report", "before, steps, after, rollback")],
         ["a change record with", "its SEV level and timeline"]),
@@ -123,11 +123,11 @@ SKILLS = {
         ["a game you can play,", "and the next feature named"]),
     "containers": (
         ["Containers, set up,", "small and audited."],
-        ["Four sub-skills: setup, images,", "security-audit, podman."],
+        ["Five sub-skills: setup, images,", "security-audit, server, podman."],
         [("setup", "doctor.py: what is installed"), ("images", "multi-stage, pinned, non-root"),
-         ("audit", "build file, CVEs, secrets"), ("runtime", "caps, mounts, user checked"),
+         ("audit", "build file, CVEs, secrets"), ("server", "quadlet or compose, linted"),
          ("podman", "the disk space back")],
-        ["an image that passes audit.py", "and a findings table"]),
+        ["an audited image, running", "as a stack that survives a reboot"]),
 }
 
 

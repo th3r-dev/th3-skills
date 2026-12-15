@@ -39,3 +39,4 @@ jobs:
           uv run --no-build --locked --no-project python podman/scripts/reclaim.py --help > /dev/null
           uv run --no-build --locked --no-project python setup/scripts/doctor.py --selftest
           uv run --no-build --locked --no-project python security-audit/scripts/audit.py --selftest
+          uv run --no-build --locked --no-project python server/scripts/stack_lint.py --selftest

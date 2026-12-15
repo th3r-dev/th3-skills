@@ -1,0 +1,25 @@
+[Unit]
+Description=Caddy reverse proxy with automatic TLS
+Requires=app.service
+After=app.service
+
+[Container]
+ContainerName=caddy
+Image=docker.io/library/caddy:2.10-alpine
+Network=stack.network
+PublishPort=80:80
+PublishPort=443:443
+PublishPort=443:443/udp
+Volume=%h/stack/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+Volume=caddy-data.volume:/data
+HealthCmd=wget -qO- http://127.0.0.1:2019/config/
+HealthInterval=30s
+Notify=healthy
+AutoUpdate=registry
+
+[Service]
+Restart=always
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target
