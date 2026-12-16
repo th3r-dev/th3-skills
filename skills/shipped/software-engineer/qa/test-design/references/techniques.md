@@ -10,7 +10,7 @@
 | R4 | valid transition: any legal move (R2 or R3) |
 | R5 | invalid transition: an illegal move the system must block; always a negative case |
 
-## IDs (auto-increment, never skipped, never reused)
+## IDs (auto-increment, never skipped, never reused inside one feature file)
 
 | ID | Shape |
 |---|---|
@@ -21,8 +21,15 @@
 | Test scenario | `TSI-001`…`TSI-999` |
 | Test case | `TS_001`…`TS_999` |
 
-Every TR has one From and one To state; every TSI maps to one TR or one DT; every TS_ maps to one TSI.
-Two transitions never share From + Event + Guard unless they lead to different states.
+ST, TR, C and DT ids are scoped to the feature file. TS_, TSI and question ids are unique across
+the whole design, so a defect or a question that spans two features is listed in each file with that
+file's ids.
+
+Every TR has one From and one To state. A scenario (TSI) is one path; each case (TS_) belongs to one
+TSI and may cover several ids on that path (`TR-01;DT-01`). Two transitions never share From + Event +
+Guard + To; the same event and guard leading to a different state is a decision, not a duplicate.
+When an actor decides who may move a record, list `actors` and name the actor on each transition, so
+"staff may, owner must" rules are checked instead of living in a guard's free text.
 
 ## Clarification gates (ask before designing; all in one message)
 
@@ -30,11 +37,12 @@ Two transitions never share From + Event + Guard unless they lead to different s
 |---|---|---|
 | AC1 | a decision point is ambiguous | "What decides between X and Y?" |
 | AC2 | a condition's values are unclear | "Which values can C take, and what are the edges?" |
-| AC3 | a combination looks impossible | "Can C1=yes and C2=no happen? If not, why?" (kept in the table, greyed, not counted) |
+| AC3 | a combination looks impossible | "Can C1=yes and C2=no happen? If not, why?" (kept in `rules` with outcome `impossible`: greyed, needs no case) |
 | AC4 | a state has no clear entry or exit | "How does a record reach / leave this state?" |
 | AC5 | a loop is possible | "Is looping allowed? Bounded or single-cycle?" |
 | AC6 | a terminal state's behaviour is unclear | "After this state, can anyone act on the record?" |
 | AC7 | the rule's owner is unclear | "Who decides this: our team, the customer or the regulator?" |
+| AC8 | the sources contradict each other | "The notes say X and also Y; which holds?" (status `blocker`: nothing downstream is designed as settled) |
 
 ## State types
 
