@@ -11,7 +11,9 @@
 
 A row is one step: step, title, kind (feature|setup|teardown|hygiene, default feature), claim, status,
 expected, actual, screenshot, data (several paths split by ';'). <run>/seen.csv (step,screenshot,seen)
-holds what a reader saw in each screenshot, "yes: ..." or "no: ...", written without reading `actual`.
+holds what a reader saw in each screenshot, "yes: ...", "no: ..." or "card: ..." (a page drawn from text or
+data, not the app's own screen), written without reading `actual`. A screenshot is a capture of the app:
+a card in the screenshot column, or a screenshot path under cards/, fails; a card belongs in `data`.
 Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
 """
 from __future__ import annotations
@@ -31,6 +33,7 @@ TOOL_ONLY = re.compile(
     r"|\bcommitted\b|no errors?\b|ran (ok|successfully)|script (passe[sd]|succeed)",
     re.I,
 )
+CARD_DIR = "cards"
 QUOTED = re.compile(r"'([^']{2,})'|\"([^\"]{2,})\"|“([^”]{2,})”")
 
 
@@ -134,7 +137,11 @@ def readback(step: str, shots: list[str], seen: dict) -> tuple[list[str], list[s
     fails, open_ = [], []
     for p in shots:
         said = seen.get((step, p))
-        if said is None:
+        if CARD_DIR in Path(p).parts:
+            fails.append(f"{p} is a rendered card in the screenshot column: list it in data, keep the capture as the screenshot")
+        elif said is not None and said.lower().startswith("card"):
+            fails.append(f"{p} is a rendered card, not a capture of the app: {said}")
+        elif said is None:
             open_.append(f"{p} not read back against Expected (seen.csv)")
         elif not said.lower().startswith("yes"):
             fails.append(f"{p} does not show it: {said}")
@@ -204,15 +211,20 @@ def selftest() -> int:
         run = Path(tmp)
         (run / "01.png").write_bytes(b"png")
         (run / "02.png").write_bytes(b"png")
+        (run / CARD_DIR).mkdir()
+        (run / CARD_DIR / "06.png").write_bytes(b"png")
         (run / RESULTS_TOON).write_text(
-            "[5]:\n"
+            "[7]:\n"
             "  - step: 1\n    title: create\n    status: PASS\n    expected: \"the request's own assert {} blocks pass\"\n"
             "    actual: HTTP 201\n    data: 01.json\n"
             "  - step: 2\n    title: label\n    claim: A\n    status: PASS\n"
             "    expected: \"the row reads 'Cancelled by API'\"\n    actual: \"row 1: Cancelled by API\"\n    screenshot: 01.png\n"
             "  - step: 3\n    title: list\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"\"\n    screenshot: 02.png\n"
             "  - step: 4\n    kind: setup\n    title: extend key\n    status: PASS\n    expected: APPLY committed\n    actual: committed\n"
-            "  - step: 5\n    title: shown\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: 02.png\n",
+            "  - step: 5\n    title: shown\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: 02.png\n"
+            "  - step: 6\n    title: carded\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: cards/06.png\n"
+            "  - step: 7\n    title: drawn\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n"
+            "    screenshot: 01.png\n    data: cards/06.png\n",
             encoding="utf-8",
         )
         verdict, out, notes = verify(run, ["A", "B"])
@@ -225,11 +237,14 @@ def selftest() -> int:
         assert by["4"]["verdict"] == "PASS", by["4"]
         assert any("claim not proven" in n and n.endswith(": B") for n in notes), notes
         (run / "seen.csv").write_text("step,screenshot,seen\n2,01.png,yes: row reads Cancelled by API\n"
-                                      "5,02.png,no: loading skeleton\n", encoding="utf-8")
+                                      "5,02.png,no: loading skeleton\n"
+                                      "6,cards/06.png,yes: 3 rows\n7,01.png,card: text lines on a white page\n", encoding="utf-8")
         _, out, _ = verify(run, [])
         by = {o["step"]: o for o in out}
         assert by["2"]["verdict"] == "PASS", by["2"]
         assert by["5"]["verdict"] == "FAIL" and "loading skeleton" in by["5"]["why"][0], by["5"]
+        assert by["6"]["verdict"] == "FAIL" and "screenshot column" in by["6"]["why"][0], by["6"]
+        assert by["7"]["verdict"] == "FAIL" and "not a capture" in by["7"]["why"][0], by["7"]
         assert "FAIL" in report(*verify(run, []))
     print("selftest ok")
     return 0

@@ -44,7 +44,8 @@ still reproducible. security-team runs only when the user calls it.
   validated, never submitted.
 - **Evidence over claims.** Every PASS shows what the feature does, not that a tool ran, and
   passes `evidence/scripts/verify_evidence.py` before it goes on a ticket. It carries a screenshot read back against its Expected and a parsed file or a response
-  body; every FAIL carries the cause (`run.json` → `net`, the validate body, the DB row). An
+  body. A screenshot is a capture of the app, never a card drawn from data and never overwritten;
+  a drawn card goes in `cards/` as data beside the capture; every FAIL carries the cause (`run.json` → `net`, the validate body, the DB row). An
   empty table is not a pass without a row count on screen.
 - **Draft, show, then post.** Nothing lands on a ticket or a shared sheet before the owner has
   read the draft (`ticket-report.md`, `plan.json`).
