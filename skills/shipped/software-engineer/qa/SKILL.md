@@ -2,13 +2,15 @@
 name: software-engineer-qa
 description: >-
   QA toolkit for web portals, built from a Thai-government integration project and generalised:
-  (1) answer-review — review the prepared answers in a meeting Q&A sheet through four lenses
+  (0) test-design — onboard on the business per feature, design cases with condition / decision /
+  state-transition tables, find what no case covers and why past defects got through; (1) answer-review — review the prepared answers in a meeting Q&A sheet through four lenses
   (business · program · data · operation) and write one Remark per row; (2) evidence — every
   claim from the ticket shown as a case whose Expected is what the feature shows, screenshots read
   back, verify_evidence.py fails tool-only proof; ships the export-button walk and its .xlsx report; (3) excel-import — design, preflight, run and
   verify a test set for an Excel-template import (validate → submit → database); (4)
   ticket-report — post a QA / retest result on a Jira ticket in the team format with screenshots
-  inline. Use WHENEVER the work is test evidence, a QA report, test case design for an import,
+  inline. Use WHENEVER the work is test case design, a decision table, a state transition, a test gap or
+  escaped-bug root cause, test evidence, a QA report, test case design for an import,
   a pre-meeting answer review, "ทดสอบ", "หลักฐานการทดสอบ", "test report", "ลงผลเทสในตั๋ว", or
   "review the Q&A before the meeting". Read the sub-skill's SKILL.md before acting.
 ---
@@ -17,12 +19,14 @@ description: >-
 
 | When the work is… | Read | Scripts |
 |---|---|---|
+| "design test cases for feature X", "decision table", "state transition", "what did our cases miss", "ทำไมบัคนี้หลุด" | [`test-design/SKILL.md`](test-design/SKILL.md) + [`references/techniques.md`](test-design/references/techniques.md) | `test-design/scripts/coverage.py` (gaps · root cause · `--selftest`) |
 | "are these prepared answers safe to say in the meeting", "review the Q&A tab", "ลง remark ให้ Q&A" | [`answer-review/SKILL.md`](answer-review/SKILL.md) + one lens per agent under [`answer-review/lenses/`](answer-review/lenses/) | `answer-review/scripts/qa.py` (`pull` · `merge` · `selfcheck`) |
 | "show feature A works", "is this evidence enough", "review this run", "test the Export Excel/PDF/CSV buttons", "ทดสอบปุ่ม Export" | [`evidence/SKILL.md`](evidence/SKILL.md) | `evidence/scripts/verify_evidence.py` (claims vs evidence) · `collect_export.py` (CDP walk) · `make_qa_report.py` (xlsx) |
 | "test the xlsx import", "test cases for the import template", "are all dropdown values usable" | [`excel-import/SKILL.md`](excel-import/SKILL.md) + [`references/test-design.md`](excel-import/references/test-design.md) | `excel-import/scripts/run_web.py` (login · run · report) with a project `adapter.py` (contract: `adapter_example.py`) |
 | "post the test result on PROJ-123", "retest done, log it on Jira", "รายงานผลเทสลงตั๋ว" | [`ticket-report/SKILL.md`](ticket-report/SKILL.md) + [`references/format.md`](ticket-report/references/format.md) | `ticket-report/scripts/ticket_report.py` (`draft` · `post` · `--selftest`) |
 
-They chain: `evidence` and a page-timing run produce the evidence folder that
+They chain: `test-design` writes each case with an observable Expected, which the evidence run is
+checked against ([`evidence`](evidence/SKILL.md) `verify_evidence.py`). `evidence` and a page-timing run produce the evidence folder that
 `ticket-report` drafts from (`steps.csv` / `results.json` → one case); `excel-import`'s
 `report.xlsx` and screenshots become a ticket's `cases.json` evidence.
 
