@@ -39,4 +39,4 @@ jobs:
           uv run --no-project python answer-review/scripts/qa.py selfcheck
           uv run --no-project python excel-import/scripts/run_web.py selftest
           uv run --no-project python ticket-report/scripts/ticket_report.py --selftest
-          uv run --no-project python evidence/scripts/verify_evidence.py --selftest
+          uv run --no-build --locked --no-project python evidence/scripts/verify_evidence.py --selftest

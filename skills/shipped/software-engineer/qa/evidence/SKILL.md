@@ -40,8 +40,10 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    [`ticket-report`](../ticket-report/SKILL.md). FAIL → fix the collection (selector, wait, date range,
    link) and re-run that step; a real app bug stays FAIL with its evidence.
 
-**Reviewing someone else's run is read-only.** Point `--out` outside the run folder, write `seen.csv`
-there too only when the run is yours, and change nothing in the source session or its environment.
+**Reviewing someone else's run is read-only.** The verifier reads and writes only inside the folder
+it runs from, so run it from a parent that holds both the run and a folder of your own, point `--out`
+there, write `seen.csv` into the run only when the run is yours, and change nothing in the source
+session or its environment.
 
 ## Results contract (what the verifier reads)
 

@@ -12,7 +12,7 @@
 A row is one step: step, title, kind (feature|setup|teardown|hygiene, default feature), claim, status,
 expected, actual, screenshot, data (several paths split by ';'). <run>/seen.csv (step,screenshot,seen)
 holds what a reader saw in each screenshot, "yes: ..." or "no: ...", written without reading `actual`.
-Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
+Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 
 KINDS = ("feature", "setup", "teardown", "hygiene")
+RESULTS_TOON, RESULTS_CSV = "results.toon", "results.csv"
 TOOL_ONLY = re.compile(
     r"assert|tests?\s*\{\s*\}|tests? (block|pass)|\b[1-5]xx\b|^\s*(http\s*)?[1-5]\d\d\s*$|exit\s*(code\s*)?0\b"
     r"|\bcommitted\b|no errors?\b|ran (ok|successfully)|script (passe[sd]|succeed)",
@@ -70,14 +71,15 @@ def read_export_index(run: Path) -> list[dict]:
 
 
 def load_rows(run: Path) -> list[dict]:
-    if (run / "results.toon").exists():
-        return parse_toon((run / "results.toon").read_text(encoding="utf-8"))
-    if (run / "results.csv").exists():
-        with open(run / "results.csv", encoding="utf-8-sig") as fh:
+    toon, table = run / RESULTS_TOON, run / RESULTS_CSV
+    if toon.exists():
+        return parse_toon(toon.read_text(encoding="utf-8"))
+    if table.exists():
+        with open(table, encoding="utf-8-sig") as fh:
             return list(csv.DictReader(fh))
     if (run / "evidence" / "index.csv").exists():
         return read_export_index(run)
-    raise SystemExit(f"no results.toon, results.csv or evidence/index.csv in {run}")
+    raise SystemExit(f"no {RESULTS_TOON}, {RESULTS_CSV} or evidence/index.csv in {run}")
 
 
 def load_seen(run: Path) -> dict[tuple[str, str], str]:
@@ -92,40 +94,67 @@ def paths(v) -> list[str]:
     return [s.strip() for s in str(v or "").split(";") if s.strip()]
 
 
-def check(row: dict, run: Path, seen: dict) -> tuple[str, list[str]]:
-    step = str(row.get("step", "")).strip()
-    kind = (row.get("kind") or "feature").strip().lower()
-    expected = str(row.get("expected") or "").strip()
-    actual = str(row.get("actual") or "").strip()
+def basic_fails(row: dict, kind: str, actual: str) -> list[str]:
+    fails = []
     status = str(row.get("status") or "").strip().upper()
-    fails, open_ = [], []
     if kind not in KINDS:
         fails.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
     if status != "PASS":
         fails.append(f"status is {status or 'empty'}")
     if not actual:
         fails.append("Actual is empty")
-    shots, data = paths(row.get("screenshot")), paths(row.get("data"))
-    for p in shots + data:
-        if not (run / p).exists():
+    return fails
+
+
+def link_fails(run: Path, links: list[str]) -> list[str]:
+    fails = []
+    for p in links:
+        full = (run / p).resolve()
+        if not full.is_relative_to(run.resolve()):
+            fails.append(f"{p} points outside the run")
+        elif not full.exists():
             fails.append(f"{p} is linked but missing")
+    return fails
+
+
+def expected_fails(expected: str, actual: str) -> list[str]:
+    if not expected:
+        return ["Expected is empty"]
+    fails = []
+    if TOOL_ONLY.search(expected):
+        fails.append("Expected states a tool outcome, not what the feature shows (or mark the step setup/teardown/hygiene)")
+    for m in QUOTED.finditer(expected):
+        text = next(g for g in m.groups() if g)
+        if actual and text not in actual:
+            fails.append(f"Expected text '{text}' is not in Actual")
+    return fails
+
+
+def readback(step: str, shots: list[str], seen: dict) -> tuple[list[str], list[str]]:
+    fails, open_ = [], []
+    for p in shots:
+        said = seen.get((step, p))
+        if said is None:
+            open_.append(f"{p} not read back against Expected (seen.csv)")
+        elif not said.lower().startswith("yes"):
+            fails.append(f"{p} does not show it: {said}")
+    return fails, open_
+
+
+def check(row: dict, run: Path, seen: dict) -> tuple[str, list[str]]:
+    step = str(row.get("step", "")).strip()
+    kind = (row.get("kind") or "feature").strip().lower()
+    expected = str(row.get("expected") or "").strip()
+    actual = str(row.get("actual") or "").strip()
+    shots, data = paths(row.get("screenshot")), paths(row.get("data"))
+    fails = basic_fails(row, kind, actual) + link_fails(run, shots + data)
+    open_ = []
     if kind == "feature":
-        if not expected:
-            fails.append("Expected is empty")
-        elif TOOL_ONLY.search(expected):
-            fails.append("Expected states a tool outcome, not what the feature shows (or mark the step setup/teardown/hygiene)")
-        for m in QUOTED.finditer(expected):
-            text = next(g for g in m.groups() if g)
-            if actual and text not in actual:
-                fails.append(f"Expected text '{text}' is not in Actual")
+        fails += expected_fails(expected, actual)
         if not shots and not data:
             fails.append("no screenshot or data file shows the result")
-        for p in shots:
-            said = seen.get((step, p))
-            if said is None:
-                open_.append(f"{p} not read back against Expected (seen.csv)")
-            elif not said.lower().startswith("yes"):
-                fails.append(f"{p} does not show it: {said}")
+        shot_fails, open_ = readback(step, shots, seen)
+        fails += shot_fails
     if fails:
         return "FAIL", fails + open_
     if open_:
@@ -175,7 +204,7 @@ def selftest() -> int:
         run = Path(tmp)
         (run / "01.png").write_bytes(b"png")
         (run / "02.png").write_bytes(b"png")
-        (run / "results.toon").write_text(
+        (run / RESULTS_TOON).write_text(
             "[5]:\n"
             "  - step: 1\n    title: create\n    status: PASS\n    expected: \"the request's own assert {} blocks pass\"\n"
             "    actual: HTTP 201\n    data: 01.json\n"
@@ -206,6 +235,15 @@ def selftest() -> int:
     return 0
 
 
+def inside_cwd(path: Path) -> Path:
+    """CLI paths come from an agent, so the script reads and writes only inside the folder it runs from."""
+    base = Path.cwd().resolve()
+    full = (base / path).resolve()
+    if not full.is_relative_to(base):
+        raise SystemExit(f"{path} is outside the working folder {base}; run the script from a folder that holds it")
+    return full
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run", nargs="?", type=Path)
@@ -217,10 +255,11 @@ def main() -> int:
         return selftest()
     if not a.run:
         ap.error("run folder required")
-    claims = [c.strip() for c in a.claims.read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
-    verdict, out, notes = verify(a.run, claims)
+    run = inside_cwd(a.run)
+    claims = [c.strip() for c in inside_cwd(a.claims).read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
+    verdict, out, notes = verify(run, claims)
     text = report(verdict, out, notes)
-    (a.out or a.run / "verify.md").write_text(text, encoding="utf-8")
+    inside_cwd(a.out or run / "verify.md").write_text(text, encoding="utf-8")
     print(text, end="")
     return 0 if verdict == "PASS" else 1
 
