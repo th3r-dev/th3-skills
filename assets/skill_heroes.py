@@ -103,8 +103,8 @@ SKILLS = {
         ["a change, a test run, an image,", "a release: each one proven"]),
     "qa": (
         ["QA evidence that", "holds up in review."],
-        ["Four sub-skills for web portals,", "one team format."],
-        [("answer-review", "four lenses, one remark per row"), ("export-evidence", "every export clicked, verified"),
+        ["Five sub-skills for web portals,", "one team format."],
+        [("test-design", "business first, gaps found"), ("answer-review", "four lenses, one remark per row"), ("evidence", "every claim shown, read back"),
          ("excel-import", "validate, submit, check the DB"), ("ticket-report", "the result on the Jira ticket")],
         ["an evidence .xlsx and", "a report on the ticket"]),
     "documentation": (
