@@ -31,14 +31,21 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    but never count as proof.
 3. **Collect with any tool** (Playwright, bru, SQL, the export collector below) into the results
    contract. Shoot the screen **after** the expected text is on it: wait for it, not for a timer.
-   A loading skeleton, a dimmed modal or a fading alert is not evidence.
+   A loading skeleton, a dimmed modal or a fading alert is not evidence. **A screenshot is a capture of
+   the app under test**, written once by the capture and never overwritten. A figure that can never be
+   on a screen (a DB count, an API body, a parsed file) may be drawn as a card, but only into
+   `cards/<step>-<what>.png`, listed in `data` next to the JSON it was drawn from, never in `screenshot`.
 4. **Read every screenshot back.** A fresh reader (cheapest vision tier; see
    [agent-kit cost](../../../agent-kit/cost/SKILL.md)) gets each image with **only its Expected**, not
-   the Actual, and writes `seen.csv`: `step,screenshot,seen` with `yes: <what is on screen>` or
-   `no: <what is there instead>`.
+   the Actual, and writes `seen.csv`: `step,screenshot,seen` with `yes: <what is on screen>`,
+   `no: <what is there instead>`, or `card: <what it is>` when the image is text or data drawn on a
+   plain page rather than the app's own screen. The reader judges cards only in `data`.
 5. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
    [`ticket-report`](../ticket-report/SKILL.md). FAIL → fix the collection (selector, wait, date range,
-   link) and re-run that step; a real app bug stays FAIL with its evidence.
+   link) and re-run that step; a real app bug stays FAIL with its evidence. A `no` on a true capture
+   means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
+   Dashboard is proven by the Dashboard capture plus the response in `data`. Never redraw a capture so
+   the reader says `yes`.
 
 **Reviewing someone else's run is read-only.** The verifier reads and writes only inside the folder
 it runs from, so run it from a parent that holds both the run and a folder of your own, point `--out`
@@ -61,7 +68,7 @@ The verifier also reads the export collector's `evidence/index.csv` + `steps.csv
 
 | verdict | when |
 |---|---|
-| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no`, no feature case at all, a claim with no verified case |
+| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no` or `card`, a screenshot path under `cards/`, no feature case at all, a claim with no verified case |
 | UNVERIFIED | otherwise, a screenshot nobody read back yet |
 | PASS | everything else |
 
