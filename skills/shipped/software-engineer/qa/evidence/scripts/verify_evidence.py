@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
+"""Check that a run's evidence proves the feature, not just that the tools ran.
+
+    uv run verify_evidence.py <run>                         # results.toon | results.csv | evidence/index.csv
+    uv run verify_evidence.py <run> --claims claims.txt     # every claim needs a verified feature case
+    uv run verify_evidence.py --selftest
+
+A row is one step: step, title, kind (feature|setup|teardown|hygiene, default feature), claim, status,
+expected, actual, screenshot, data (several paths split by ';'). <run>/seen.csv (step,screenshot,seen)
+holds what a reader saw in each screenshot, "yes: ..." or "no: ...", written without reading `actual`.
+Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+KINDS = ("feature", "setup", "teardown", "hygiene")
+TOOL_ONLY = re.compile(
+    r"assert|tests?\s*\{\s*\}|tests? (block|pass)|\b[1-5]xx\b|^\s*(http\s*)?[1-5]\d\d\s*$|exit\s*(code\s*)?0\b"
+    r"|\bcommitted\b|no errors?\b|ran (ok|successfully)|script (passe[sd]|succeed)",
+    re.I,
+)
+QUOTED = re.compile(r"'([^']{2,})'|\"([^\"]{2,})\"|“([^”]{2,})”")
+
+
+def parse_toon(text: str) -> list[dict]:
+    rows, cur = [], None
+    for line in text.splitlines():
+        body = line.strip()
+        if not body or re.fullmatch(r"\[\d+\]:", body):
+            continue
+        if body.startswith("- "):
+            cur = {}
+            rows.append(cur)
+            body = body[2:]
+        if cur is None or ":" not in body:
+            continue
+        key, _, val = body.partition(":")
+        val = val.strip()
+        cur[key.strip()] = json.loads(val) if val.startswith('"') else val
+    return rows
+
+
+def read_export_index(run: Path) -> list[dict]:
+    rows = []
+    with open(run / "evidence" / "index.csv", encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            folder = run / "evidence" / r["folder"]
+            shots = []
+            if (folder / "steps.csv").exists():
+                with open(folder / "steps.csv", encoding="utf-8-sig") as sf:
+                    shots = [f"evidence/{r['folder']}/{s['evidence']}" for s in csv.DictReader(sf) if s.get("evidence")]
+            rows.append({
+                "step": r["no"], "title": r["title"], "kind": "feature", "claim": r.get("claim", ""),
+                "status": r["result"], "actual": r.get("actual", ""),
+                "expected": r.get("expected") or f"the {r.get('format', '')} file downloads and its parsed rows match the rows on screen",
+                "screenshot": ";".join(shots),
+            })
+    return rows
+
+
+def load_rows(run: Path) -> list[dict]:
+    if (run / "results.toon").exists():
+        return parse_toon((run / "results.toon").read_text(encoding="utf-8"))
+    if (run / "results.csv").exists():
+        with open(run / "results.csv", encoding="utf-8-sig") as fh:
+            return list(csv.DictReader(fh))
+    if (run / "evidence" / "index.csv").exists():
+        return read_export_index(run)
+    raise SystemExit(f"no results.toon, results.csv or evidence/index.csv in {run}")
+
+
+def load_seen(run: Path) -> dict[tuple[str, str], str]:
+    p = run / "seen.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8-sig") as fh:
+        return {(str(r["step"]).strip(), r["screenshot"].strip()): r["seen"].strip() for r in csv.DictReader(fh)}
+
+
+def paths(v) -> list[str]:
+    return [s.strip() for s in str(v or "").split(";") if s.strip()]
+
+
+def check(row: dict, run: Path, seen: dict) -> tuple[str, list[str]]:
+    step = str(row.get("step", "")).strip()
+    kind = (row.get("kind") or "feature").strip().lower()
+    expected = str(row.get("expected") or "").strip()
+    actual = str(row.get("actual") or "").strip()
+    status = str(row.get("status") or "").strip().upper()
+    fails, open_ = [], []
+    if kind not in KINDS:
+        fails.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
+    if status != "PASS":
+        fails.append(f"status is {status or 'empty'}")
+    if not actual:
+        fails.append("Actual is empty")
+    shots, data = paths(row.get("screenshot")), paths(row.get("data"))
+    for p in shots + data:
+        if not (run / p).exists():
+            fails.append(f"{p} is linked but missing")
+    if kind == "feature":
+        if not expected:
+            fails.append("Expected is empty")
+        elif TOOL_ONLY.search(expected):
+            fails.append("Expected states a tool outcome, not what the feature shows (or mark the step setup/teardown/hygiene)")
+        for m in QUOTED.finditer(expected):
+            text = next(g for g in m.groups() if g)
+            if actual and text not in actual:
+                fails.append(f"Expected text '{text}' is not in Actual")
+        if not shots and not data:
+            fails.append("no screenshot or data file shows the result")
+        for p in shots:
+            said = seen.get((step, p))
+            if said is None:
+                open_.append(f"{p} not read back against Expected (seen.csv)")
+            elif not said.lower().startswith("yes"):
+                fails.append(f"{p} does not show it: {said}")
+    if fails:
+        return "FAIL", fails + open_
+    if open_:
+        return "UNVERIFIED", open_
+    return "PASS", []
+
+
+def verify(run: Path, claims: list[str]) -> tuple[str, list[dict], list[str]]:
+    rows, seen = load_rows(run), load_seen(run)
+    out = []
+    for r in rows:
+        verdict, why = check(r, run, seen)
+        out.append({"step": str(r.get("step", "")), "title": r.get("title", ""),
+                    "kind": (r.get("kind") or "feature").lower(), "claim": (r.get("claim") or "").strip(),
+                    "verdict": verdict, "why": why})
+    features = [o for o in out if o["kind"] == "feature"]
+    notes = []
+    if not features:
+        notes.append("no feature case: nothing shows the work itself")
+    covered = {o["claim"] for o in features if o["verdict"] == "PASS"}
+    for c in claims:
+        if c not in covered:
+            notes.append(f"claim not proven by a verified feature case: {c}")
+    if notes or any(o["verdict"] == "FAIL" for o in out):
+        verdict = "FAIL"
+    elif any(o["verdict"] == "UNVERIFIED" for o in out):
+        verdict = "UNVERIFIED"
+    else:
+        verdict = "PASS"
+    return verdict, out, notes
+
+
+def report(verdict: str, out: list[dict], notes: list[str]) -> str:
+    lines = [f"# Evidence check: {verdict}", ""]
+    lines += [f"- {n}" for n in notes]
+    if notes:
+        lines.append("")
+    lines += ["| step | kind | verdict | title | why |", "|---|---|---|---|---|"]
+    for o in out:
+        why = "<br>".join(o["why"]).replace("|", "\\|")
+        lines.append(f"| {o['step']} | {o['kind']} | {o['verdict']} | {str(o['title']).replace('|', '/')} | {why} |")
+    return "\n".join(lines) + "\n"
+
+
+def selftest() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        run = Path(tmp)
+        (run / "01.png").write_bytes(b"png")
+        (run / "02.png").write_bytes(b"png")
+        (run / "results.toon").write_text(
+            "[5]:\n"
+            "  - step: 1\n    title: create\n    status: PASS\n    expected: \"the request's own assert {} blocks pass\"\n"
+            "    actual: HTTP 201\n    data: 01.json\n"
+            "  - step: 2\n    title: label\n    claim: A\n    status: PASS\n"
+            "    expected: \"the row reads 'Cancelled by API'\"\n    actual: \"row 1: Cancelled by API\"\n    screenshot: 01.png\n"
+            "  - step: 3\n    title: list\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"\"\n    screenshot: 02.png\n"
+            "  - step: 4\n    kind: setup\n    title: extend key\n    status: PASS\n    expected: APPLY committed\n    actual: committed\n"
+            "  - step: 5\n    title: shown\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: 02.png\n",
+            encoding="utf-8",
+        )
+        verdict, out, notes = verify(run, ["A", "B"])
+        by = {o["step"]: o for o in out}
+        assert verdict == "FAIL", verdict
+        assert by["1"]["verdict"] == "FAIL" and any("tool outcome" in w for w in by["1"]["why"]), by["1"]
+        assert any("missing" in w for w in by["1"]["why"]), by["1"]
+        assert by["2"]["verdict"] == "UNVERIFIED", by["2"]
+        assert by["3"]["verdict"] == "FAIL" and "Actual is empty" in by["3"]["why"], by["3"]
+        assert by["4"]["verdict"] == "PASS", by["4"]
+        assert any("claim not proven" in n and n.endswith(": B") for n in notes), notes
+        (run / "seen.csv").write_text("step,screenshot,seen\n2,01.png,yes: row reads Cancelled by API\n"
+                                      "5,02.png,no: loading skeleton\n", encoding="utf-8")
+        _, out, _ = verify(run, [])
+        by = {o["step"]: o for o in out}
+        assert by["2"]["verdict"] == "PASS", by["2"]
+        assert by["5"]["verdict"] == "FAIL" and "loading skeleton" in by["5"]["why"][0], by["5"]
+        assert "FAIL" in report(*verify(run, []))
+    print("selftest ok")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run", nargs="?", type=Path)
+    ap.add_argument("--claims", type=Path, help="one acceptance claim per line; rows name theirs in `claim`")
+    ap.add_argument("--out", type=Path, help="where verify.md goes (default <run>/verify.md); point it outside a read-only run")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if not a.run:
+        ap.error("run folder required")
+    claims = [c.strip() for c in a.claims.read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
+    verdict, out, notes = verify(a.run, claims)
+    text = report(verdict, out, notes)
+    (a.out or a.run / "verify.md").write_text(text, encoding="utf-8")
+    print(text, end="")
+    return 0 if verdict == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
