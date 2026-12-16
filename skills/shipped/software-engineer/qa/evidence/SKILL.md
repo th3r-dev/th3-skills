@@ -41,7 +41,19 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    the Actual, and writes `seen.csv`: `step,screenshot,seen,sha` (the `sha` copied from the todo row) with `yes: <what is on screen>`,
    `no: <what is there instead>`, or `card: <what it is>` when the image is text or data drawn on a
    plain page rather than the app's own screen. The reader judges cards only in `data`.
-5. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
+5. **Write the line the report prints.** `actual` is the trace (env vars, tables, files, row counts) for
+   the verifier and the developer. `said` is what a tester writes in the sheet: what the user sees and
+   what is left to do, one or two sentences, in the team's language (Thai through the `kien-thai`
+   rules, technical terms like Config, Deploy, API stay English). No variable, table, file, path,
+   `key=value`, image tag or command in it; the verifier fails a `said` that has one, and lists under
+   *Report wording* every step whose `actual` reads like a log and has no `said`.
+
+   | | |
+   |---|---|
+   | `actual` | pod document-service has no env FEATURE_X_ENABLED (env \| grep empty), the scheduler starts only when true; trx_event has no actor 'system'; rules in cfg_setting all enabled=false |
+   | `said` | ยังไม่ได้ Set Config บน Non-Prod ระบบจึงยังไม่เปลี่ยนสถานะให้เอง รอ DevOps เปิดแล้วทดสอบซ้ำ |
+
+6. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
    [`ticket-report`](../ticket-report/SKILL.md). FAIL → fix the collection (selector, wait, date range,
    link) and re-run that step; a real app bug stays FAIL with its evidence. A `no` on a true capture
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
@@ -80,6 +92,7 @@ session or its environment.
 | `kind` | `feature` (default) · `setup` · `teardown` · `hygiene` |
 | `claim` | the line of `claims.txt` this case proves |
 | `expected`, `actual` | what should show · what did show (never empty) |
+| `said` | the line the report prints, written like a tester (step 5); `make_qa_report.py` and project builders use it before `actual` |
 | `screenshot`, `data` | paths relative to the run, `;` between several; each must exist |
 
 The verifier also reads the export collector's `evidence/index.csv` + `steps.csv` directly.
@@ -123,7 +136,7 @@ The scripts only read and write **inside the folder they run from** (`cases.json
    then confirm the file is there at the same size.
 
 Report contract (`make_qa_report.py`): `evidence/index.csv` (`no,title,folder,result` required ·
-`sheet` · `actual` · `expected` · any other column shows on Summary), `evidence/environment.csv`
+`sheet` · `said` (printed) · `actual` (fallback) · `expected` · any other column shows on Summary), `evidence/environment.csv`
 (`key,value`), `evidence/<folder>/steps.csv` (`step,action,result,evidence`, `evidence` = PNG path
 relative to `<folder>`). A hand-made run that follows these columns gets the same workbook.
 

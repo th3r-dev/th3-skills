@@ -38,6 +38,12 @@ TOOL_ONLY = re.compile(
 )
 CARD_DIR = "cards"
 QUOTED = re.compile(r"'([^']{2,})'|\"([^\"]{2,})\"|“([^”]{2,})”")
+CODE_TALK = re.compile(
+    r"\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\b[a-z][a-z0-9]*_[a-z0-9_]+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\b"
+    r"|\b[\w-]+\.(?:py|tsx?|jsx?|json|csv|toon|sql|ya?ml|png|log)(?::\d+)?\b|\b\w+=\S|(?:^|\s)/[\w-]+/"
+    r"|\b(?:env|grep|kubectl|kube|SELECT|WHERE|stack ?trace)\b"
+)
+SAID_MAX = 200
 
 
 def parse_toon(text: str) -> list[dict]:
@@ -160,6 +166,25 @@ def expected_fails(expected: str, actual: str) -> list[str]:
     return fails
 
 
+def code_talk(text: str) -> list[str]:
+    return sorted({m.group(0).strip() for m in CODE_TALK.finditer(text)})
+
+
+def said_fails(said: str) -> list[str]:
+    fails = []
+    hits = code_talk(said)
+    if hits:
+        fails.append(f"said reads like a log ({', '.join(hits)}): write what a tester saw, keep the trace in actual")
+    if len(said) > SAID_MAX:
+        fails.append(f"said is {len(said)} characters: one or two sentences, at most {SAID_MAX}")
+    return fails
+
+
+def needs_said(row: dict) -> bool:
+    actual = str(row.get("actual") or "").strip()
+    return not str(row.get("said") or "").strip() and (len(actual) > SAID_MAX or bool(code_talk(actual)))
+
+
 def readback(step: str, shots: list[str], seen: dict) -> tuple[list[str], list[str]]:
     fails, open_ = [], []
     for p in shots:
@@ -181,7 +206,7 @@ def check(row: dict, run: Path, seen: dict) -> tuple[str, list[str]]:
     expected = str(row.get("expected") or "").strip()
     actual = str(row.get("actual") or "").strip()
     shots, data = paths(row.get("screenshot")), paths(row.get("data"))
-    fails = basic_fails(row, kind, actual) + link_fails(run, shots + data)
+    fails = basic_fails(row, kind, actual) + link_fails(run, shots + data) + said_fails(str(row.get("said") or "").strip())
     open_ = []
     if kind == "feature":
         fails += expected_fails(expected, actual)
@@ -203,7 +228,7 @@ def verify(run: Path, claims: list[str]) -> tuple[str, list[dict], list[str]]:
         verdict, why = check(r, run, seen)
         out.append({"step": str(r.get("step", "")), "title": r.get("title", ""),
                     "kind": (r.get("kind") or "feature").lower(), "claim": (r.get("claim") or "").strip(),
-                    "verdict": verdict, "why": why})
+                    "verdict": verdict, "why": why, "needs_said": needs_said(r)})
     features = [o for o in out if o["kind"] == "feature"]
     notes = []
     if not features:
@@ -230,6 +255,10 @@ def report(verdict: str, out: list[dict], notes: list[str]) -> str:
     for o in out:
         why = "<br>".join(o["why"]).replace("|", "\\|")
         lines.append(f"| {o['step']} | {o['kind']} | {o['verdict']} | {str(o['title']).replace('|', '/')} | {why} |")
+    todo_said = [o["step"] for o in out if o.get("needs_said")]
+    if todo_said:
+        lines += ["", "## Report wording", "",
+                  f"Actual reads like a log and has no `said`, so the report would print the trace: {', '.join(todo_said)}"]
     return "\n".join(lines) + "\n"
 
 
@@ -285,6 +314,13 @@ def selftest() -> int:
         assert by["6"]["verdict"] == "FAIL" and "screenshot column" in by["6"]["why"][0], by["6"]
         assert by["7"]["verdict"] == "FAIL" and "not a capture" in by["7"]["why"][0], by["7"]
         assert "FAIL" in report(*verify(run, []))
+        log = "pod svc has no env FEATURE_X_ENABLED (env | grep empty); trx_event has no actor 'system'"
+        assert needs_said({"actual": log}) and not needs_said({"actual": "3 rows on screen"})
+        assert not needs_said({"actual": log, "said": "ยังไม่ได้ Set Config บน Non-Prod"})
+        assert said_fails("ยังไม่ได้ Set Config บน Non-Prod รอเปิดแล้วทดสอบซ้ำ") == []
+        assert said_fails("ยังไม่ได้ตั้ง FEATURE_X_ENABLED ใน worker.ts:37") and said_fails("ก" * (SAID_MAX + 1))
+        assert "Report wording" in report("PASS", [{"step": "9", "kind": "feature", "verdict": "PASS", "title": "t",
+                                                    "why": [], "needs_said": True}], [])
     print("selftest ok")
     return 0
 

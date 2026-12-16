@@ -10,7 +10,8 @@
 Evidence contract (what collect_export.py writes; a hand-made run only has to follow the same columns):
   evidence/environment.csv   key,value                       -> Summary header block
   evidence/index.csv         one row per case; required: no,title,folder,result
-                             optional: sheet (groups cases for --only-sheets), actual (B7 Actual Result text).
+                             optional: sheet (groups cases for --only-sheets), said (the line a tester writes,
+                             B7 Actual Result text), actual (the trace, used when said is empty).
                              Every other column shows on Summary.
   evidence/<folder>/steps.csv step,action,result,evidence (+ anything) — evidence = PNG path relative to <folder>
 
@@ -79,7 +80,7 @@ def summary(wb, cases, env, a):
         ws.cell(row=row, column=3, value=e["value"])
         row += 1
     row += 1
-    cols = [k for k in cases[0] if k not in ("folder", "actual") and not k.startswith("_")] if cases else []
+    cols = [k for k in cases[0] if k not in ("folder", "actual", "said") and not k.startswith("_")] if cases else []
     for i, h in enumerate(cols, 2):
         c = ws.cell(row=row, column=i, value=h)
         c.font = Font(bold=True, color="FFFFFF")
@@ -95,6 +96,10 @@ def summary(wb, cases, env, a):
         link.font = Font(color="0563C1", underline="single")
     ws.column_dimensions["B"].width = 18
     ws.column_dimensions["C"].width = 40
+
+
+def shown(case) -> str:
+    return case.get("said") or case.get("actual") or ""
 
 
 def actual_many(cases, labels):
@@ -113,7 +118,7 @@ def head(ws, cases, a, labels):
     ws["B4"] = f"Test Result:  {'Success' if ok else 'Fail'}"
     ws["B5"] = f"Test Environment: {a.env}"
     ws["B6"] = f"Test Date: {a.date}"
-    acts = [c.get("actual", "") for c in cases if c.get("actual")]
+    acts = [shown(c) for c in cases if shown(c)]
     ws["B7"] = "Actual Result: " + (acts[0] if len(acts) == 1 else actual_many(cases, labels))
     for c in ("B4", "B5", "B6", "B7"):
         ws[c].font = Font(size=12)
@@ -124,8 +129,8 @@ def case_block(ws, case, evidence: Path, row: int, labels) -> int:
     h = ws.cell(row=row, column=2, value=f"{case['no']}. {case['title']} · {case['result']}")
     h.font = Font(bold=True, size=13, color="FFFFFF")
     h.fill = HEAD if case["result"] == "PASS" else FAIL_HEAD
-    if case.get("actual"):
-        ws.cell(row=row + 1, column=2, value=case["actual"])
+    if shown(case):
+        ws.cell(row=row + 1, column=2, value=shown(case))
     row += 3
     steps = read(d / "steps.csv")
     for i in range(0, len(steps), 2):
