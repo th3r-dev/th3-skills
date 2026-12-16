@@ -7,17 +7,22 @@
 
     uv run verify_evidence.py <run>                         # results.toon | results.csv | evidence/index.csv
     uv run verify_evidence.py <run> --claims claims.txt     # every claim needs a verified feature case
+    uv run verify_evidence.py <run> --todo <run>/readback.csv   # only the screenshots a reader still has to open
     uv run verify_evidence.py --selftest
 
 A row is one step: step, title, kind (feature|setup|teardown|hygiene, default feature), claim, status,
 expected, actual, screenshot, data (several paths split by ';'). <run>/seen.csv (step,screenshot,seen)
-holds what a reader saw in each screenshot, "yes: ..." or "no: ...", written without reading `actual`.
+holds what a reader saw in each screenshot, "yes: ...", "no: ..." or "card: ..." (a page drawn from text or
+data, not the app's own screen), written without reading `actual`. A screenshot is a capture of the app:
+a card in the screenshot column, or a screenshot path under cards/, fails; a card belongs in `data`.
+An optional `sha` column in seen.csv pins a read to the image bytes: a changed image needs a new read.
 Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import sys
@@ -31,6 +36,7 @@ TOOL_ONLY = re.compile(
     r"|\bcommitted\b|no errors?\b|ran (ok|successfully)|script (passe[sd]|succeed)",
     re.I,
 )
+CARD_DIR = "cards"
 QUOTED = re.compile(r"'([^']{2,})'|\"([^\"]{2,})\"|“([^”]{2,})”")
 
 
@@ -82,12 +88,36 @@ def load_rows(run: Path) -> list[dict]:
     raise SystemExit(f"no {RESULTS_TOON}, {RESULTS_CSV} or evidence/index.csv in {run}")
 
 
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12] if path.is_file() else ""
+
+
 def load_seen(run: Path) -> dict[tuple[str, str], str]:
     p = run / "seen.csv"
     if not p.exists():
         return {}
+    seen = {}
     with open(p, encoding="utf-8-sig") as fh:
-        return {(str(r["step"]).strip(), r["screenshot"].strip()): r["seen"].strip() for r in csv.DictReader(fh)}
+        for r in csv.DictReader(fh):
+            shot = r["screenshot"].strip()
+            pinned = (r.get("sha") or "").strip()
+            if pinned and pinned != sha(run / shot):
+                continue
+            seen[(str(r["step"]).strip(), shot)] = r["seen"].strip()
+    return seen
+
+
+def todo(run: Path) -> list[dict]:
+    rows, seen = load_rows(run), load_seen(run)
+    out = []
+    for r in rows:
+        step = str(r.get("step", "")).strip()
+        if (r.get("kind") or "feature").strip().lower() != "feature":
+            continue
+        for p in paths(r.get("screenshot")):
+            if (step, p) not in seen and (run / p).is_file():
+                out.append({"step": step, "screenshot": p, "expected": str(r.get("expected") or "").strip(), "sha": sha(run / p)})
+    return out
 
 
 def paths(v) -> list[str]:
@@ -134,7 +164,11 @@ def readback(step: str, shots: list[str], seen: dict) -> tuple[list[str], list[s
     fails, open_ = [], []
     for p in shots:
         said = seen.get((step, p))
-        if said is None:
+        if CARD_DIR in Path(p).parts:
+            fails.append(f"{p} is a rendered card in the screenshot column: list it in data, keep the capture as the screenshot")
+        elif said is not None and said.lower().startswith("card"):
+            fails.append(f"{p} is a rendered card, not a capture of the app: {said}")
+        elif said is None:
             open_.append(f"{p} not read back against Expected (seen.csv)")
         elif not said.lower().startswith("yes"):
             fails.append(f"{p} does not show it: {said}")
@@ -204,15 +238,20 @@ def selftest() -> int:
         run = Path(tmp)
         (run / "01.png").write_bytes(b"png")
         (run / "02.png").write_bytes(b"png")
+        (run / CARD_DIR).mkdir()
+        (run / CARD_DIR / "06.png").write_bytes(b"png")
         (run / RESULTS_TOON).write_text(
-            "[5]:\n"
+            "[7]:\n"
             "  - step: 1\n    title: create\n    status: PASS\n    expected: \"the request's own assert {} blocks pass\"\n"
             "    actual: HTTP 201\n    data: 01.json\n"
             "  - step: 2\n    title: label\n    claim: A\n    status: PASS\n"
             "    expected: \"the row reads 'Cancelled by API'\"\n    actual: \"row 1: Cancelled by API\"\n    screenshot: 01.png\n"
             "  - step: 3\n    title: list\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"\"\n    screenshot: 02.png\n"
             "  - step: 4\n    kind: setup\n    title: extend key\n    status: PASS\n    expected: APPLY committed\n    actual: committed\n"
-            "  - step: 5\n    title: shown\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: 02.png\n",
+            "  - step: 5\n    title: shown\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: 02.png\n"
+            "  - step: 6\n    title: carded\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n    screenshot: cards/06.png\n"
+            "  - step: 7\n    title: drawn\n    status: PASS\n    expected: \"3 rows on screen\"\n    actual: \"3 rows\"\n"
+            "    screenshot: 01.png\n    data: cards/06.png\n",
             encoding="utf-8",
         )
         verdict, out, notes = verify(run, ["A", "B"])
@@ -225,11 +264,26 @@ def selftest() -> int:
         assert by["4"]["verdict"] == "PASS", by["4"]
         assert any("claim not proven" in n and n.endswith(": B") for n in notes), notes
         (run / "seen.csv").write_text("step,screenshot,seen\n2,01.png,yes: row reads Cancelled by API\n"
-                                      "5,02.png,no: loading skeleton\n", encoding="utf-8")
+                                      "5,02.png,no: loading skeleton\n"
+                                      "6,cards/06.png,yes: 3 rows\n7,01.png,card: text lines on a white page\n", encoding="utf-8")
         _, out, _ = verify(run, [])
         by = {o["step"]: o for o in out}
         assert by["2"]["verdict"] == "PASS", by["2"]
+        assert [t["step"] for t in todo(run)] == ["3"], todo(run)
+        (run / "seen.csv").write_text("step,screenshot,seen,sha\n2,01.png,yes: row reads Cancelled by API," + sha(run / "01.png") + "\n"
+                                      "5,02.png,no: loading skeleton,stale0000000\n", encoding="utf-8")
+        assert sorted(t["step"] for t in todo(run)) == ["3", "5", "6", "7"], todo(run)
+        _, out, _ = verify(run, [])
+        by = {o["step"]: o for o in out}
+        assert by["2"]["verdict"] == "PASS" and by["5"]["verdict"] == "UNVERIFIED", (by["2"], by["5"])
+        (run / "seen.csv").write_text("step,screenshot,seen\n2,01.png,yes: row reads Cancelled by API\n"
+                                      "5,02.png,no: loading skeleton\n"
+                                      "6,cards/06.png,yes: 3 rows\n7,01.png,card: text lines on a white page\n", encoding="utf-8")
+        _, out, _ = verify(run, [])
+        by = {o["step"]: o for o in out}
         assert by["5"]["verdict"] == "FAIL" and "loading skeleton" in by["5"]["why"][0], by["5"]
+        assert by["6"]["verdict"] == "FAIL" and "screenshot column" in by["6"]["why"][0], by["6"]
+        assert by["7"]["verdict"] == "FAIL" and "not a capture" in by["7"]["why"][0], by["7"]
         assert "FAIL" in report(*verify(run, []))
     print("selftest ok")
     return 0
@@ -249,6 +303,7 @@ def main() -> int:
     ap.add_argument("run", nargs="?", type=Path)
     ap.add_argument("--claims", type=Path, help="one acceptance claim per line; rows name theirs in `claim`")
     ap.add_argument("--out", type=Path, help="where verify.md goes (default <run>/verify.md); point it outside a read-only run")
+    ap.add_argument("--todo", type=Path, help="write step,screenshot,expected,sha for each screenshot not yet read back (or changed since) and exit")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -256,6 +311,14 @@ def main() -> int:
     if not a.run:
         ap.error("run folder required")
     run = inside_cwd(a.run)
+    if a.todo:
+        rows = todo(run)
+        with open(inside_cwd(a.todo), "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=["step", "screenshot", "expected", "sha"])
+            w.writeheader()
+            w.writerows(rows)
+        print(f"{len(rows)} screenshot(s) to read back -> {a.todo}")
+        return 0
     claims = [c.strip() for c in inside_cwd(a.claims).read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
     verdict, out, notes = verify(run, claims)
     text = report(verdict, out, notes)

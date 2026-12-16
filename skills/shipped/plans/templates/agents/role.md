@@ -3,6 +3,7 @@ name: worker
 description: Builds one issue from the board in its own worktree and opens a draft PR into dev. The lead (plan-tick) assigns it. Rename per role and narrow the description to the labels it handles.
 model: sonnet            # opus for design/planning roles; haiku for inventory/search roles
 isolation: worktree      # workers only; a reviewer role reads the PR instead, drop this line
+tools: Bash, Read, Write, Edit, Grep, Glob   # only what the role uses; every listing is re-read each turn
 skills:
   - ponytail:ponytail    # list only the skills this role always needs; the rest stay reachable
 maxTurns: 80
