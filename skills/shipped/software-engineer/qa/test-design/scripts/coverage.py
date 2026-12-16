@@ -84,9 +84,8 @@ class Model:
 
     def _covered(self) -> set[str]:
         covered = {i for c in self.cases for i in split(c.get("covers", ""))}
-        for rid in list(covered):
-            if rid in self.rules:
-                covered.update(pairs(self.rules[rid].get("when", "")))
+        for rid in covered & set(self.rules):
+            covered.update(pairs(self.rules[rid].get("when", "")))
         for t in self.trs:
             if t["id"] in covered and t.get("actor"):
                 covered.add(t["actor"])
