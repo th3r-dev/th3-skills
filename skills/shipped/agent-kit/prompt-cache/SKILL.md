@@ -23,7 +23,10 @@ Tool: `uv run --script ${CLAUDE_SKILL_DIR}/scripts/pcache.py <cmd>`. It's stdlib
 1. **Before fanning out**, run `build`. It's cheap on later runs because only changed files are re-outlined.
 2. **Fresh agents get a `brief` output as their prompt.** Never hand-write the shared part, and never paste a different repo summary into each agent, because one changed byte early on costs the whole prefix.
 3. **Use a fork when the agent needs this conversation.** A fork inherits the parent's cached prefix. Use a fresh agent with a brief when it doesn't, which keeps the prefix small and shared across siblings.
-4. **Continue an agent with SendMessage instead of spawning a new one.** Its history is already cached.
+4. **Continue an agent with SendMessage while it is warm.** A subagent's cache lives about 5 minutes. Past that,
+   SendMessage rewrites its whole history at the cache-write price (measured: 114 to 244k tokens per wake). Send
+   follow-ups as each agent finishes, not after the whole fan-out; for a cold agent with a large history, spawn a
+   fresh one with a short brief instead.
 5. **Keep /loop and ScheduleWakeup delays under 3600s.** Past the 1h TTL, the next turn pays a full cache write again.
 6. **Keep the prefix still mid-run.** Don't edit CLAUDE.md, skills or MCP config, and don't switch models, while agents are running.
 7. **After the run**, run `stats` and report the TOTAL hit rate in one line. Agents marked `cold` (under 50%) mean their prompt prefix differed. Check rule 2 for them.

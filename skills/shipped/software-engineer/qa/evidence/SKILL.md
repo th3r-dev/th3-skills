@@ -35,9 +35,10 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    the app under test**, written once by the capture and never overwritten. A figure that can never be
    on a screen (a DB count, an API body, a parsed file) may be drawn as a card, but only into
    `cards/<step>-<what>.png`, listed in `data` next to the JSON it was drawn from, never in `screenshot`.
-4. **Read every screenshot back.** A fresh reader (cheapest vision tier; see
+4. **Read every screenshot back.** `verify_evidence.py <run> --todo <run>/readback.csv` lists only
+   the screenshots not read yet or changed since (by `sha`), so a second round opens only those. A fresh reader (cheapest vision tier; see
    [agent-kit cost](../../../agent-kit/cost/SKILL.md)) gets each image with **only its Expected**, not
-   the Actual, and writes `seen.csv`: `step,screenshot,seen` with `yes: <what is on screen>`,
+   the Actual, and writes `seen.csv`: `step,screenshot,seen,sha` (the `sha` copied from the todo row) with `yes: <what is on screen>`,
    `no: <what is there instead>`, or `card: <what it is>` when the image is text or data drawn on a
    plain page rather than the app's own screen. The reader judges cards only in `data`.
 5. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
@@ -46,6 +47,23 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
    Dashboard is proven by the Dashboard capture plus the response in `data`. Never redraw a capture so
    the reader says `yes`.
+
+## Running it with agents, cheaply
+
+Measured on a 15-item run ($112): workers were 68% of the spend, the screenshot reader 4%. A worker's
+cost is turns × context, so cut both (and follow [agent-kit cost](../../../agent-kit/cost/SKILL.md)):
+
+- **One capture script per item, run whole.** The worker writes `scripts/<item>.py` (sign-in reuse,
+  each step, its screenshot, its `data/*.json`, the results rows) and re-runs it; it doesn't drive the
+  app one Bash call at a time. 60 to 110 turns at 150 to 290k context was the norm otherwise.
+- **The worker doesn't open its own screenshots.** The reader does, at the cheapest vision tier; an
+  image a worker reads stays in its context for every later turn. Trim Bash output (`| tail -20`).
+- **Workers get only the tools they use** (`tools:` in the agent file: Bash, Read, Write, Edit). A
+  general-purpose agent starts at 47 to 64k tokens of tool and skill listings before its first step.
+- **Read back each item as soon as it finishes, and send its fixes at once.** A subagent's cache lives
+  about 5 minutes: 12 of 13 fix messages sent after the whole fan-out ended woke a cold worker that
+  rewrote 114 to 244k tokens at the cache-write price before doing anything ($16.6 of the run). Past
+  that window, give the fix list to a fresh agent with a short brief and the item's script instead.
 
 **Reviewing someone else's run is read-only.** The verifier reads and writes only inside the folder
 it runs from, so run it from a parent that holds both the run and a folder of your own, point `--out`
