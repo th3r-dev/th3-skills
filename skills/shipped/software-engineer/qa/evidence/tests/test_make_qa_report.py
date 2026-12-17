@@ -56,8 +56,10 @@ def test_build_report(tmp_path):
     assert wb.sheetnames == ["Summary", "Open items", "g1", "g2"]
     summary = values(wb["Summary"])
     assert "2 cases: PASS 1  FAIL 1" in summary
-    assert "QA team" in summary and "Build" in summary
-    assert "1/2" in summary and "50.0%" in summary
+    assert "QA team" in summary
+    assert "Build" in summary
+    assert "1/2" in summary
+    assert "50.0%" in summary
     tab = values(wb["g1"])
     assert "Step 2  PASS  open via" in tab
     assert len(wb["g1"]._images) == 2
@@ -71,9 +73,10 @@ def test_build_report(tmp_path):
 
 def test_every_test_step_needs_evidence(tmp_path):
     ev = make_run(tmp_path, GOOD[:2] + [{"step": 3, "action": "export", "result": "PASS", "evidence": ""}])
+    out, strict = tmp_path / "r.xlsx", args()
     with pytest.raises(SystemExit, match="step 3: no evidence"):
-        mk.build(ev, tmp_path / "r.xlsx", args(), mk.LABELS)
-    wb = mk.build(ev, tmp_path / "r.xlsx", args(draft=True), mk.LABELS)
+        mk.build(ev, out, strict, mk.LABELS)
+    wb = mk.build(ev, out, args(draft=True), mk.LABELS)
     assert "(no screenshot for this step)" in values(wb["g1"])
 
 

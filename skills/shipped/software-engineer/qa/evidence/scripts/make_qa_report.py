@@ -55,16 +55,17 @@ COLS = (2, 9)
 ROW_PX = 20
 WIDE, PAIR, QUALITY = 1100, 640, 80
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp"}
-FILL = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "BLOCKED": "FFEB9C", "PARTIAL": "FCE4D6", "NOT TESTED": "D9D9D9"}
-WORST = ["FAIL", "BLOCKED", "PARTIAL", "NOT TESTED", "PASS"]
+NOT_TESTED = "NOT TESTED"
+FILL = {"PASS": "C6EFCE", "FAIL": "FFC7CE", "BLOCKED": "FFEB9C", "PARTIAL": "FCE4D6", NOT_TESTED: "D9D9D9"}
+WORST = ["FAIL", "BLOCKED", "PARTIAL", NOT_TESTED, "PASS"]
 HEAD = PatternFill("solid", fgColor="305496")
 BAND = PatternFill("solid", fgColor="D9E1F2")
 WHITE = Font(bold=True, color="FFFFFF")
 LINK = Font(color="0563C1", underline="single")
 FILE_LINE = re.compile(r"^\s*[-*]?\s*(files?|evidence|scripts?|ไฟล์|หลักฐาน|สคริปต์)\s*:", re.I)
-PATHISH = re.compile(
-    r"(?:\.{1,2}/)[\w./*<>\-]+|[\w*<>\-]+(?:[./][\w*<>\-]+)*\."
-    r"(?:png|jpe?g|gif|webp|pdf|xlsx?|docx?|pptx?|py|js|mjs|ts|sh|sql|toon|json|ya?ml|csv|md|log|txt|html|har|zip)\b", re.I)
+FILE_EXT = {"png", "jpg", "jpeg", "gif", "webp", "pdf", "xls", "xlsx", "doc", "docx", "ppt", "pptx", "py", "js", "mjs",
+            "ts", "sh", "sql", "toon", "json", "yaml", "yml", "csv", "md", "log", "txt", "html", "har", "zip"}
+SEPS = set("·,;|")
 SECRET = re.compile(r"bearer\s+[\w.-]{12,}|\b(authorization|password|passwd|cookie|token|secret)\s*[:=].*", re.I)
 LABELS = {
     "summary_tab": "Summary",
@@ -81,7 +82,7 @@ LABELS = {
         "PARTIAL": "every step that could run passed; the rest wait for a deploy or data",
         "FAIL": "at least one step showed wrong behaviour, with what was seen",
         "BLOCKED": "could not be tested on this environment",
-        "NOT TESTED": "not tested yet",
+        NOT_TESTED: "not tested yet",
     },
     "metrics_head": "Metrics",
     "m_cases": "Cases",
@@ -119,18 +120,26 @@ def split(v):
     return [x.strip() for x in (v or "").split(";") if x.strip()]
 
 
+def pathish(word: str) -> bool:
+    w = word.strip("()[]{}`'\",;:·|").lower()
+    return w.startswith(("./", "../")) or ("." in w and w.rsplit(".", 1)[1] in FILE_EXT)
+
+
 def scrub(text) -> str:
     """drop file lists, file names, script paths and credentials: the reader gets the finding, not the tree"""
     out = []
     for line in str(text or "").splitlines():
         if FILE_LINE.match(line):
             continue
-        line = PATHISH.sub("", SECRET.sub("[redacted]", line))
-        line = re.sub(r"\(\s*[·,;|]?\s*\)", "", line)
-        line = re.sub(r"(\s*[·,;|]\s*){2,}", " · ", line)
-        line = re.sub(r"\s{2,}", " ", line).strip(" ·,;|")
-        if line:
-            out.append(line)
+        kept: list[str] = []
+        for w in SECRET.sub("[redacted]", line).split():
+            if pathish(w) or (w in SEPS and (not kept or kept[-1] in SEPS)):
+                continue
+            kept.append(w)
+        while kept and kept[-1] in SEPS:
+            kept.pop()
+        if kept:
+            out.append(" ".join(kept))
     return "\n".join(out)
 
 
