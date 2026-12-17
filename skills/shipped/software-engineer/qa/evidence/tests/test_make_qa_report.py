@@ -19,30 +19,79 @@ def write_csv(path, rows, header):
         w.writerows(rows)
 
 
-def test_build_report(tmp_path):
+def make_run(tmp_path, steps):
     ev = tmp_path / "evidence"
     (ev / "01_a" / "screenshots").mkdir(parents=True)
     PIL.Image.new("RGB", (1200, 600), "white").save(ev / "01_a" / "screenshots" / "01-open-page.png")
-    write_csv(ev / "01_a" / "steps.csv", [
-        {"step": 1, "action": "open", "result": "PASS", "evidence": "screenshots/01-open-page.png"},
-        {"step": 2, "action": "file", "result": "FAIL", "evidence": "screenshots/missing.png"},
-    ], ["step", "action", "result", "evidence"])
+    PIL.Image.new("RGB", (400, 800), "white").save(ev / "01_a" / "screenshots" / "02-file.png")
+    write_csv(ev / "01_a" / "steps.csv", steps, ["step", "action", "result", "evidence", "kind", "expected", "actual"])
     write_csv(ev / "index.csv", [
-        {"no": 1, "title": "A · Excel", "sheet": "g1", "folder": "01_a", "result": "PASS", "actual": "ok"},
-        {"no": 2, "title": "B · PDF", "sheet": "g2", "folder": "01_a", "result": "FAIL", "actual": ""},
+        {"no": 1, "title": "A · Excel", "sheet": "g1", "folder": "01_a", "result": "PASS", "actual": "ok see 01-open-page.png"},
+        {"no": 2, "title": "B · PDF", "sheet": "g2", "folder": "01_a", "result": "FAIL", "actual": "wrong total"},
     ], ["no", "title", "sheet", "folder", "result", "actual"])
-    write_csv(ev / "environment.csv", [{"key": "env", "value": "UAT"}], ["key", "value"])
-    a = SimpleNamespace(title="T", env="UAT", date="NOV 9, 2026", only_sheets=None)
-    out = tmp_path / "r.xlsx"
-    wb = mk.build(ev, out, a, mk.LABELS)
-    assert wb.sheetnames == ["Summary", "Report01", "Report02"]
-    s = wb["Summary"]
-    assert s["B4"].value == "Test Result:  Fail (1/2 PASS)"
-    assert wb["Report01"]["B7"].value == "Actual Result: ok"
-    assert "(no image: screenshots/missing.png)" in [c.value for row in wb["Report01"].iter_rows() for c in row]
-    a.only_sheets = ["g2"]
-    wb = mk.build(ev, out, a, mk.LABELS)
-    assert wb.sheetnames == ["Summary", "Report01"]
+    write_csv(ev / "environment.csv", [{"key": "Build", "value": "v1"}], ["key", "value"])
+    return ev
+
+
+def args(**kw):
+    return SimpleNamespace(**{"title": "T", "env": "UAT", "date": "NOV 9, 2026", "only_sheets": None, "tester": "QA team",
+                              "draft": False, **kw})
+
+
+def values(ws):
+    return [c.value for row in ws.iter_rows() for c in row if c.value is not None]
+
+
+GOOD = [
+    {"step": 1, "action": "sign in", "result": "PASS", "evidence": "", "kind": "setup"},
+    {"step": 2, "action": "open via ../scripts/run.py", "result": "PASS", "evidence": "screenshots/01-open-page.png",
+     "expected": "'Total 3'", "actual": "Total 3"},
+    {"step": 3, "action": "export", "result": "FAIL", "evidence": "screenshots/02-file.png", "expected": "file", "actual": "none"},
+]
+
+
+def test_build_report(tmp_path):
+    ev = make_run(tmp_path, GOOD)
+    wb = mk.build(ev, tmp_path / "r.xlsx", args(), mk.LABELS)
+    assert wb.sheetnames == ["Summary", "Open items", "g1", "g2"]
+    summary = values(wb["Summary"])
+    assert "2 cases: PASS 1  FAIL 1" in summary
+    assert "QA team" in summary
+    assert "Build" in summary
+    assert "1/2" in summary
+    assert "50.0%" in summary
+    tab = values(wb["g1"])
+    assert "Step 2  PASS  open via" in tab
+    assert len(wb["g1"]._images) == 2
+    assert not [v for ws in wb for v in values(ws) if isinstance(v, str) and (".png" in v or "../" in v)]
+    opened = values(wb["Open items"])
+    assert "wrong total" in opened
+    assert "3" in opened
+    wb = mk.build(ev, tmp_path / "r.xlsx", args(only_sheets=["g2"]), mk.LABELS)
+    assert wb.sheetnames == ["Summary", "Open items", "g2"]
+
+
+def test_every_test_step_needs_evidence(tmp_path):
+    ev = make_run(tmp_path, GOOD[:2] + [{"step": 3, "action": "export", "result": "PASS", "evidence": ""}])
+    out, strict = tmp_path / "r.xlsx", args()
+    with pytest.raises(SystemExit, match="step 3: no evidence"):
+        mk.build(ev, out, strict, mk.LABELS)
+    wb = mk.build(ev, out, args(draft=True), mk.LABELS)
+    assert "(no screenshot for this step)" in values(wb["g1"])
+
+
+def test_scrub_keeps_the_finding_and_drops_the_tree():
+    text = "PASS 31 rows (07-a.png) via ../scripts/picker.py\nหลักฐาน: d16-*.png · picker.toon\nAuthorization: Bearer abcdefghijklmnop"
+    assert mk.scrub(text) == "PASS 31 rows via\n[redacted]"
+    assert mk.scrub("GET https://app.example.test/api/list 200") == "GET https://app.example.test/api/list 200"
+
+
+def test_default_tester_from_git(monkeypatch):
+    conf = {("config", "--get", "qa.org"): "", ("remote", "get-url", "origin"): "git@github.com:acme-org/app.git",
+            ("config", "--get", "qa.team"): "QA", ("config", "--get", "user.name"): "ทดสอบ นามสมมุติ"}
+    monkeypatch.setattr(mk, "git", lambda *a: conf[a])
+    assert mk.default_tester(mk.LABELS) == "Development team acme-org · QA · ทดสอบ นามสมมุติ"
+    assert mk.remote_owner("https://github.com/th3r-dev/th3-skills.git") == "th3r-dev"
 
 
 def test_status_words_failure_first():
