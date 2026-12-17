@@ -62,7 +62,7 @@ HEAD = PatternFill("solid", fgColor="305496")
 BAND = PatternFill("solid", fgColor="D9E1F2")
 WHITE = Font(bold=True, color="FFFFFF")
 LINK = Font(color="0563C1", underline="single")
-FILE_LINE = re.compile(r"^\s*[-*]?\s*(files?|evidence|scripts?|ไฟล์|หลักฐาน|สคริปต์)\s*:", re.I)
+FILE_KEYS = {"file", "files", "evidence", "script", "scripts", "ไฟล์", "หลักฐาน", "สคริปต์"}
 FILE_EXT = {"png", "jpg", "jpeg", "gif", "webp", "pdf", "xls", "xlsx", "doc", "docx", "ppt", "pptx", "py", "js", "mjs",
             "ts", "sh", "sql", "toon", "json", "yaml", "yml", "csv", "md", "log", "txt", "html", "har", "zip"}
 SEPS = set("·,;|")
@@ -125,22 +125,26 @@ def pathish(word: str) -> bool:
     return w.startswith(("./", "../")) or ("." in w and w.rsplit(".", 1)[1] in FILE_EXT)
 
 
+def file_line(line: str) -> bool:
+    head, sep, _ = line.lstrip(" \t-*").partition(":")
+    return bool(sep) and head.strip().lower() in FILE_KEYS
+
+
+def keep_words(line: str) -> str:
+    kept: list[str] = []
+    for w in SECRET.sub("[redacted]", line).split():
+        if pathish(w) or (w in SEPS and (not kept or kept[-1] in SEPS)):
+            continue
+        kept.append(w)
+    while kept and kept[-1] in SEPS:
+        kept.pop()
+    return " ".join(kept)
+
+
 def scrub(text) -> str:
     """drop file lists, file names, script paths and credentials: the reader gets the finding, not the tree"""
-    out = []
-    for line in str(text or "").splitlines():
-        if FILE_LINE.match(line):
-            continue
-        kept: list[str] = []
-        for w in SECRET.sub("[redacted]", line).split():
-            if pathish(w) or (w in SEPS and (not kept or kept[-1] in SEPS)):
-                continue
-            kept.append(w)
-        while kept and kept[-1] in SEPS:
-            kept.pop()
-        if kept:
-            out.append(" ".join(kept))
-    return "\n".join(out)
+    lines = (keep_words(ln) for ln in str(text or "").splitlines() if not file_line(ln))
+    return "\n".join(ln for ln in lines if ln)
 
 
 def git(*args) -> str:
