@@ -73,7 +73,9 @@ def to_toon(root, rows, version, today):
 
 def report(rows):
     for name, level, ok, hint in rows:
-        mark = "ok" if ok else ("MISSING" if level == "required" else "missing")
+        mark = "ok"
+        if not ok:
+            mark = "MISSING" if level == "required" else "missing"
         print(f"{mark:8} {name} ({level})" + ("" if ok else f": {hint}"))
 
 
@@ -102,13 +104,14 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         root, cache = Path(d) / "proj", Path(d) / "cache"
         root.mkdir()
-        missing_uv = lambda name: None if name == "uv" else "/bin/" + name
+        bin_dir = "/bin/"
+        missing_uv = lambda name: None if name == "uv" else bin_dir + name
         assert onboard(root, cache=cache, which=missing_uv) == 1
         assert not marker_for(root, cache).exists()
-        everything = lambda name: "/bin/" + name
+        everything = lambda name: bin_dir + name
         assert onboard(root, cache=cache, which=everything, dry_run=True) == 0
         assert not marker_for(root, cache).exists()
-        no_gh = lambda name: None if name == "gh" else "/bin/" + name
+        no_gh = lambda name: None if name == "gh" else bin_dir + name
         assert onboard(root, cache=cache, which=no_gh, today="2026-12-17") == 0
         saved = marker_for(root, cache).read_text(encoding="utf-8")
         assert "onboarded: 2026-12-17" in saved and "gh,recommended,false" in saved and "git repo,recommended,false" in saved, saved
