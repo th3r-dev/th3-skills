@@ -30,6 +30,7 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
         with:
           version: '0.12.5'
+          enable-cache: false
           python-version: ${{ matrix.python-version }}
 
       - name: Install
@@ -47,6 +48,7 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
         with:
           version: '0.12.5'
+          enable-cache: false
           python-version: '3.12'
 
       - name: Scan the skill directory
@@ -83,6 +85,7 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
         with:
           version: '0.12.5'
+          enable-cache: false
           python-version: '3.12'
 
       - name: Exercise the generator CLI
