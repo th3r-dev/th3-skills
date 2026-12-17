@@ -6,10 +6,10 @@ description: >-
   feature shows (a label on screen, a field value, a row, a parsed file), not that a tool ran;
   the screenshot is read back against that Expected; verify_evidence.py fails the run on a
   tool-only Expected, an empty Actual, a broken link or an unread screenshot. Ships one collector,
-  the export-button walk (CSV / Excel / PDF / Print on a signed-in CDP Chrome) with its .xlsx report
-  (make_qa_report.py). Use WHENEVER the work is test evidence, "หลักฐานการทดสอบ", "show feature A
+  the export-button walk (CSV / Excel / PDF / Print on a signed-in CDP Chrome), and the .xlsx report any
+  run builds (make_qa_report.py: summary, metrics, open items, a step table and screenshots per case). Use WHENEVER the work is test evidence, "หลักฐานการทดสอบ", "show feature A
   works", "prove the fix", "evidence for OCM-123", "is this evidence enough", "review this run",
-  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
+  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "release test report", "feature gap report", "รายงานผลทดสอบ xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
   or before a result goes on a ticket.
 ---
 
@@ -105,7 +105,7 @@ uv run $S/collect_export.py $RUN/cases.json $RUN/evidence <slug>          # re-r
 uv run $S/verify_evidence.py $RUN
 uv run $S/make_qa_report.py $RUN/evidence --out $RUN/<name>.xlsx \
     --title "<Summary title>" --env UAT --date "NOV 9, 2026" \
-    [--only-sheets "reports export excel"] [--labels references/labels-th.json]
+    [--tester "<who tested>"] [--only-sheets "reports export excel"] [--labels references/labels-th.json] [--draft]
 ```
 
 The scripts only read and write **inside the folder they run from** (`cases.json`, the evidence dir,
@@ -122,10 +122,39 @@ The scripts only read and write **inside the folder they run from** (`cases.json
 5. **Verify, build the report, hand it over.** Upload to a shared drive through its own file chooser,
    then confirm the file is there at the same size.
 
-Report contract (`make_qa_report.py`): `evidence/index.csv` (`no,title,folder,result` required ·
-`sheet` · `actual` · `expected` · any other column shows on Summary), `evidence/environment.csv`
-(`key,value`), `evidence/<folder>/steps.csv` (`step,action,result,evidence`, `evidence` = PNG path
-relative to `<folder>`). A hand-made run that follows these columns gets the same workbook.
+## The report workbook (`make_qa_report.py`)
+
+Any run that fills the contract below gets the same workbook, whatever collected it: the export walk, a
+Playwright script, a manual round, a release retest. The layout:
+
+- **Summary**: title, a count line per status, the environment block (`--env`, `--date`, who tested, then
+  `environment.csv`), what each status means, **metrics** (cases, test steps passed, step pass rate,
+  screenshots, cases with evidence on every step) and the case table, each row linked to its block.
+- **Open items**: every case not PASS, with its failed steps, `cause` and `next`.
+- **One tab per `sheet`** (cases sharing a sheet stack on one tab, as a release group does): per case a
+  header block (result with steps passed, tickets, environment, date, tested by, what must be seen,
+  outcome), the **step table** (step, type, test, expected, actual, measured, status, evidence) and every
+  step's screenshots captioned `Step N  STATUS  <test>`, compressed to JPEG.
+
+Rules the builder enforces, so an agent can't skip them:
+
+- **Evidence on every test step.** A `feature` step with no screenshot or data file, or a linked file that
+  is missing, stops the build with the list. `--draft` builds anyway and marks each gap on the tab; a
+  draft is not a hand-over.
+- **No source tree in the report.** File lists (`หลักฐาน: …`, `Files: …`), file names, script paths and
+  credentials are stripped from every cell, captions included. The reader gets the finding and the
+  picture, never `d16-*.png` or `../scripts/picker.py`. Put what the reader needs in words in `actual`.
+- **Tested by** is `--tester` when given. Otherwise it is the team from git config: `qa.org` (or the
+  `origin` remote's owner), `qa.team`, `user.name`, as "Development team <org> · <team> · <name>"
+  ("ทีมพัฒนา …" with the Thai labels). Never an agent or worker label. Set it once per repo:
+  `git config qa.org "<org>"` and `git config qa.team "<team>"`.
+
+Contract: `evidence/index.csv` (`no,title,folder,result` required · `sheet` · `tickets` · `expected` ·
+`actual` · `cause` · `next` · any other column shows on Summary), `evidence/environment.csv` (`key,value`),
+`evidence/<folder>/steps.csv` (`step,action,result,evidence` required · `kind` · `expected` · `actual` ·
+`metric` · `data`; `evidence` and `data` are paths relative to `<folder>`, `;` between several). Status is
+PASS, FAIL, BLOCKED, PARTIAL or NOT TESTED. `references/labels-th.json` switches every word to Thai and the
+font to TH Sarabun New.
 
 ## Two export mechanisms that look identical on screen
 
