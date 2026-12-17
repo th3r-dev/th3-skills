@@ -57,8 +57,14 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    older shot of another one; don't keep the old shot alongside it. `verify_evidence.py <run> --pairs-todo <run>/pairs-todo.csv` lists the
    unread pairs; a fresh reader gets both images and the `point`, not the captions, and writes
    `pairs-seen.csv` (`before,after,seen,sha`) with `same: <what both show>` or `differ: <before shows
-   X, after shows Y>`. A `differ` pair passes only with a note, and the report shows that note on the
-   image label. A pair with no before shot needs `before_note`.
+   X, after shows Y>` or `unchanged: <the result both show>`. A `differ` pair passes only with a note,
+   and the report shows that note on the image label. A pair with no before shot needs `before_note`.
+   **A pair shows the change, or it isn't a pair.** Pick the point from what the ticket's PR changed
+   (`changes.csv`: the route, the button, the rule), not a nearby screen. If both sides give the same
+   result (0 rows on v1.2.21 and 0 rows after), the old release already behaved that way: the reader
+   writes `unchanged`, the pair fails, and the step moves to the step table as a regression check. If
+   the fixed path can't be shot on the old release without writing data, take the read-only part of
+   it (a validate, a preview, an API dry run) or leave the pair out and say so in the case summary.
 7. **Captions are written for the reader, not the run log.** The `before`, `after` and `actual` text says
    what the screen shows for the feature, in the reader's words. Leave out how the run was made: the
    lab, the machine, the database it was wired to, login names, URLs, file names, row ids. Name the

@@ -18,7 +18,8 @@ a card in the screenshot column, or a screenshot path under cards/, fails; a car
 An optional `sha` column in seen.csv pins a read to the image bytes: a changed image needs a new read.
 A before/after pair (compare.csv in the run or in evidence/<item>/: point, before_shot, after_shot, optional
 before_note / after_note; shot paths relative to that file) is read as one: <run>/pairs-seen.csv
-(before,after,seen,sha) says "same: ..." when both show the same screen, record and section, or "differ: ...".
+(before,after,seen,sha) says "same: ..." when both show the same screen, record and section, "differ: ...", or
+"unchanged: ..." when the result on both sides is the same (no change shown, so the pair fails).
 A pair that differs needs a note naming why (the page did not exist yet, another record); a pair with no
 before shot needs before_note. `--pairs-todo` lists the pairs still to read.
 Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
@@ -181,6 +182,8 @@ def pair_check(run: Path) -> tuple[list[str], list[str]]:
         said = seen.get((p["before"], p["after"]))
         if said is None:
             open_.append(f"{label} not read as a pair (pairs-seen.csv)")
+        elif said.lower().startswith("unchanged"):
+            fails.append(f"{label} shows the same result before and after, so it proves no change: move it to the step table as a regression check and pair the screen the fix changed: {said}")
         elif said.lower().startswith("differ") and not p["note"]:
             fails.append(f"{label} shows two different screens and no note says why: {said}")
         elif not said.lower().startswith(("same", "differ")):
@@ -383,6 +386,10 @@ def selftest() -> int:
         fails, open_ = pair_check(run)
         assert open_ == [] and len(fails) == 2, (fails, open_)
         assert any("'redirect'" in f and "no note" in f for f in fails), fails
+        text = (run / "pairs-seen.csv").read_text(encoding="utf-8").replace("differ: Dashboard vs list page,", "unchanged: 0 rows on both sides,", 1)
+        (run / "pairs-seen.csv").write_text(text, encoding="utf-8")
+        fails, _ = pair_check(run)
+        assert any("'redirect'" in f and "proves no change" in f for f in fails), fails
         (item / "shots" / "a1.png").write_bytes(b"changed")
         assert [t["point"] for t in pairs_todo(run)] == ["same page"], pairs_todo(run)
     print("selftest ok")
