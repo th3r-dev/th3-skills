@@ -6,7 +6,8 @@ five; evidence is "hypothesis" unless the cohort is mature; the checklist has 3 
 ticked by a product action, not by reading a tour; every empty state has a first action; a tour
 other than "none" states its evidence; the metrics include activation rate and time to activation.
 
-Run:  uv run --no-project python scripts/onboarding.py check <plan.toon>    exit code = failures
+Run:  uv run --no-project python <marketing>/scripts/onboarding.py check <plan.toon>    from the plan's folder;
+                                                                         exit code = failures
       uv run --no-project python scripts/onboarding.py --selftest
 Stdlib only.
 """
@@ -21,11 +22,9 @@ MODELS = {"freemium", "free-trial", "paid-trial", "money-back", "consultation"}
 PASSIVE = re.compile(r"\b(tours?|slides?|tutorials?)\b")
 
 
-def problems(plan):
-    out = []
-    for key in ("activation_event", "retention_outcome", "cohort"):
-        if not str(plan.get(key, "")).strip():
-            out.append(f"{key} is missing")
+def activation_problems(plan):
+    out = [f"{key} is missing" for key in ("activation_event", "retention_outcome", "cohort")
+           if not str(plan.get(key, "")).strip()]
     window = plan.get("activation_window_days")
     if not (isinstance(window, int) and window > 0):
         out.append("activation_window_days must be a whole number of days above 0")
@@ -36,30 +35,49 @@ def problems(plan):
         out.append("evidence must be hypothesis or confirmed")
     elif evidence == "confirmed" and plan.get("cohort_mature") != "yes":
         out.append("evidence is confirmed but cohort_mature is not yes: keep it a hypothesis")
-    checklist = plan.get("checklist", [])
-    if not 3 <= len(checklist) <= 7:
-        out.append(f"checklist has {len(checklist)} items, keep it to 3 to 7")
-    for item in checklist:
-        done = str(item.get("completes_on", "")).strip().lower()
-        if not done:
-            out.append(f"checklist item '{item.get('item')}' has no completes_on")
-        elif PASSIVE.search(done):
-            out.append(f"checklist item '{item.get('item')}' ticks on '{done}': tick on a product action")
-    for state in plan.get("empty_states", []):
-        if not str(state.get("first_action", "")).strip():
-            out.append(f"empty state '{state.get('screen')}' has no first action")
-    tour = str(plan.get("tour", "none")).strip().lower()
-    if tour != "none" and len(tour.split()) < 4:
-        out.append("tour is not none: state the evidence for it (the step people can't finish, the test)")
-    metrics = " | ".join(str(m).lower() for m in plan.get("metrics", []))
-    for needed in ("activation rate", "time to activation"):
-        if needed not in metrics:
-            out.append(f"metrics must include {needed}")
     return out
 
 
+def checklist_problem(item):
+    done = str(item.get("completes_on", "")).strip().lower()
+    if not done:
+        return f"checklist item '{item.get('item')}' has no completes_on"
+    if PASSIVE.search(done):
+        return f"checklist item '{item.get('item')}' ticks on '{done}': tick on a product action"
+    return None
+
+
+def first_run_problems(plan):
+    checklist = plan.get("checklist", [])
+    out = [] if 3 <= len(checklist) <= 7 else [f"checklist has {len(checklist)} items, keep it to 3 to 7"]
+    out += [p for p in map(checklist_problem, checklist) if p]
+    out += [f"empty state '{s.get('screen')}' has no first action" for s in plan.get("empty_states", [])
+            if not str(s.get("first_action", "")).strip()]
+    tour = str(plan.get("tour", "none")).strip().lower()
+    if tour != "none" and len(tour.split()) < 4:
+        out.append("tour is not none: state the evidence for it (the step people can't finish, the test)")
+    return out
+
+
+def metric_problems(plan):
+    metrics = " | ".join(str(m).lower() for m in plan.get("metrics", []))
+    return [f"metrics must include {n}" for n in ("activation rate", "time to activation") if n not in metrics]
+
+
+def problems(plan):
+    return activation_problems(plan) + first_run_problems(plan) + metric_problems(plan)
+
+
+def inside_cwd(path):
+    base = Path.cwd().resolve()
+    full = (base / path).resolve()
+    if not full.is_relative_to(base):
+        raise SystemExit(f"{path}: stay inside the folder you run from ({base})")
+    return full
+
+
 def check(path):
-    found = problems(load_toon(Path(path).read_text(encoding="utf-8")))
+    found = problems(load_toon(inside_cwd(path).read_text(encoding="utf-8")))
     for line in found:
         print(f"FAIL {line}")
     print("plan ok" if not found else f"{len(found)} failure(s)")
@@ -84,6 +102,11 @@ def selftest():
     real = dict(good, checklist=[{"item": i, "completes_on": c} for i, c in
                                  (("upload", "spreadsheet uploaded"), ("report", "first report viewed"), ("share", "link shared"))])
     assert problems(real) == [], problems(real)
+    try:
+        inside_cwd("/etc/passwd")
+        raise AssertionError("a path outside the working folder must be refused")
+    except SystemExit:
+        pass
     print("selftest ok")
     return 0
 

@@ -50,10 +50,10 @@ email copy goes through `humanizer`, and `kien-thai` when it is Thai.
 ## Output
 
 `onboarding.toon` in the user's work folder (ask for it once), in the layout of
-[examples/onboarding/plan.toon](../examples/onboarding/plan.toon), then check it from the marketing skill's directory:
+[examples/onboarding/plan.toon](../examples/onboarding/plan.toon), then check it from that folder (the path must stay inside it):
 
 ```bash
-uv run --no-project python scripts/onboarding.py check <onboarding.toon>
+uv run --no-project python <marketing skill dir>/scripts/onboarding.py check onboarding.toon
 ```
 
 For an audit, list each issue as finding, impact, recommendation, priority, and point it at the
