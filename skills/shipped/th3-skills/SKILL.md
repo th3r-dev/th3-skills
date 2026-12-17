@@ -18,6 +18,19 @@ One command for "I have a job, which skill does it?". Read the request, pick the
 skill's SKILL.md, and work from there. When a job spans phases — plan, design, test, ship — start at
 [`plans`](../plans/SKILL.md); it already chains the others.
 
+## Step 0: onboard (first call in a project)
+
+Before routing, run from this skill's directory:
+
+```bash
+uv run --no-project python scripts/onboard.py
+```
+
+- On the first call in a project it checks the tools every th3 skill relies on (`uv`, `git`; `gh` and a git repo recommended) and saves the result per machine under `~/.cache/th3-skills/onboarded/`, never in the repo. Later calls print the saved state and go straight to routing.
+- Exit 1 means a required tool is missing: show the user the install hint it printed and stop. If `uv` itself isn't found, give the install link from the script's `REQUIRED` table: <https://docs.astral.sh/uv/getting-started/installation/>.
+- A `missing` recommended item is a warning. Mention it once, then route.
+- `--force` re-checks after the user installs something. `--dry-run` checks without saving.
+
 | When the work is… | Route to |
 |---|---|
 | Build / prove an idea, plan then build, "is this feasible", a PoC, spec-driven work (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
