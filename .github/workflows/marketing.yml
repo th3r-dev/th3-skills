@@ -32,13 +32,13 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Script self-check and the benchmark case (stdlib only, nothing installed)
         run: |
-          uv run --no-project python scripts/offer.py --selftest
-          uv run --no-project python scripts/offer.py price examples/th3r-web-service/offer.toon
-          uv run --no-project python scripts/offer.py check examples/th3r-web-service/offer.toon examples/th3r-web-service/listing.md
+          uv run --no-build --locked --no-project python scripts/offer.py --selftest
+          uv run --no-build --locked --no-project python scripts/offer.py price examples/th3r-web-service/offer.toon
+          uv run --no-build --locked --no-project python scripts/offer.py check examples/th3r-web-service/offer.toon examples/th3r-web-service/listing.md
           uv run --no-build --locked --no-project python scripts/onboarding.py --selftest
           uv run --no-build --locked --no-project python scripts/onboarding.py check examples/onboarding/plan.toon
       - name: social-media bench_post self-check and its benchmark case (stdlib only)
         working-directory: skills/shipped/marketing/social-media
         run: |
-          uv run --no-project python scripts/bench_post.py --selftest
-          uv run --no-project python scripts/bench_post.py benchmarks/banner-making-of.toon examples/banner-making-of/post.th.md --titles examples/banner-making-of/titles.md
+          uv run --no-build --locked --no-project python scripts/bench_post.py --selftest
+          uv run --no-build --locked --no-project python scripts/bench_post.py benchmarks/banner-making-of.toon examples/banner-making-of/post.th.md --titles examples/banner-making-of/titles.md

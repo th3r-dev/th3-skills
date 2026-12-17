@@ -105,3 +105,33 @@ def test_deep_merge_keeps_defaults():
     ui = ce.deep_merge(ce.DEFAULT_UI, {"captions": {"open-page": "x"}, "refresh": "R"})
     assert ui["captions"]["open-page"] == "x" and ui["captions"]["error"] == ce.DEFAULT_UI["captions"]["error"]
     assert ui["refresh"] == "R" and ui["alert"] == ".swal2-popup"
+
+
+def test_contain_rejects_escaping_paths(tmp_path):
+    base = tmp_path / "ev"
+    base.mkdir()
+    assert ce.contain(base, "01_a/steps.csv") == str(base.resolve() / "01_a" / "steps.csv")
+    with pytest.raises(ValueError):
+        ce.contain(base, "../outside")
+    with pytest.raises(ValueError):
+        ce.contain(base, str(tmp_path / "other"))
+    (tmp_path / "other").mkdir()
+    (base / "link").symlink_to(tmp_path / "other")
+    with pytest.raises(ValueError):
+        ce.contain(base, "link/x.csv")
+
+
+def test_save_download_strips_directories(tmp_path):
+    class Dw:
+        suggested_filename = "../../evil.csv"
+        url = ""
+
+        def failure(self):
+            return None
+
+        def save_as(self, path):
+            Path(path).write_bytes(b"a,b\n")
+
+    f = ce.save_download(None, Dw(), tmp_path)
+    assert f.parent == tmp_path.resolve()
+    assert f.name == "evil.csv"
