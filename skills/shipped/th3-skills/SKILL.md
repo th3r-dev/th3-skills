@@ -5,7 +5,7 @@ description: >-
   to the one skill that owns it, instead of guessing or hand-rolling. This is the default way to start
   any job in a project that has th3-skills installed. Use WHENEVER a request opens new work and the
   right skill isn't already obvious — "let's build this", "where do I start", "set up the workflow",
-  "run the th3 workflow", "/th3-skills", "help me ship this", "วางแผนงาน", "เริ่มงานนี้ยังไง", "ใช้ th3-skills" —
+  "run the th3 workflow", "/th3-skills:th3-skills", "help me ship this", "วางแผนงาน", "เริ่มงานนี้ยังไง", "ใช้ th3-skills" —
   or any task that plausibly belongs to one of the toolkit's skills (plan/build, design, test, infra,
   games, marketing, docs, agents, dependencies, containers, mock data, cross-agent). Routes; it does
   not do the work itself — it hands off to the owning skill, defaulting to plans for anything that gets
@@ -32,6 +32,7 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 | Spawning agents, picking a model, prompt caching, an agent team, project RAG | [`agent-kit`](../agent-kit/SKILL.md) |
 | A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
+| Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
 | Fake-but-realistic Thai test data | [`thai-mock-naming`](../thai-mock-naming/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`cross-agent-skills`](../cross-agent-skills/SKILL.md) |
 
