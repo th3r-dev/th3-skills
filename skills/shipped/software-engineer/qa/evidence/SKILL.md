@@ -9,7 +9,7 @@ description: >-
   the export-button walk (CSV / Excel / PDF / Print on a signed-in CDP Chrome), and the .xlsx report any
   run builds (make_qa_report.py: summary, metrics, open items, a step table and screenshots per case). Use WHENEVER the work is test evidence, "หลักฐานการทดสอบ", "show feature A
   works", "prove the fix", "evidence for OCM-123", "is this evidence enough", "review this run",
-  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "release test report", "feature gap report", "รายงานผลทดสอบ xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
+  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "release test report", "feature gap report", "before/after screenshots", "เทียบก่อนแก้หลังแก้", "รายงานผลทดสอบ xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
   or before a result goes on a ticket.
 ---
 
@@ -47,6 +47,18 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
    Dashboard is proven by the Dashboard capture plus the response in `data`. Never redraw a capture so
    the reader says `yes`.
+6. **A before/after pair is read as one picture.** Each picture passing alone is not enough: a
+   "before" Dashboard next to an "after" form page shows nothing to someone comparing them. Write
+   pairs in `compare.csv` (`point,step,before_shot,after_shot`, optional `before_note`, `after_note`)
+   and keep both sides on the same screen, the same record and the same crop. When the page did not
+   exist yet, the capture checks the URL it landed on: a redirect to the landing page means "not
+   there", so the before shot is the menu where the page would sit, with `before_note` saying so
+   ("ไม่มีหน้านี้ใน v1.2.21: เมนูยังไม่มีรายการนี้"). A newer lab shot of the same screen replaces an
+   older shot of another one; don't keep the old shot alongside it. `verify_evidence.py <run> --pairs-todo <run>/pairs-todo.csv` lists the
+   unread pairs; a fresh reader gets both images and the `point`, not the captions, and writes
+   `pairs-seen.csv` (`before,after,seen,sha`) with `same: <what both show>` or `differ: <before shows
+   X, after shows Y>`. A `differ` pair passes only with a note, and the report shows that note on the
+   image label. A pair with no before shot needs `before_note`.
 
 ## Running it with agents, cheaply
 
@@ -86,8 +98,8 @@ The verifier also reads the export collector's `evidence/index.csv` + `steps.csv
 
 | verdict | when |
 |---|---|
-| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no` or `card`, a screenshot path under `cards/`, no feature case at all, a claim with no verified case |
-| UNVERIFIED | otherwise, a screenshot nobody read back yet |
+| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no` or `card`, a screenshot path under `cards/`, no feature case at all, a claim with no verified case, a before/after pair read `differ` with no note, a pair with no before shot and no `before_note` |
+| UNVERIFIED | otherwise, a screenshot or a before/after pair nobody read back yet |
 | PASS | everything else |
 
 ## Collector: export buttons

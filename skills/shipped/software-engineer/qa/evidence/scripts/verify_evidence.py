@@ -16,6 +16,11 @@ holds what a reader saw in each screenshot, "yes: ...", "no: ..." or "card: ..."
 data, not the app's own screen), written without reading `actual`. A screenshot is a capture of the app:
 a card in the screenshot column, or a screenshot path under cards/, fails; a card belongs in `data`.
 An optional `sha` column in seen.csv pins a read to the image bytes: a changed image needs a new read.
+A before/after pair (compare.csv in the run or in evidence/<item>/: point, before_shot, after_shot, optional
+before_note / after_note; shot paths relative to that file) is read as one: <run>/pairs-seen.csv
+(before,after,seen,sha) says "same: ..." when both show the same screen, record and section, or "differ: ...".
+A pair that differs needs a note naming why (the page did not exist yet, another record); a pair with no
+before shot needs before_note. `--pairs-todo` lists the pairs still to read.
 Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
 """
 from __future__ import annotations
@@ -120,6 +125,69 @@ def todo(run: Path) -> list[dict]:
     return out
 
 
+def load_pairs(run: Path) -> list[dict]:
+    pairs = []
+    for f in [run / "compare.csv", *sorted(run.glob("evidence/*/compare.csv"))]:
+        if not f.is_file():
+            continue
+        base = f.parent.relative_to(run)
+        with open(f, encoding="utf-8-sig") as fh:
+            for r in csv.DictReader(fh):
+                rel = lambda k: (base / r[k].strip()).as_posix() if (r.get(k) or "").strip() else ""
+                pairs.append({"point": (r.get("point") or "").strip(), "step": (r.get("step") or "").strip(),
+                              "before": rel("before_shot"), "after": rel("after_shot"),
+                              "note": " ".join(filter(None, ((r.get("before_note") or "").strip(), (r.get("after_note") or "").strip())))})
+    return pairs
+
+
+def pair_sha(run: Path, pair: dict) -> str:
+    return hashlib.sha256((sha(run / pair["before"]) + sha(run / pair["after"])).encode()).hexdigest()[:12]
+
+
+def load_pairs_seen(run: Path) -> dict[tuple[str, str], str]:
+    p = run / "pairs-seen.csv"
+    if not p.exists():
+        return {}
+    seen = {}
+    with open(p, encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            key = (r["before"].strip(), r["after"].strip())
+            pinned = (r.get("sha") or "").strip()
+            if pinned and pinned != pair_sha(run, {"before": key[0], "after": key[1]}):
+                continue
+            seen[key] = r["seen"].strip()
+    return seen
+
+
+def pairs_todo(run: Path) -> list[dict]:
+    seen = load_pairs_seen(run)
+    return [{"point": p["point"], "before": p["before"], "after": p["after"], "sha": pair_sha(run, p)}
+            for p in load_pairs(run) if p["before"] and p["after"] and (p["before"], p["after"]) not in seen]
+
+
+def pair_check(run: Path) -> tuple[list[str], list[str]]:
+    fails, open_ = [], []
+    seen = load_pairs_seen(run)
+    for p in load_pairs(run):
+        label = f"pair {p['step']} '{p['point']}'"
+        if not p["after"]:
+            fails.append(f"{label} has no after shot")
+            continue
+        if not p["before"]:
+            if not p["note"]:
+                fails.append(f"{label} has no before shot and no before_note saying why")
+            continue
+        fails += [f"{label}: {f}" for f in link_fails(run, [p["before"], p["after"]])]
+        said = seen.get((p["before"], p["after"]))
+        if said is None:
+            open_.append(f"{label} not read as a pair (pairs-seen.csv)")
+        elif said.lower().startswith("differ") and not p["note"]:
+            fails.append(f"{label} shows two different screens and no note says why: {said}")
+        elif not said.lower().startswith(("same", "differ")):
+            fails.append(f"{label} pair read is not 'same:' or 'differ:': {said}")
+    return fails, open_
+
+
 def paths(v) -> list[str]:
     return [s.strip() for s in str(v or "").split(";") if s.strip()]
 
@@ -212,9 +280,13 @@ def verify(run: Path, claims: list[str]) -> tuple[str, list[dict], list[str]]:
     for c in claims:
         if c not in covered:
             notes.append(f"claim not proven by a verified feature case: {c}")
+    pair_fails, pair_open = pair_check(run)
+    notes += pair_fails
     if notes or any(o["verdict"] == "FAIL" for o in out):
         verdict = "FAIL"
-    elif any(o["verdict"] == "UNVERIFIED" for o in out):
+        notes += pair_open
+    elif pair_open or any(o["verdict"] == "UNVERIFIED" for o in out):
+        notes += pair_open
         verdict = "UNVERIFIED"
     else:
         verdict = "PASS"
@@ -285,6 +357,34 @@ def selftest() -> int:
         assert by["6"]["verdict"] == "FAIL" and "screenshot column" in by["6"]["why"][0], by["6"]
         assert by["7"]["verdict"] == "FAIL" and "not a capture" in by["7"]["why"][0], by["7"]
         assert "FAIL" in report(*verify(run, []))
+    with tempfile.TemporaryDirectory() as tmp:
+        run = Path(tmp)
+        item = run / "evidence" / "x"
+        (item / "shots").mkdir(parents=True)
+        for n in ("b1", "a1", "b2", "a2", "b3", "a3", "a4"):
+            (item / "shots" / f"{n}.png").write_bytes(n.encode())
+        (run / RESULTS_CSV).write_text("step,title,status,expected,actual,data\n1,t,PASS,'x' shows,x shows,evidence/x/shots/a1.png\n", encoding="utf-8")
+        (item / "compare.csv").write_text(
+            "point,step,before_shot,after_shot,before_note\n"
+            "same page,1,shots/b1.png,shots/a1.png,\n"
+            "redirect,2,shots/b2.png,shots/a2.png,\n"
+            "noted,3,shots/b3.png,shots/a3.png,page not in v1\n"
+            "no before,4,,shots/a4.png,\n", encoding="utf-8")
+        verdict, _, notes = verify(run, [])
+        assert verdict == "FAIL" and any("no before shot and no before_note" in n for n in notes), notes
+        assert sorted(t["point"] for t in pairs_todo(run)) == ["noted", "redirect", "same page"], pairs_todo(run)
+        rows = [("b1", "a1", "same: list page and the same record"), ("b2", "a2", "differ: Dashboard vs list page"),
+                ("b3", "a3", "differ: Dashboard vs list page")]
+        (run / "pairs-seen.csv").write_text("before,after,seen,sha\n" + "".join(
+            f"evidence/x/shots/{b}.png,evidence/x/shots/{a}.png,{said},"
+            f"{pair_sha(run, {'before': f'evidence/x/shots/{b}.png', 'after': f'evidence/x/shots/{a}.png'})}\n"
+            for b, a, said in rows), encoding="utf-8")
+        assert pairs_todo(run) == [], pairs_todo(run)
+        fails, open_ = pair_check(run)
+        assert open_ == [] and len(fails) == 2, (fails, open_)
+        assert any("'redirect'" in f and "no note" in f for f in fails), fails
+        (item / "shots" / "a1.png").write_bytes(b"changed")
+        assert [t["point"] for t in pairs_todo(run)] == ["same page"], pairs_todo(run)
     print("selftest ok")
     return 0
 
@@ -304,6 +404,7 @@ def main() -> int:
     ap.add_argument("--claims", type=Path, help="one acceptance claim per line; rows name theirs in `claim`")
     ap.add_argument("--out", type=Path, help="where verify.md goes (default <run>/verify.md); point it outside a read-only run")
     ap.add_argument("--todo", type=Path, help="write step,screenshot,expected,sha for each screenshot not yet read back (or changed since) and exit")
+    ap.add_argument("--pairs-todo", type=Path, help="write point,before,after,sha for each before/after pair not yet read as one and exit")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -318,6 +419,14 @@ def main() -> int:
             w.writeheader()
             w.writerows(rows)
         print(f"{len(rows)} screenshot(s) to read back -> {a.todo}")
+        return 0
+    if a.pairs_todo:
+        rows = pairs_todo(run)
+        with open(inside_cwd(a.pairs_todo), "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=["point", "before", "after", "sha"])
+            w.writeheader()
+            w.writerows(rows)
+        print(f"{len(rows)} pair(s) to read back -> {a.pairs_todo}")
         return 0
     claims = [c.strip() for c in inside_cwd(a.claims).read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
     verdict, out, notes = verify(run, claims)
