@@ -204,7 +204,7 @@ def inside_cwd(path):
 
 
 def out_bases():
-    return [Path(p).resolve() for p in (os.getcwd(), tempfile.gettempdir(), "/tmp") if os.path.isdir(p)]
+    return [Path.cwd().resolve(), Path(tempfile.gettempdir()).resolve()]
 
 
 def default_out(root):
@@ -311,7 +311,7 @@ def main(argv):
         return 1
     out = inside(args.out, out_bases()) if args.out else default_out(root)
     if out is None:
-        print("--out must be inside the working directory or a temp folder", file=sys.stderr)
+        print(f"--out must be inside the working directory or {tempfile.gettempdir()}", file=sys.stderr)
         return 1
     if not root.is_dir():
         print(f"no such project: {root}", file=sys.stderr)

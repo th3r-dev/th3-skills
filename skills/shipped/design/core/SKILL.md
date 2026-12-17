@@ -130,7 +130,8 @@ over the result with its bench.
 5. **Build** the default state, then the error and busy states, with labelled inputs, a visible
    focus ring and 44 px targets on phones.
 6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`, with
-   `<dir>` in a scratchpad or temp folder, not the repo. Exit 0, or every remaining id waived with its reason.
+   `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
+   page as an absolute path). Exit 0, or every remaining id waived with its reason.
 7. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
    folders, blind A/B against the previous round when there is one, plus one side-by-side
    (reference left, build right) scored for closeness. Glance ≥ 8 of 9 and
