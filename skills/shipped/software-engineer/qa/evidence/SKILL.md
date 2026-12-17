@@ -59,6 +59,16 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    `pairs-seen.csv` (`before,after,seen,sha`) with `same: <what both show>` or `differ: <before shows
    X, after shows Y>`. A `differ` pair passes only with a note, and the report shows that note on the
    image label. A pair with no before shot needs `before_note`.
+7. **Captions are written for the reader, not the run log.** The `before`, `after` and `actual` text says
+   what the screen shows for the feature, in the reader's words. Leave out how the run was made: the
+   lab, the machine, the database it was wired to, login names, URLs, file names, row ids. Name the
+   environment and build once, in the tab header ("ก่อนแก้ v1.2.21 · หลังแก้ Non-Prod v1.2.22.1a-1"),
+   never in each caption. When the result takes more than one action to see, number the actions, one per line:
+
+   ```
+   1. เปิดหน้า ค่าก๊าซตั้งต้น ภส.03-07 ไม่ได้ ระบบพาไปหน้า Dashboard
+   2. เมนู จัดการข้อมูลหลัก ยังไม่มีรายการ ค่าก๊าซตั้งต้น ภส.03-07
+   ```
 
 ## Running it with agents, cheaply
 
