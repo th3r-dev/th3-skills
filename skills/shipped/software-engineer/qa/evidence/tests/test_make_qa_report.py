@@ -84,4 +84,5 @@ def test_save_download_strips_directories(tmp_path):
             Path(path).write_bytes(b"a,b\n")
 
     f = ce.save_download(None, Dw(), tmp_path)
-    assert f.parent == tmp_path.resolve() and f.name == "evil.csv"
+    assert f.parent == tmp_path.resolve()
+    assert f.name == "evil.csv"
