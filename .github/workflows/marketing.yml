@@ -35,6 +35,8 @@ jobs:
           uv run --no-project python scripts/offer.py --selftest
           uv run --no-project python scripts/offer.py price examples/th3r-web-service/offer.toon
           uv run --no-project python scripts/offer.py check examples/th3r-web-service/offer.toon examples/th3r-web-service/listing.md
+          uv run --no-build --locked --no-project python scripts/onboarding.py --selftest
+          uv run --no-build --locked --no-project python scripts/onboarding.py check examples/onboarding/plan.toon
       - name: social-media bench_post self-check and its benchmark case (stdlib only)
         working-directory: skills/shipped/marketing/social-media
         run: |

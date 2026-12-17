@@ -1,0 +1,28 @@
+product: sample-task-app, a self-serve B2B task board for small teams
+model: free-trial
+activation_event: created a first board and invited one teammate
+activation_window_days: 7
+retention_outcome: opened a board again in week 4
+cohort: every signup in the first full month after launch, 4 weeks of follow-up each
+cohort_mature: no
+evidence: hypothesis
+path[4]{step,why}:
+  sign up with email or Google,"no verification gate before the first board, verify later"
+  pick a template or start empty,"a template fills the board so it looks real at once"
+  add a first task,"the first result: a board with something on it"
+  invite a teammate,"the activation event; shared boards are the reason to stay"
+checklist[4]{item,completes_on}:
+  create your first board,board created
+  add three tasks,third task created
+  invite a teammate,invite accepted
+  move a task to done,task status changed to done
+empty_states[2]{screen,first_action}:
+  boards list,"create a board, or start from the sample template"
+  board with no tasks,add a first task inline
+tour: none
+emails[3]{trigger,goal}:
+  signup,"welcome, one link back to the board"
+  setup incomplete after 24 h,"one tip for the step they stopped at"
+  activated,"celebrate, suggest moving a task to done"
+stalled: no visit in 5 days and checklist under half done
+metrics[3]: activation rate by cohort and source,time to activation,drop-off per path step
