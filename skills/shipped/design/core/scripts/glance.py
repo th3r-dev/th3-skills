@@ -16,7 +16,8 @@ overflow. Each is a fault to fix or to waive in writing.
 Run:
   uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,1280] [--wait 1500] [--waive id,id]
   uv run --script glance.py --selftest
-Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
+<dir> may sit in the working folder or a temp folder (a scratchpad), so a bench never has to
+write into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
 or has a finding not listed in --waive (ids, comma separated).
 """
 import argparse
@@ -222,12 +223,16 @@ def measure(urls, widths, out, wait, waive=frozenset()):
     return rows
 
 
-def inside_cwd(path):
-    base = os.path.realpath(os.getcwd())
+def out_bases():
+    return sorted({os.path.realpath(p) for p in (os.getcwd(), tempfile.gettempdir(), "/tmp") if os.path.isdir(p)})
+
+
+def allowed_out(path):
     full = os.path.realpath(path)
-    if full != base and not full.startswith(base + os.sep):
-        raise SystemExit(f"{path}: outside the current directory ({base}); run from a folder that contains it")
-    return Path(full)
+    for base in out_bases():
+        if full == base or full.startswith(base + os.sep):
+            return Path(full)
+    raise SystemExit(f"{path}: --out must be inside the current directory or a temp folder ({', '.join(out_bases())})")
 
 
 def selftest():
@@ -259,6 +264,13 @@ def selftest():
         assert "views[3]{view,width,words,fold_words,explainers,longest_label,findings,over}:" in toon, toon
         assert "findings[" in toon and "stock-copy" in toon
         assert (d / "out" / "1-390-blur.png").stat().st_size > 0
+    assert allowed_out(os.path.join(tempfile.gettempdir(), "bench")) == Path(os.path.realpath(tempfile.gettempdir())) / "bench"
+    assert allowed_out(os.path.join(os.getcwd(), "bench")).name == "bench"
+    try:
+        allowed_out("/etc/bench")
+        raise AssertionError("an --out outside the working and temp folders must be refused")
+    except SystemExit:
+        pass
     print("selftest ok")
 
 
@@ -276,7 +288,7 @@ def main(argv):
         return 0
     if not a.urls or not a.out:
         ap.error("give --out and at least one url")
-    out = inside_cwd(a.out)
+    out = allowed_out(a.out)
     waive = frozenset(x.strip() for x in a.waive.split(",") if x.strip())
     urls = [Path(u).resolve().as_uri() if Path(u).is_file() else u for u in a.urls]
     rows = measure(urls, [int(w) for w in a.widths.split(",")], out, a.wait, waive)
