@@ -148,25 +148,26 @@ def kv_table(rows: list[tuple[str, str]]) -> str:
 
 
 def render(data: dict) -> str:
-    version = data.get("version", "v1.0")
+    version = data.get("version")
     maker = data.get("maker") or "-"
     groups, summary = load(data)
     front = {"title": data.get("title", TITLE), "subtitle": data.get("month_label"), "author": maker,
-             "date": data.get("date"), "version": version}
+             "date": data.get("date"), "version": version, "cover": "false"}
     header = [("ผู้จัดทำ", maker), ("ประจำเดือน", data.get("month_label") or "-")]
     if data.get("scope"):
         header.append(("ขอบเขต", data["scope"]))
     header.append(("เกณฑ์การประเมิน", data.get("criteria", CRITERIA)))
-    revisions = data.get("revisions") or [{"version": version, "date": data.get("date") or "-",
-                                            "author": maker, "detail": "ฉบับแรก"}]
+    revisions = data.get("revisions") or ([{"version": version, "date": data.get("date") or "-",
+                                            "author": maker, "detail": "ฉบับแรก"}] if version else [])
     revision_rows = [f"| {(r.get('mark', '') + ' ').lstrip()}{r['version']} | {r.get('date', '-')} | "
                      f"{r.get('author', maker)} | {r.get('detail', '-')} |" for r in revisions]
     meta = "\n".join(f'{k}: "{v}"' for k, v in front.items() if v)
+    history = ["\n".join(["| Version | วันที่ | ผู้เขียน | รายละเอียด |", "|---|---|---|------|", *revision_rows]),
+               "Table: ประวัติการแก้ไข"] if revisions else []
     return "\n\n".join([
         f"---\n{meta}\n---",
         kv_table(header),
-        "\n".join(["| Version | วันที่ | ผู้เขียน | รายละเอียด |", "|---|---|---|------|", *revision_rows]),
-        "Table: ประวัติการแก้ไข",
+        *history,
         grid(groups, summary),
     ]) + "\n"
 
@@ -199,6 +200,8 @@ def selftest() -> None:
     assert table[-1].startswith("+") and any(line.startswith("|  ") and "+" in line for line in table)
     assert width("ที่") == 1 and width("ทดสอบ") == 5
     md = render(SAMPLE)
+    plain = render({k: v for k, v in SAMPLE.items() if k != "version"})
+    assert "version" not in plain and "ประวัติการแก้ไข" not in plain and 'cover: "false"' in plain
     assert 'version: "v1.0"' in md and "| v1.0 |" in md and "**" not in md
     for bad, msg in (({"days": []}, "no days"),
                      ({"days": [{"rows": [{"manday": "8"}]}]}, "manday"),
