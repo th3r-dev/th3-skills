@@ -22,9 +22,9 @@ win over anything here, the same order of authority as [`../core/SKILL.md`](../c
    vector path and say so in the hand-over. Text-only or vision-only models (an OCR or chat
    gateway) can't paint; use them as the critic in step 6. Whichever path made the art, name it:
    a vector comp is not an AI render.
-1. **Read the game.** From the brief (`design/game-brief.md` if the game-dev skill made one) or
+1. **Read the game.** From the brief (`design/game-brief.md` if [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio)'s game-dev skill made one) or
    the person, write three lines: `is` (genre + world, one sentence), `loop` (what you do, verbs),
-   `goal` (what you are trying to get or reach). No brief yet: run game-dev's `design-lens`
+   `goal` (what you are trying to get or reach). No brief yet: run th3 Game Studio's `game-dev` `design-lens`
    first. For an update thumbnail the goal is the update's new thing.
 2. **Map beats to anchors.** Every beat gets one thing you can point at in the frame; no anchor, no
    element. Five at most: a thumbnail reads in under a second and a sixth competes. Write the
