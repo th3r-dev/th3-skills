@@ -13,7 +13,8 @@
     uv run scripts/build_doc.py doc.md --css layout.css     # extra stylesheet after the theme (HTML/PDF)
     uv run scripts/build_doc.py --selftest
 
-The version comes from front-matter `version: vN.n` (or --version) and goes into the file name; the build
+The title block is a cover page, centered both ways; front-matter `cover: false` puts it at the top of page 1.
+A version is optional: front-matter `version: vN.n` (or --version) goes into the file name, and the build
 warns when the revision-history table has no row for it. Every `#` and `##` heading starts a new page,
 except a `##` that directly follows its `#`.
 
@@ -84,6 +85,10 @@ def doc_version(text: str, override: str | None) -> str | None:
     return version
 
 
+def has_cover(text: str) -> bool:
+    return front_matter(text).get("cover", "true").lower() not in ("false", "no")
+
+
 def in_revision_table(text: str, version: str) -> bool:
     return bool(re.search(rf"^\|\s*(\[[+~-]\]\s*)?{re.escape(version)}\s*\|", text, re.M))
 
@@ -122,7 +127,10 @@ def build_html(src: Path, out: Path, extra_css: tuple[Path, ...] = ()) -> None:
     css = [arg for c in (CSS, *extra_css) for arg in ("--css", str(c))]
     pandoc(str(src), "-f", "markdown", "-t", "html5", "-s", "--embed-resources", *css,
            "--resource-path", str(src.parent), "-M", "lang=th", "-o", str(out))
-    out.write_text(fill_columns(mark_html_rows(out.read_text(encoding="utf-8"))), encoding="utf-8")
+    html = fill_columns(mark_html_rows(out.read_text(encoding="utf-8")))
+    if not has_cover(src.read_text(encoding="utf-8")):
+        html = html.replace("<body>", '<body class="no-cover">', 1)
+    out.write_text(html, encoding="utf-8")
 
 
 def build_pdf(html: Path, out: Path) -> None:
@@ -324,6 +332,30 @@ def keep_h2_with_h1(doc) -> None:
             para.paragraph_format.page_break_before = False
 
 
+def center_cover(doc) -> None:
+    """close a section after the title block and center it vertically, so the title sits mid-page"""
+    from copy import deepcopy
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    title_block = []
+    for para in doc.paragraphs:
+        if para.style.name not in ("Title", "Subtitle", "Author", "Date"):
+            break
+        title_block.append(para)
+    if not title_block:
+        return
+    section = deepcopy(doc.sections[-1]._sectPr)
+    for old in section.findall(qn("w:vAlign")):
+        section.remove(old)
+    align = OxmlElement("w:vAlign")
+    align.set(qn("w:val"), "center")
+    after = {qn(f"w:{n}") for n in ("noEndnote", "titlePg", "textDirection", "bidi", "rtlGutter", "docGrid",
+                                     "printerSettings", "sectPrChange")}
+    at = next((i for i, child in enumerate(section) if child.tag in after), len(section))
+    section.insert(at, align)
+    title_block[-1]._p.get_or_add_pPr().append(section)
+
+
 def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
     from docx import Document
     from docx.shared import Mm, Pt
@@ -342,6 +374,8 @@ def build_docx(src: Path, out: Path, work: Path, t: dict[str, str]) -> None:
         sec.page_width, sec.page_height = Mm(A4_W), Mm(A4_H)
         sec.left_margin = sec.right_margin = Mm(MARGIN_X)
         sec.top_margin = sec.bottom_margin = Mm(MARGIN_Y)
+    if has_cover(src.read_text(encoding="utf-8")):
+        center_cover(doc)
     max_w = Mm(A4_W - 2 * MARGIN_X)
     for shape in doc.inline_shapes:
         if shape.width > max_w:
@@ -354,6 +388,7 @@ def selftest() -> None:
     assert front_matter(doc) == {"title": "x", "version": "v1.2"}
     assert doc_version(doc, None) == "v1.2" and doc_version(doc, "v2.0") == "v2.0"
     assert doc_version("# no front matter\n", None) is None
+    assert has_cover(doc) and not has_cover("---\ncover: false\n---\n")
     assert front_matter("---\ntitle: x\n") == {} and front_matter("---\nversion: v2.0\n...\nbody") == {"version": "v2.0"}
     for bad in ("1.2", "v1", "v1.2.3", "V1.2"):
         try:

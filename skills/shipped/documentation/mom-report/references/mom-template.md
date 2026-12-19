@@ -4,6 +4,7 @@ subtitle: ประชุมติดตามความคืบหน้า�
 author: ทีมบริหารโครงการ
 date: 15/12/2569
 version: v1.1
+cover: false
 ---
 
 | | |

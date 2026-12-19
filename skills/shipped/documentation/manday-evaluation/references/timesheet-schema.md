@@ -13,8 +13,8 @@ project and the grand total, so never put totals in the JSON.
 | `criteria` | string | เกณฑ์การประเมิน. Default `1 Man-day = 1 ชั่วโมง`. Some timesheets count days (`0.25`, `0.5`); keep the source's rule. |
 | `title` | string | Default `Timesheet บันทึกและประเมินงาน (Man-days Evaluation)`. |
 | `date` | string | Issue date for the front matter and the first revision row. |
-| `version` | string | `vN.n`, default `v1.0`. It goes into the file name. |
-| `revisions` | array | `{version, date, author, detail, mark}` rows, oldest first. `mark` is `[+]`, `[~]` or `[-]`. Default: one `ฉบับแรก` row. The last row must carry `version`. |
+| `version` | string | `vN.n`, only when the user asks for versions. It goes into the file name. |
+| `revisions` | array | `{version, date, author, detail, mark}` rows, oldest first. `mark` is `[+]`, `[~]` or `[-]`. Default: one `ฉบับแรก` row when `version` is set, no table when it is not. The last row must carry `version`. |
 | `responsible` | string | Fallback owner for rows without one. Default `maker`. |
 | `projects` | array | Subtotal order and labels (below). When it is absent, projects are collected from the rows in first-seen order. |
 | `days` | array | The table body, one entry per date (below). |

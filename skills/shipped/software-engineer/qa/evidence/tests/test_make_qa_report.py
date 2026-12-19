@@ -71,6 +71,19 @@ def test_build_report(tmp_path):
     assert wb.sheetnames == ["Summary", "Open items", "g2"]
 
 
+def test_said_is_printed_and_the_trace_is_not(tmp_path):
+    ev = make_run(tmp_path, GOOD)
+    write_csv(ev / "01_a" / "steps.csv", [{**GOOD[2], "said": "no file came down", "actual": "trace step"}],
+              ["step", "action", "result", "evidence", "expected", "said", "actual"])
+    write_csv(ev / "index.csv", [{"no": 1, "title": "A", "sheet": "g1", "folder": "01_a", "result": "FAIL",
+                                  "said": "export is not ready", "actual": "trace case"}],
+              ["no", "title", "sheet", "folder", "result", "said", "actual"])
+    wb = mk.build(ev, tmp_path / "r.xlsx", args(), mk.LABELS)
+    assert all("export is not ready" in values(wb[s]) for s in wb.sheetnames)
+    assert "no file came down" in values(wb["g1"])
+    assert not [v for ws in wb for v in values(ws) if "trace" in str(v) or v == "said"]
+
+
 def test_every_test_step_needs_evidence(tmp_path):
     ev = make_run(tmp_path, GOOD[:2] + [{"step": 3, "action": "export", "result": "PASS", "evidence": ""}])
     out, strict = tmp_path / "r.xlsx", args()

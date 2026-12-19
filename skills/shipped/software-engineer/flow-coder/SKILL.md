@@ -4,16 +4,26 @@ description: >-
   Flow first, then code: draw the runtime flow of a feature or script (inputs, steps, decisions, error
   paths, the data each step reads) as a Mermaid flowchart in flow.md, then write code that follows it
   and is driven by data instead of hardcoded values (config, input, discovery, dispatch tables, dynamic
-  programming where subproblems overlap), with one test per branch of the flow and a hardcode scan.
-  Use WHENEVER the work is "design the flow then write the code", "flow first", "ออกแบบ flow ก่อนเขียนโค้ด",
-  "no hardcode", "ไม่ hardcode", "make it dynamic", "data-driven", "config-driven", "dynamic programming",
-  or the flow-coder agent is started.
+  programming where subproblems overlap), with one test per branch of the flow, a case checklist that
+  catches what branches miss (empty, many, the second and Nth time, after reload, error then retry), a run
+  of every case on the real app, and a hardcode scan. Use WHENEVER the work is writing or changing a
+  feature, endpoint, screen or script ("implement", "add a feature", "build the page", "fix this feature",
+  "ทำฟีเจอร์", "เพิ่มฟีเจอร์", "แก้ฟีเจอร์"), "design the flow then write the code", "flow first",
+  "ออกแบบ flow ก่อนเขียนโค้ด", "no hardcode", "ไม่ hardcode", "make it dynamic", "data-driven",
+  "config-driven", "dynamic programming", or the flow-coder agent is started. Runs alongside a repo's own
+  git-flow or ticket skill, not instead of it.
 ---
 
 # software-engineer-flow-coder
 
-Two phases, in order. No code is written before `flow.md` exists, and the code may not do anything the
-flow doesn't show.
+Three phases, in order. No code is written before `flow.md` exists, the code may not do anything the
+flow doesn't show, and nothing is called done until every case has run on the real app.
+
+**The repo's own rules win.** In someone else's tree, its `CLAUDE.md`, `AGENTS.md` and its own skills
+(a git flow, a ticket workflow) come first where they conflict with this file: if the repo keeps Thai
+comments, keep them and skip `no_comments.py`. Say in the report which of this file's rules you dropped
+and why. The flow, the cases and the proof are never dropped: a repo skill that covers the git side does
+not cover them, so run these phases inside it.
 
 ## Phase 1: the flow (`flow.md`)
 
@@ -43,6 +53,22 @@ Read the task and every file the change touches first. Then write `flow.md` next
 3. **Cases**: one line per branch of the flowchart, written as input → expected result. These become the
    tests. When the input is live (a screen, a socket, a device), record samples once and replay them in the
    tests, so a case runs without the live source.
+
+   Branches miss the bugs a user finds first: the list shows five items but *add* only works once. So
+   for every action (add, edit, delete, submit, import, export) and every list, also write the rows of
+   this checklist that apply, or a line saying why one can't happen:
+
+   | Case | Catches |
+   |---|---|
+   | none, one, many items (past one page if it pages) | empty state, `[0]` instead of a loop, a missing paginator |
+   | the same action a second time, and on the Nth item | state not reset, form not cleared, a duplicate key or ID, a handler bound once |
+   | after a reload or refetch | a change kept only in client state, a cache that isn't invalidated |
+   | invalid input, then a valid retry | an error state that blocks the next try |
+   | a double click or a resubmit | duplicate rows, a race |
+   | each role or permission that sees it | a button shown to a role the API rejects, or the reverse |
+   | what is shown matches what is stored | a count, total or status computed in the UI that differs from the DB |
+
+   Number the cases (`C1`, `C2`, …). The same numbers go on the tests and on the evidence.
 
 When the brief says `stop-after: flow`, stop here and hand `flow.md` back for approval.
 
@@ -74,12 +100,22 @@ uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.
 ```
 
 `hardcode_scan.py` reports IPs, URLs, absolute home paths, emails, inline secrets and threshold literals
-(`> 150`, `< 0.25`; 0, 1, 2 and 0.5 pass) and exits 1 on any. On existing code, scan with `--diff` so only
+(`> 150`, `< 0.25`; 0, 1, 2 and 0.5 pass) and exits 1 on any. Test and spec files skip the threshold rule
+(`assert r.status_code == 302` is the expected value); secrets, URLs and IPs in them are still reported. On existing code, scan with `--diff` so only
 the lines you added count.
 A literal that really belongs in code (a public API's fixed base URL, say) is passed with `--allow <regex>`
 and listed in `flow.md`'s data table as a constant, so the reason is written down.
 
-Done when every Cases line has a passing test, the scan exits 0, and the code's branches match the flowchart's.
+Unit tests prove the logic, not the feature. Then run every case on the real app, local or a dev
+stack, never production without approval: drive the UI with Playwright or the browser tool, or call the
+API with `curl`, and read the database back where the case says *stored*. Keep one line of evidence per
+case in `flow.md` (`C3 · added a 2nd item · list shows 6, DB has 6 · screenshot c3.png`), so the
+reviewer sees each case worked instead of clicking through it again. A case that can't run locally
+(it needs a real device or a third party) is marked `not run` with the reason, never `pass`.
+
+Done when every case has a passing test and a real-app result, the scan exits 0, and the code's
+branches match the flowchart's. Run all of it **before** opening or updating a PR and paste each
+command's result into the PR's evidence section; a PR opened first and checked after is not done.
 
 ## The agent
 

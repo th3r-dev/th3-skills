@@ -21,7 +21,7 @@ actually have first.
 
 | Token | Size | Element |
 |---|---|---|
-| `--size-title` | 26 | document title (front-matter `title`), centered |
+| `--size-title` | 26 | document title (front-matter `title`), centered on the cover page |
 | `--size-subtitle` | 18 bold | front-matter `subtitle`, centered |
 | `--size-h1` | 20 | `#` section, starts a new page (PDF and DOCX) |
 | `--size-h2` | 17 | `##` subsection, starts a new page unless it directly follows its `#` |
@@ -77,5 +77,5 @@ italic caption below (`![caption](path.png)` makes the caption). Screenshots sho
 ## Dates and file names
 
 - Thai readers: Buddhist-era dates `dd/mm/yyyy+543` (`13/10/2569`). English readers: `13 Oct 2026`.
-- Output files: `[<PREFIX>_]<name> - Update <ddmmyyyy>.<ext>`. The date is in the name, so folders group by
+- Output files: `[<PREFIX>_]<name>[ <vN.n>] - Update <ddmmyyyy>.<ext>`. The date is in the name, so folders group by
   topic, not by day, and a rebuild on the same day overwrites the same file.
