@@ -5,7 +5,7 @@ description: >-
   to the one skill that owns it, instead of guessing or hand-rolling. This is the default way to start
   any job in a project that has th3-skills installed. Use WHENEVER a request opens new work and the
   right skill isn't already obvious — "let's build this", "where do I start", "set up the workflow",
-  "run the th3 workflow", "/th3-skills", "help me ship this", "วางแผนงาน", "เริ่มงานนี้ยังไง", "ใช้ th3-skills" —
+  "run the th3 workflow", "/th3-skills:th3-skills", "help me ship this", "วางแผนงาน", "เริ่มงานนี้ยังไง", "ใช้ th3-skills" —
   or any task that plausibly belongs to one of the toolkit's skills (plan/build, design, test, infra,
   games, marketing, docs, agents, dependencies, containers, mock data, cross-agent). Routes; it does
   not do the work itself — it hands off to the owning skill, defaulting to plans for anything that gets
@@ -17,6 +17,19 @@ description: >-
 One command for "I have a job, which skill does it?". Read the request, pick the row below, open that
 skill's SKILL.md, and work from there. When a job spans phases — plan, design, test, ship — start at
 [`plans`](../plans/SKILL.md); it already chains the others.
+
+## Step 0: onboard (first call in a project)
+
+Before routing, run from this skill's directory:
+
+```bash
+uv run --no-project python scripts/onboard.py
+```
+
+- On the first call in a project it checks the tools every th3 skill relies on (`uv`, `git`; `gh` and a git repo recommended) and saves the result per machine under `~/.cache/th3-skills/onboarded/`, never in the repo. Later calls print the saved state and go straight to routing.
+- Exit 1 means a required tool is missing: show the user the install hint it printed and stop. If `uv` itself isn't found, give the install link from the script's `REQUIRED` table: <https://docs.astral.sh/uv/getting-started/installation/>.
+- A `missing` recommended item is a warning. Mention it once, then route.
+- `--force` re-checks after the user installs something. `--dry-run` checks without saving.
 
 | When the work is… | Route to |
 |---|---|
@@ -32,6 +45,7 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 | Spawning agents, picking a model, prompt caching, an agent team, project RAG | [`agent-kit`](../agent-kit/SKILL.md) |
 | A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
+| Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
 | Fake-but-realistic Thai test data | [`thai-mock-naming`](../thai-mock-naming/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`cross-agent-skills`](../cross-agent-skills/SKILL.md) |
 
@@ -44,3 +58,20 @@ skill's SKILL.md, and work from there. When a job spans phases — plan, design,
 5. If nothing fits, say so and proceed without a skill — don't force one.
 
 Whatever the route, code follows the software-engineer rules: no comments, Python through uv.
+
+## Rules every route keeps
+
+- **Work that goes to someone else says what the work does, not how it was made.** A report, a
+  workbook, a ticket comment, a caption, a summary or a PR for a PM, BA, QA, owner or customer
+  describes the result in the reader's words: what changed, what the screen shows, what is still open.
+  Leave out the run's own detail:
+  - **environment wiring:** "เชื่อมต่อ database nonprod", "ทำงานบน Mac", the lab, a tunnel, a port, a VPN
+  - **code detail:** file paths, function and variable names, table and column names, internal row ids, commit hashes
+  - **access:** login names, URLs, hosts, keys and passwords
+
+  Name the environment and build once, where the reader needs it (a header line: "ทดสอบบน Non-Prod
+  v1.2.22.1a-1"), never in every line.
+- **The detail still exists; it goes where its reader is.** A developer report, an ops runbook, a
+  before/after/rollback change report and a `HANDOFF.md` for the next agent keep the hosts, commands
+  and paths, because their reader runs or changes the thing. When one piece of work feeds both kinds
+  of reader, write the reader-facing text separately; don't trim the working notes down into it.

@@ -6,10 +6,10 @@ description: >-
   feature shows (a label on screen, a field value, a row, a parsed file), not that a tool ran;
   the screenshot is read back against that Expected; verify_evidence.py fails the run on a
   tool-only Expected, an empty Actual, a broken link or an unread screenshot. Ships one collector,
-  the export-button walk (CSV / Excel / PDF / Print on a signed-in CDP Chrome) with its .xlsx report
-  (make_qa_report.py). Use WHENEVER the work is test evidence, "หลักฐานการทดสอบ", "show feature A
+  the export-button walk (CSV / Excel / PDF / Print on a signed-in CDP Chrome), and the .xlsx report any
+  run builds (make_qa_report.py: summary, metrics, open items, a step table and screenshots per case). Use WHENEVER the work is test evidence, "หลักฐานการทดสอบ", "show feature A
   works", "prove the fix", "evidence for OCM-123", "is this evidence enough", "review this run",
-  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
+  "test the Export Excel/PDF/CSV buttons", "QA test report xlsx", "release test report", "feature gap report", "before/after screenshots", "เทียบก่อนแก้หลังแก้", "รายงานผลทดสอบ xlsx", "ทดสอบปุ่ม Export", "make_qa_report",
   or before a result goes on a ticket.
 ---
 
@@ -59,6 +59,34 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
    Dashboard is proven by the Dashboard capture plus the response in `data`. Never redraw a capture so
    the reader says `yes`.
+7. **A before/after pair is read as one picture.** Each picture passing alone is not enough: a
+   "before" Dashboard next to an "after" form page shows nothing to someone comparing them. Write
+   pairs in `compare.csv` (`point,step,before_shot,after_shot`, optional `before_note`, `after_note`)
+   and keep both sides on the same screen, the same record and the same crop. When the page did not
+   exist yet, the capture checks the URL it landed on: a redirect to the landing page means "not
+   there", so the before shot is the menu where the page would sit, with `before_note` saying so
+   ("ไม่มีหน้านี้ใน v1.2.21: เมนูยังไม่มีรายการนี้"). A newer lab shot of the same screen replaces an
+   older shot of another one; don't keep the old shot alongside it. `verify_evidence.py <run> --pairs-todo <run>/pairs-todo.csv` lists the
+   unread pairs; a fresh reader gets both images and the `point`, not the captions, and writes
+   `pairs-seen.csv` (`before,after,seen,sha`) with `same: <what both show>` or `differ: <before shows
+   X, after shows Y>` or `unchanged: <the result both show>`. A `differ` pair passes only with a note,
+   and the report shows that note on the image label. A pair with no before shot needs `before_note`.
+   **A pair shows the change, or it isn't a pair.** Pick the point from what the ticket's PR changed
+   (`changes.csv`: the route, the button, the rule), not a nearby screen. If both sides give the same
+   result (0 rows on v1.2.21 and 0 rows after), the old release already behaved that way: the reader
+   writes `unchanged`, the pair fails, and the step moves to the step table as a regression check. If
+   the fixed path can't be shot on the old release without writing data, take the read-only part of
+   it (a validate, a preview, an API dry run) or leave the pair out and say so in the case summary.
+8. **Captions are written for the reader, not the run log.** The `before`, `after` and `actual` text says
+   what the screen shows for the feature, in the reader's words. Leave out how the run was made: the
+   lab, the machine, the database it was wired to, login names, URLs, file names, row ids. Name the
+   environment and build once, in the tab header ("ก่อนแก้ v1.2.21 · หลังแก้ Non-Prod v1.2.22.1a-1"),
+   never in each caption. When the result takes more than one action to see, number the actions, one per line:
+
+   ```
+   1. เปิดหน้า ค่าก๊าซตั้งต้น ภส.03-07 ไม่ได้ ระบบพาไปหน้า Dashboard
+   2. เมนู จัดการข้อมูลหลัก ยังไม่มีรายการ ค่าก๊าซตั้งต้น ภส.03-07
+   ```
 
 ## Running it with agents, cheaply
 
@@ -99,8 +127,8 @@ The verifier also reads the export collector's `evidence/index.csv` + `steps.csv
 
 | verdict | when |
 |---|---|
-| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no` or `card`, a screenshot path under `cards/`, no feature case at all, a claim with no verified case |
-| UNVERIFIED | otherwise, a screenshot nobody read back yet |
+| FAIL | any step not PASS, empty Actual, missing linked file, feature case with a tool-only Expected or no evidence, quoted text not in Actual, a screenshot read as `no` or `card`, a screenshot path under `cards/`, no feature case at all, a claim with no verified case, a before/after pair read `differ` with no note, a pair with no before shot and no `before_note` |
+| UNVERIFIED | otherwise, a screenshot or a before/after pair nobody read back yet |
 | PASS | everything else |
 
 ## Collector: export buttons
@@ -118,7 +146,7 @@ uv run $S/collect_export.py $RUN/cases.json $RUN/evidence <slug>          # re-r
 uv run $S/verify_evidence.py $RUN
 uv run $S/make_qa_report.py $RUN/evidence --out $RUN/<name>.xlsx \
     --title "<Summary title>" --env UAT --date "NOV 9, 2026" \
-    [--only-sheets "reports export excel"] [--labels references/labels-th.json]
+    [--tester "<who tested>"] [--only-sheets "reports export excel"] [--labels references/labels-th.json] [--draft]
 ```
 
 The scripts only read and write **inside the folder they run from** (`cases.json`, the evidence dir,
@@ -135,10 +163,39 @@ The scripts only read and write **inside the folder they run from** (`cases.json
 5. **Verify, build the report, hand it over.** Upload to a shared drive through its own file chooser,
    then confirm the file is there at the same size.
 
-Report contract (`make_qa_report.py`): `evidence/index.csv` (`no,title,folder,result` required ·
-`sheet` · `said` (printed) · `actual` (fallback) · `expected` · any other column shows on Summary), `evidence/environment.csv`
-(`key,value`), `evidence/<folder>/steps.csv` (`step,action,result,evidence`, `evidence` = PNG path
-relative to `<folder>`). A hand-made run that follows these columns gets the same workbook.
+## The report workbook (`make_qa_report.py`)
+
+Any run that fills the contract below gets the same workbook, whatever collected it: the export walk, a
+Playwright script, a manual round, a release retest. The layout:
+
+- **Summary**: title, a count line per status, the environment block (`--env`, `--date`, who tested, then
+  `environment.csv`), what each status means, **metrics** (cases, test steps passed, step pass rate,
+  screenshots, cases with evidence on every step) and the case table, each row linked to its block.
+- **Open items**: every case not PASS, with its failed steps, `cause` and `next`.
+- **One tab per `sheet`** (cases sharing a sheet stack on one tab, as a release group does): per case a
+  header block (result with steps passed, tickets, environment, date, tested by, what must be seen,
+  outcome), the **step table** (step, type, test, expected, actual, measured, status, evidence) and every
+  step's screenshots captioned `Step N  STATUS  <test>`, compressed to JPEG.
+
+Rules the builder enforces, so an agent can't skip them:
+
+- **Evidence on every test step.** A `feature` step with no screenshot or data file, or a linked file that
+  is missing, stops the build with the list. `--draft` builds anyway and marks each gap on the tab; a
+  draft is not a hand-over.
+- **No source tree in the report.** File lists (`หลักฐาน: …`, `Files: …`), file names, script paths and
+  credentials are stripped from every cell, captions included. The reader gets the finding and the
+  picture, never `d16-*.png` or `../scripts/picker.py`. Put what the reader needs in words in `actual`.
+- **Tested by** is `--tester` when given. Otherwise it is the team from git config: `qa.org` (or the
+  `origin` remote's owner), `qa.team`, `user.name`, as "Development team <org> · <team> · <name>"
+  ("ทีมพัฒนา …" with the Thai labels). Never an agent or worker label. Set it once per repo:
+  `git config qa.org "<org>"` and `git config qa.team "<team>"`.
+
+Contract: `evidence/index.csv` (`no,title,folder,result` required · `sheet` · `tickets` · `expected` ·
+`said` (printed) · `actual` (printed when `said` is empty) · `cause` · `next` · any other column shows on Summary), `evidence/environment.csv` (`key,value`),
+`evidence/<folder>/steps.csv` (`step,action,result,evidence` required · `kind` · `expected` · `said` · `actual` ·
+`metric` · `data`; `evidence` and `data` are paths relative to `<folder>`, `;` between several). Status is
+PASS, FAIL, BLOCKED, PARTIAL or NOT TESTED. `references/labels-th.json` switches every word to Thai and the
+font to TH Sarabun New.
 
 ## Two export mechanisms that look identical on screen
 

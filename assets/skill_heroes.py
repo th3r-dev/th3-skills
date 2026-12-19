@@ -54,11 +54,11 @@ SKILLS = {
         ["a design that passes the critic", "and the bench, not the author"]),
     "marketing": (
         ["Price from your costs,", "sell in the form's fields."],
-        ["Four sub-skills: strategy, pricing,", "listing, social-media."],
+        ["Five sub-skills: strategy, pricing,", "listing, social-media, onboarding."],
         [("Market", "measure the category first"), ("Costs", "your numbers, averages for gaps"),
          ("Price", "no package below break-even"), ("Listing", "field by field, checked"),
          ("Images", "service, steps, work sample"),
-         ("Post", "a blog post and cover, benched")],
+         ("Post", "a blog post and cover, benched"), ("Onboard", "first run to the aha moment")],
         ["a listing that pastes clean", "and packages that never lose money"]),
     "security-team": (
         ["Attack your own system,", "then guard it."],
@@ -109,11 +109,11 @@ SKILLS = {
         ["an evidence .xlsx and", "a report on the ticket"]),
     "documentation": (
         ["Any work product,", "documented one way."],
-        ["Skeletons, minutes, man-days,", "a versioned PDF, then merge or stamp."],
+        ["Skeletons, minutes, man-days,", "one PDF, then merge or stamp."],
         [("Gather", "the facts from the work"), ("Ground", "checked against the source"),
-         ("Summarize", "into the right skeleton"), ("Build", "Markdown to a vN.n PDF"),
+         ("Summarize", "into the right skeleton"), ("Build", "Markdown to a PDF"),
          ("Merge", "annexes and stamps via pdf-lib")],
-        ["a versioned PDF,", "changes highlighted"]),
+        ["a finished PDF,", "cover to appendix"]),
     "game-dev": (
         ["Idea to playable game,", "motivation first."],
         ["Design, Roblox, VFX, UI, models,", "and MCP for every engine."],

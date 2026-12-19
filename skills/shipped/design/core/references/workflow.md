@@ -23,10 +23,10 @@ Nothing is drawn, no reference is pulled and no variant is made before this stag
 A redesign of something that already exists (an alert, a table, a form) starts from how the project
 already does it, not from a fresh look.
 
-**Scan.** From the project root (the script reads and writes only inside the working directory):
+**Scan.** From the project root (it reads only inside the working directory and writes `inventory.toon` to `<temp>/design-inventory/<project>`, or `--out` inside the working directory or a temp folder):
 
 ```bash
-cd <project-root> && uv run --script <design>/core/scripts/inventory.py . --pattern <terms> --out design-inventory
+cd <project-root> && uv run --script <design>/core/scripts/inventory.py . --pattern <terms>
 ```
 
 `<terms>` are the library's own names for the thing being designed, taken from `stack`
