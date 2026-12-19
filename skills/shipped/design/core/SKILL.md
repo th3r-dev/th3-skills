@@ -108,7 +108,8 @@ centered glass card, purple gradient, "Welcome back 👋". Don't stop to ask; ru
 over the result with its bench.
 
 0. **Inventory** ([workflow.md § 2](references/workflow.md#2-inventory)) whenever there is a project:
-   `scripts/inventory.py . --pattern <terms>` from the project root, plus the three-agent swarm on a large one. Every
+   `scripts/inventory.py . --pattern <terms>` from the project root (it writes to a temp folder, never the
+   repo), plus the three-agent swarm on a large one. Every
    later step builds from what it lists: the wrapper, its theme, the tokens, the sibling screens.
    No project: say so and go on.
 1. **Facts.** One line each: what the product is, who signs in or uses it, the one main action.
@@ -119,21 +120,30 @@ over the result with its bench.
    product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page: Inspo
    `recommend(brief)` then one or two `search_screens`, Awwwards `search_sites` for a showcase page,
    the browser when neither is connected. Save them as `refs/R01.png`…, write one line per ref on
-   what to take, and one line on what not to copy. No references found: say so in the hand-over.
+   what to take, and one line on what not to copy. This step is a gate: no build starts until the
+   refs exist or every source has been tried and its error is written down for the hand-over.
+   Skipping it silently is the main reason a page comes back as the stock template.
 3. **Name the defaults** for this kind of screen and leave them ([off-default.md](references/off-default.md)).
    Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary.
 4. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
    product is, the states (default, error on the field, busy), the one next press.
 5. **Build** the default state, then the error and busy states, with labelled inputs, a visible
    focus ring and 44 px targets on phones.
-6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`. Exit 0,
-   or every remaining id waived with its reason.
+6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`, with
+   `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
+   page as an absolute path). Exit 0, or every remaining id waived with its reason.
 7. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
    folders, blind A/B against the previous round when there is one, plus one side-by-side
    (reference left, build right) scored for closeness. Glance ≥ 8 of 9 and
-   "not generic" ≥ 8 median; otherwise fix the top faults, at most three rounds.
-8. **Hand over** the `inventory.toon` path and what was reused from it, the refs, the bench row, the
-   critic scores, the faults left, every waiver and assumed fact. A new colour, radius, font or component
+   "not generic" ≥ 8 median; otherwise fix the top faults, at most three rounds. The score that counts
+   is the one on the version being handed over: a fix after the last critic round has not passed
+   until a critic sees it.
+   **Gate:** below 8 on either score, nothing is published, deployed or merged. After the third
+   round, ask the user in one question: ship at the current score (name it and the faults left) or
+   run another round. An earlier stop is the same question, never a silent hand-over.
+8. **Hand over** the `inventory.toon` path and what was reused from it, the refs (or the tried
+   sources and their errors), the bench row, the critic scores of the final version, the faults
+   left, every waiver and assumed fact, and the gate answer when a score was under 8. A new colour, radius, font or component
    that the inventory already had an answer for is a fault, not a style choice.
 
 The benchmark for this path is [`benchmarks/thin-prompts.toon`](benchmarks/thin-prompts.toon):

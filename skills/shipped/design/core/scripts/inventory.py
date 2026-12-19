@@ -25,10 +25,11 @@ react-toastify) beat a generic word like "modal".
 A build starts from this file: reuse what it lists, and report what it lacks as a gap.
 
 Run:
-  cd <project-root> && uv run --script <this-script> . --pattern swal,sweetalert [--out design-inventory]
+  cd <project-root> && uv run --script <this-script> . --pattern swal,sweetalert [--out <dir>]
   uv run --script inventory.py --selftest
-The root and --out must sit inside the working directory. Exit 1 when either is outside it or the
-root does not exist. Writes <out>/inventory.toon (default: ./design-inventory).
+The root must sit inside the working directory; --out inside it or a temp folder. Exit 1 when
+either is outside or the root does not exist. Writes <out>/inventory.toon, by default under
+<temp>/design-inventory/<project> so nothing lands in the repo.
 """
 import argparse
 import json
@@ -193,10 +194,21 @@ def scan(root, terms):
     return result
 
 
-def inside_cwd(path):
-    base = Path.cwd().resolve()
+def inside(path, bases):
     full = Path(path).resolve()
-    return full if full == base or full.is_relative_to(base) else None
+    return full if any(full == b or full.is_relative_to(b) for b in bases) else None
+
+
+def inside_cwd(path):
+    return inside(path, [Path.cwd().resolve()])
+
+
+def out_bases():
+    return [Path.cwd().resolve(), Path(tempfile.gettempdir()).resolve()]
+
+
+def default_out(root):
+    return Path(tempfile.gettempdir()) / "design-inventory" / (root.name or "root")
 
 
 def q(value):
@@ -279,6 +291,8 @@ def selftest():
         assert "no design config" in to_toon(str(empty), ["alert"], scan(empty, ["alert"]))
         assert inside_cwd(Path.cwd()) == Path.cwd().resolve() and inside_cwd("/") in (None, Path("/"))
         assert main(["/", "--out", str(Path(d) / "out")]) == 1 or Path.cwd().resolve() == Path("/")
+        assert default_out(Path("/x/pollen")) == Path(tempfile.gettempdir()) / "design-inventory" / "pollen"
+        assert inside(Path(d) / "o", out_bases()) is not None and inside("/etc/o", out_bases()) is None
     print("selftest ok")
 
 
@@ -289,12 +303,15 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("root")
     ap.add_argument("--pattern", default="", help="comma-separated terms for the thing being designed")
-    ap.add_argument("--out", default="design-inventory")
+    ap.add_argument("--out", help="folder for inventory.toon (default: <temp>/design-inventory/<project>, never the repo)")
     args = ap.parse_args(argv)
     root = inside_cwd(args.root)
-    out = inside_cwd(args.out)
-    if root is None or out is None:
-        print("run from the project root: the root and --out must be inside the working directory", file=sys.stderr)
+    if root is None:
+        print("run from the project root: the root must be inside the working directory", file=sys.stderr)
+        return 1
+    out = inside(args.out, out_bases()) if args.out else default_out(root)
+    if out is None:
+        print(f"--out must be inside the working directory or {tempfile.gettempdir()}", file=sys.stderr)
         return 1
     if not root.is_dir():
         print(f"no such project: {root}", file=sys.stderr)
