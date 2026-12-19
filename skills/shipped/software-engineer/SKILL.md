@@ -12,7 +12,8 @@ description: >-
   release X", "update the system diagram", "test evidence", "QA report", "ลงผลเทสในตั๋ว", "install
   podman", "write a Dockerfile", "scan this image", "container security audit", "is this CVE real for
   us", "the release report", "เอกสาร release",
-  "design the flow then code", "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด". Read the group's SKILL.md before acting.
+  "implement a feature", "add a feature", "fix this feature", "ทำฟีเจอร์", "design the flow then code",
+  "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด". Read the group's SKILL.md before acting.
 ---
 
 # software-engineer: sub-skills
@@ -24,7 +25,7 @@ description: >-
 | Container tools, a Containerfile / Dockerfile, a container security audit, Podman disk | [`containers/SKILL.md`](containers/SKILL.md) |
 | A Dependabot alert, a CVE / GHSA, "does this vuln reach us" | [`dependency-vuln-explainer/SKILL.md`](dependency-vuln-explainer/SKILL.md) |
 | The release report for the PM / BA / QA | [`release-docs/SKILL.md`](release-docs/SKILL.md) |
-| Write code: flow first, then data-driven code with no hardcoded values (the `flow-coder` agent) | [`flow-coder/SKILL.md`](flow-coder/SKILL.md) |
+| Write or change code (a feature, endpoint, screen or script): flow first, every case run on the real app, no hardcoded values (the `flow-coder` agent) | [`flow-coder/SKILL.md`](flow-coder/SKILL.md) |
 
 Security findings on the team's own systems come from [`security-team`](../security-team/SKILL.md),
 which runs only when the user calls it; never start it from here. Its confirmed findings arrive as fix
@@ -36,6 +37,8 @@ document, `documentation-doc-style` renders it.
 
 ## Rules every sub-skill keeps
 
+- **In another team's repo, its own rules win** where they conflict with these (its `CLAUDE.md` may
+  keep comments). Name the rule you dropped in the report.
 - **No comments in code.** Names and structure carry the meaning; the why goes in the commit message,
   the PR or the SKILL.md. Only what a tool needs stays: shebang, encoding line, the PEP 723 `# /// script`
   block, lint and type pragmas (`noqa`, `type:`, `pragma:`, `eslint-disable`, `shellcheck`). Docstrings
