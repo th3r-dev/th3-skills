@@ -13,6 +13,7 @@ Run:
   uv run --no-project python no_comments.py --fix [paths]   strip them in place
   uv run --no-project python no_comments.py --hook          Claude Code PostToolUse hook (JSON on stdin);
                                                             a `.allow-comments` file in the project root turns it off
+  uv run --no-project python no_comments.py --allow 'PROJ-\\d+' ...  keep comments that match a regex (repeatable)
   uv run --no-project python no_comments.py --selftest
 Exit 1 (2 with --hook) when a comment is found.
 """
@@ -219,7 +220,7 @@ def inside_cwd(path):
     return full if full == base or full.startswith(base + os.sep) else None
 
 
-def find(path, text=None):
+def find(path, text=None, allow=()):
     lang = LANG.get(Path(path).suffix)
     if not lang:
         return []
@@ -229,7 +230,8 @@ def find(path, text=None):
             return []
         text = Path(safe).read_text(encoding="utf-8")
     try:
-        return [s for s in SPANS[lang](text) if not LEGAL.search(text[s[0]:s[1]])]
+        return [s for s in SPANS[lang](text)
+                if not LEGAL.search(text[s[0]:s[1]]) and not any(a.search(text[s[0]:s[1]]) for a in allow)]
     except (tokenize.TokenError, SyntaxError):
         return []
 
@@ -260,7 +262,7 @@ def report(path, text, spans):
         yield f"{path}:{line}: {text[s:e].strip()[:100]}"
 
 
-def run(paths, fix):
+def run(paths, fix, allow=()):
     found = []
     for p in paths:
         safe = inside_cwd(p)
@@ -268,7 +270,7 @@ def run(paths, fix):
             continue
         p = Path(safe)
         text = p.read_text(encoding="utf-8")
-        spans = find(p, text)
+        spans = find(p, text, allow)
         if not spans:
             continue
         if fix:
@@ -282,7 +284,7 @@ def allowed_here():
     return (root / ".allow-comments").exists()
 
 
-def hook(stdin):
+def hook(stdin, allow=()):
     if allowed_here():
         return 0
     try:
@@ -293,7 +295,7 @@ def hook(stdin):
     path = (event.get("tool_response") or {}).get("filePath") or tool_input.get("file_path") or tool_input.get("notebook_path")
     if not path:
         return 0
-    found = run([path], fix=False)
+    found = run([path], fix=False, allow=allow)
     if not found:
         return 0
     print("No comments in code (software-engineer rule). Remove these, let names carry the meaning:", file=sys.stderr)
@@ -320,6 +322,9 @@ def selftest():
     assert strip(sh, sh_spans(sh)) == '#!/bin/sh\necho "#1 $#" ${#x}\ncat <<EOF\n# kept, heredoc body\nEOF\n# shellcheck disable=SC2086\n'
     assert find("x.md", "# heading") == []
     assert inside_cwd(os.path.join(os.getcwd(), "x.py")) and inside_cwd("/") in (None, os.path.realpath("/"))
+    ticket = "x = 1  # PROJ-123 rounding\n# plain\n"
+    assert [ticket[s:e] for s, e in find("t.py", ticket, [re.compile(r"PROJ-\d+")])] == ["# plain"]
+    assert parse_args(["--allow", "A-1", "f.py", "--fix"]) == ({"--fix"}, ["A-1"], ["f.py"])
     assert hook(io.StringIO("not json")) == 0
     assert hook(io.StringIO(json.dumps({"tool_input": {"file_path": "README.md"}}))) == 0
     import tempfile
@@ -341,18 +346,43 @@ def selftest():
     print("selftest ok")
 
 
+def parse_args(argv):
+    flags, allow, paths = set(), [], []
+    it = iter(argv)
+    for a in it:
+        if a == "--allow":
+            allow.append(next(it, ""))
+        elif a.startswith("-"):
+            flags.add(a)
+        else:
+            paths.append(a)
+    return flags, allow, paths
+
+
 def main(argv):
-    if "--selftest" in argv:
+    flags, allow_src, paths = parse_args(argv)
+    if flags & {"-h", "--help"}:
+        print(__doc__)
+        return 0
+    unknown = flags - {"--selftest", "--hook", "--fix"}
+    if unknown or "" in allow_src:
+        print(f"unknown or incomplete option: {' '.join(sorted(unknown)) or '--allow'}; see --help", file=sys.stderr)
+        return 2
+    try:
+        allow = [re.compile(a) for a in allow_src]
+    except re.error as e:
+        print(f"bad --allow regex: {e}", file=sys.stderr)
+        return 2
+    if "--selftest" in flags:
         selftest()
         return 0
-    if "--hook" in argv:
-        return hook(sys.stdin)
-    fix = "--fix" in argv
-    paths = [a for a in argv if not a.startswith("--")]
+    if "--hook" in flags:
+        return hook(sys.stdin, allow)
+    fix = "--fix" in flags
     if not paths:
         root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
         paths = tracked(root)
-    found = run(paths, fix)
+    found = run(paths, fix, allow)
     print("\n".join(found) or "no comments")
     if fix:
         print(f"stripped {len(found)} comment(s)", file=sys.stderr)

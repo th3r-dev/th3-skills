@@ -6,6 +6,8 @@
     uv run --no-project python hardcode_scan.py --allow 'api\\.github\\.com' FILE...
     uv run --no-project python hardcode_scan.py --selftest
 
+Test and spec files (tests/, test_*.py, *_test.py, *.spec.*, *.test.*) skip the threshold rule: an
+expected value such as `status == 302` is the assertion, not a tuning knob. Every other rule still applies.
 Exit 1 when anything is found.
 """
 import argparse
@@ -23,12 +25,21 @@ RULES = {
     "threshold": re.compile(r"(?:[<>]=?|[=!]=)\s*-?(\d+(?:\.\d+)?)\b"),
 }
 TRIVIAL = {"0", "1", "2", "0.0", "1.0", "0.5"}
+TEST_DIRS = {"test", "tests", "__tests__", "spec"}
+TEST_NAME = re.compile(r"^test_.*\.py$|_test\.\w+$|\.(?:spec|test)\.\w+$")
 LOCAL = re.compile(r"^(?:127\.0\.0\.1|0\.0\.0\.0)$|://(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?:[:/]|$)")
 
 
-def scan_line(line, allow):
+def is_test_file(path):
+    *dirs, name = str(path).replace("\\", "/").split("/")
+    return bool(TEST_DIRS.intersection(dirs) or TEST_NAME.search(name))
+
+
+def scan_line(line, allow, test_file=False):
     hits = []
     for kind, rule in RULES.items():
+        if test_file and kind == "threshold":
+            continue
         for m in rule.finditer(line):
             value = m.group(0)
             if kind == "threshold" and m.group(1) in TRIVIAL:
@@ -59,7 +70,8 @@ def file_lines(paths):
 
 
 def scan(lines, allow):
-    return [(p, n, kind, value) for p, n, line in lines for kind, value in scan_line(line, allow)]
+    return [(p, n, kind, value) for p, n, line in lines
+            for kind, value in scan_line(line, allow, is_test_file(p))]
 
 
 def selftest():

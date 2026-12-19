@@ -100,7 +100,8 @@ uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.
 ```
 
 `hardcode_scan.py` reports IPs, URLs, absolute home paths, emails, inline secrets and threshold literals
-(`> 150`, `< 0.25`; 0, 1, 2 and 0.5 pass) and exits 1 on any. On existing code, scan with `--diff` so only
+(`> 150`, `< 0.25`; 0, 1, 2 and 0.5 pass) and exits 1 on any. Test and spec files skip the threshold rule
+(`assert r.status_code == 302` is the expected value); secrets, URLs and IPs in them are still reported. On existing code, scan with `--diff` so only
 the lines you added count.
 A literal that really belongs in code (a public API's fixed base URL, say) is passed with `--allow <regex>`
 and listed in `flow.md`'s data table as a constant, so the reason is written down.
