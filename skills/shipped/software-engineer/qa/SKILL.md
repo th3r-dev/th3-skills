@@ -47,6 +47,9 @@ still reproducible. security-team runs only when the user calls it.
   body. A screenshot is a capture of the app, never a card drawn from data and never overwritten;
   a drawn card goes in `cards/` as data beside the capture; every FAIL carries the cause (`run.json` → `net`, the validate body, the DB row). An
   empty table is not a pass without a row count on screen.
+- **The report reads like a tester wrote it.** Sheets and tickets print `said`, not the trace: what
+  was seen and what is left ("ยังไม่ได้ Set Config บน Non-Prod"), never env names, tables, files or
+  commands. The trace stays in `actual` and `data` for whoever fixes it ([evidence](evidence/SKILL.md) step 5).
 - **Draft, show, then post.** Nothing lands on a ticket or a shared sheet before the owner has
   read the draft (`ticket-report.md`, `plan.json`).
 - **Secrets stay out of the repo and out of the output.** Account files live under `~/.config`

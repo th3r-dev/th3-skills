@@ -41,13 +41,25 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    the Actual, and writes `seen.csv`: `step,screenshot,seen,sha` (the `sha` copied from the todo row) with `yes: <what is on screen>`,
    `no: <what is there instead>`, or `card: <what it is>` when the image is text or data drawn on a
    plain page rather than the app's own screen. The reader judges cards only in `data`.
-5. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
+5. **Write the line the report prints.** `actual` is the trace (env vars, tables, files, row counts) for
+   the verifier and the developer. `said` is what a tester writes in the sheet: what the user sees and
+   what is left to do, one or two sentences, in the team's language (Thai through the `kien-thai`
+   rules, technical terms like Config, Deploy, API stay English). No variable, table, file, path,
+   `key=value`, image tag or command in it; the verifier fails a `said` that has one, and lists under
+   *Report wording* every step whose `actual` reads like a log and has no `said`.
+
+   | | |
+   |---|---|
+   | `actual` | pod document-service has no env FEATURE_X_ENABLED (env \| grep empty), the scheduler starts only when true; trx_event has no actor 'system'; rules in cfg_setting all enabled=false |
+   | `said` | ยังไม่ได้ Set Config บน Non-Prod ระบบจึงยังไม่เปลี่ยนสถานะให้เอง รอ DevOps เปิดแล้วทดสอบซ้ำ |
+
+6. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
    [`ticket-report`](../ticket-report/SKILL.md). FAIL → fix the collection (selector, wait, date range,
    link) and re-run that step; a real app bug stays FAIL with its evidence. A `no` on a true capture
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the
    Dashboard is proven by the Dashboard capture plus the response in `data`. Never redraw a capture so
    the reader says `yes`.
-6. **A before/after pair is read as one picture.** Each picture passing alone is not enough: a
+7. **A before/after pair is read as one picture.** Each picture passing alone is not enough: a
    "before" Dashboard next to an "after" form page shows nothing to someone comparing them. Write
    pairs in `compare.csv` (`point,step,before_shot,after_shot`, optional `before_note`, `after_note`)
    and keep both sides on the same screen, the same record and the same crop. When the page did not
@@ -65,7 +77,7 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    writes `unchanged`, the pair fails, and the step moves to the step table as a regression check. If
    the fixed path can't be shot on the old release without writing data, take the read-only part of
    it (a validate, a preview, an API dry run) or leave the pair out and say so in the case summary.
-7. **Captions are written for the reader, not the run log.** The `before`, `after` and `actual` text says
+8. **Captions are written for the reader, not the run log.** The `before`, `after` and `actual` text says
    what the screen shows for the feature, in the reader's words. Leave out how the run was made: the
    lab, the machine, the database it was wired to, login names, URLs, file names, row ids. Name the
    environment and build once, in the tab header ("ก่อนแก้ v1.2.21 · หลังแก้ Non-Prod v1.2.22.1a-1"),
@@ -108,6 +120,7 @@ session or its environment.
 | `kind` | `feature` (default) · `setup` · `teardown` · `hygiene` |
 | `claim` | the line of `claims.txt` this case proves |
 | `expected`, `actual` | what should show · what did show (never empty) |
+| `said` | the line the report prints, written like a tester (step 5); `make_qa_report.py` and project builders use it before `actual` |
 | `screenshot`, `data` | paths relative to the run, `;` between several; each must exist |
 
 The verifier also reads the export collector's `evidence/index.csv` + `steps.csv` directly.
@@ -178,8 +191,8 @@ Rules the builder enforces, so an agent can't skip them:
   `git config qa.org "<org>"` and `git config qa.team "<team>"`.
 
 Contract: `evidence/index.csv` (`no,title,folder,result` required · `sheet` · `tickets` · `expected` ·
-`actual` · `cause` · `next` · any other column shows on Summary), `evidence/environment.csv` (`key,value`),
-`evidence/<folder>/steps.csv` (`step,action,result,evidence` required · `kind` · `expected` · `actual` ·
+`said` (printed) · `actual` (printed when `said` is empty) · `cause` · `next` · any other column shows on Summary), `evidence/environment.csv` (`key,value`),
+`evidence/<folder>/steps.csv` (`step,action,result,evidence` required · `kind` · `expected` · `said` · `actual` ·
 `metric` · `data`; `evidence` and `data` are paths relative to `<folder>`, `;` between several). Status is
 PASS, FAIL, BLOCKED, PARTIAL or NOT TESTED. `references/labels-th.json` switches every word to Thai and the
 font to TH Sarabun New.

@@ -11,10 +11,11 @@ Evidence contract (what collect_export.py writes; a hand-made run follows the sa
   evidence/environment.csv    key,value                       -> the environment block on Summary
   evidence/index.csv          one row per case; required: no,title,folder,result
                               optional: sheet (the tab; cases with the same sheet share it), tickets, expected
-                              (what must be seen), actual (the outcome in one or two lines), cause, next.
+                              (what must be seen), said (the outcome as a tester writes it), actual (the trace,
+                              printed when said is empty), cause, next.
                               Any other column shows on Summary.
   evidence/<folder>/steps.csv step,action,result,evidence; optional kind (feature|setup|teardown|hygiene),
-                              expected, actual, metric, data. evidence and data are paths relative to <folder>,
+                              expected, said, actual, metric, data. evidence and data are paths relative to <folder>,
                               ';' between several.
 
 Workbook: Summary (title, counts, environment, tester, status meanings, metrics, case table), Open items (every
@@ -177,6 +178,10 @@ def tab_name(case, taken) -> str:
     return name
 
 
+def outcome(row) -> str:
+    return row.get("said") or row.get("actual") or ""
+
+
 def is_feature(s) -> bool:
     return (s.get("kind") or "feature") == "feature"
 
@@ -275,13 +280,13 @@ def summary(ws, cases, env, a, labels, anchors):
     row = key_values(ws, row + 1, shown, fill_first=True) + 1
     ws.cell(row=row, column=2, value=labels["metrics_head"]).font = Font(bold=True)
     row = key_values(ws, row + 1, metrics(cases, labels)) + 1
-    known = {"no", "title", "tickets", "result", "actual", "folder", "sheet", "expected", "cause", "next"}
+    known = {"no", "title", "tickets", "result", "said", "actual", "folder", "sheet", "expected", "cause", "next"}
     extra = [k for k in cases[0] if k not in known and not k.startswith("_")]
     header_row(ws, row, labels["table"] + extra, [7, 44, 18, 12, 12, 70] + [16] * len(extra))
     ws.freeze_panes = ws.cell(row=row + 1, column=2)
     for c in cases:
         row += 1
-        vals = [c["no"], scrub(c["title"]), c.get("tickets", ""), c["result"], f"{c['_p']}/{c['_n']}", scrub(c.get("actual"))] + \
+        vals = [c["no"], scrub(c["title"]), c.get("tickets", ""), c["result"], f"{c['_p']}/{c['_n']}", scrub(outcome(c))] + \
             [scrub(c.get(k)) for k in extra]
         for j, v in enumerate(vals, 2):
             cell(ws, row, j, v)
@@ -302,7 +307,7 @@ def open_items(ws, cases, labels, anchors):
         cell(ws, 6, 2, labels["open_none"])
     for row, c in enumerate(bad, 6):
         failed = ", ".join(str(s.get("step")) for s in c["_steps"] if is_feature(s) and s.get("result") != "PASS") or "-"
-        vals = [c["no"], scrub(c["title"]), c["result"], failed, scrub(c.get("cause") or c.get("actual")) or "-",
+        vals = [c["no"], scrub(c["title"]), c["result"], failed, scrub(c.get("cause") or outcome(c)) or "-",
                 scrub(c.get("next")) or "-"]
         for j, v in enumerate(vals, 2):
             cell(ws, row, j, v)
@@ -324,11 +329,12 @@ def step_table(ws, c, row, labels) -> int:
     ws.cell(row=row, column=2, value=labels["steps_head"]).font = Font(bold=True, size=13)
     row += 1
     keys = ["step", "kind", "action", "expected", "actual", "metric", "result", "shots"]
-    keys = [k for k in keys if k in ("step", "action", "result", "shots") or any(s.get(k) for s in steps)]
+    keys = [k for k in keys if k in ("step", "action", "result", "shots") or any(outcome(s) if k == "actual" else s.get(k) for s in steps)]
     header_row(ws, row, [labels["step_cols"][k] for k in keys])
     for s in steps:
         row += 1
-        shown = {"kind": labels["kind"].get(s.get("kind") or "feature", s.get("kind")), "shots": evidence_word(s, labels)}
+        shown = {"kind": labels["kind"].get(s.get("kind") or "feature", s.get("kind")), "shots": evidence_word(s, labels),
+                 "actual": scrub(outcome(s))}
         texts = []
         for j, k in enumerate(keys, 2):
             v = shown[k] if k in shown else scrub(s.get(k))
@@ -405,7 +411,7 @@ def case_block(ws, c, evidence: Path, row, a, labels, anchors) -> int:
     info = [(labels["result"], f"{c['result']}  ({labels['steps_passed'].format(p=c['_p'], n=c['_n'])})"),
             (labels["tickets"], c.get("tickets", "")), (labels["env"], a.env), (labels["date"], a.date),
             (labels["tested_by"], a.tester), (labels["expected"], scrub(c.get("expected"))),
-            (labels["actual"], scrub(c.get("actual")))]
+            (labels["actual"], scrub(outcome(c)))]
     for k, v in (kv for kv in info if kv[1]):
         cell(ws, row, 2, k, bold=True)
         ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=9)
