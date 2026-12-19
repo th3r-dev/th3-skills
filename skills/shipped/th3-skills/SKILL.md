@@ -58,3 +58,20 @@ uv run --no-project python scripts/onboard.py
 5. If nothing fits, say so and proceed without a skill — don't force one.
 
 Whatever the route, code follows the software-engineer rules: no comments, Python through uv.
+
+## Rules every route keeps
+
+- **Work that goes to someone else says what the work does, not how it was made.** A report, a
+  workbook, a ticket comment, a caption, a summary or a PR for a PM, BA, QA, owner or customer
+  describes the result in the reader's words: what changed, what the screen shows, what is still open.
+  Leave out the run's own detail:
+  - **environment wiring:** "เชื่อมต่อ database nonprod", "ทำงานบน Mac", the lab, a tunnel, a port, a VPN
+  - **code detail:** file paths, function and variable names, table and column names, internal row ids, commit hashes
+  - **access:** login names, URLs, hosts, keys and passwords
+
+  Name the environment and build once, where the reader needs it (a header line: "ทดสอบบน Non-Prod
+  v1.2.22.1a-1"), never in every line.
+- **The detail still exists; it goes where its reader is.** A developer report, an ops runbook, a
+  before/after/rollback change report and a `HANDOFF.md` for the next agent keep the hosts, commands
+  and paths, because their reader runs or changes the thing. When one piece of work feeds both kinds
+  of reader, write the reader-facing text separately; don't trim the working notes down into it.
