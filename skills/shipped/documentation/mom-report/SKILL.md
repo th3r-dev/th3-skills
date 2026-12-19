@@ -2,7 +2,7 @@
 name: documentation-mom-report
 description: >-
   Turn a meeting into a Minute of Meeting (MOM) in the documentation house style: a NotebookLM summary,
-  raw notes, a transcript or a recording becomes a versioned vN.n PDF (DOCX on request) built by
+  raw notes, a transcript or a recording becomes a PDF (DOCX on request, versioned only when asked) built by
   doc-style's builder. Pulls the transcript and the exact wording from NotebookLM with the `nlm` CLI when a
   notebook exists, checks every name, number and quote against it, writes plain prose with no bold, and
   runs it through humanizer / kien-thai. Use WHENEVER the user wants minutes or a meeting report: "ทำ MOM",
@@ -13,8 +13,8 @@ description: >-
 # MOM report
 
 A Minute of Meeting records what was decided and who does what next, so someone who missed the meeting
-can act on it. It is a doc-style document: the same theme, the same builder, the same version and
-page-break rules. Read [`../doc-style/SKILL.md`](../doc-style/SKILL.md) once. This file adds only what a
+can act on it. It is a doc-style document: the same theme, the same builder, the same optional
+versions and page-break rules. Minutes have no cover page, so keep `cover: false` in the front matter. Read [`../doc-style/SKILL.md`](../doc-style/SKILL.md) once. This file adds only what a
 MOM needs on top of it.
 
 ## Work like this
@@ -68,8 +68,9 @@ MOM needs on top of it.
 
 ## Revisions
 
-A MOM that comes back with corrections gets a new version and is rebuilt, never patched in the PDF.
-Corrections bump the minor number (`v1.0` → `v1.1`). If the minutes are re-issued after attendees sign
+A MOM that comes back with corrections is fixed in the Markdown and rebuilt, never patched in the PDF.
+The template shows a versioned MOM; leave `version` and the revision table out unless the user asks for
+versions. When they do, corrections bump the minor number (`v1.0` → `v1.1`). If the minutes are re-issued after attendees sign
 off, bump the major (`v2.0`). Add the revision row and mark each changed table row `[~]`, `[+]` or `[-]`.
 
 ## Check before handing over
@@ -80,5 +81,5 @@ grep -n 'ต้องยืนยัน' work/mom/mom-<yyyymmdd>.md         # ea
 ```
 
 A finished build to compare against is in [`examples/progress-sync/`](examples/progress-sync/README.md).
-Then open the PDF. The header and revision table are on page 1, every name matches the sources, every
-quote is in the transcript, and the version in the file name matches the last revision row.
+Then open the PDF. The header (and the revision table, when versioned) is on page 1, every name matches the sources, every
+quote is in the transcript, and a version in the file name matches the last revision row.

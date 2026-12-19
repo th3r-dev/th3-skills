@@ -5,7 +5,7 @@ description: >-
   Evaluation in the documentation house style: a header with ผู้จัดทำ / ประจำเดือน / ขอบเขต /
   เกณฑ์การประเมิน, then a seven-column table (date, task, project, activity, owner, Man-days, status) with
   the date merged per day, a subtotal per project and a grand total computed by the script, built to a
-  versioned vN.n PDF (DOCX on request) through doc-style's builder. Use WHENEVER the user says "man-day
+  PDF (DOCX on request, versioned only when asked) through doc-style's builder. Use WHENEVER the user says "man-day
   evaluation", "manday", "ทำ man-day", "timesheet", "สรุป timesheet", "บันทึกและประเมินงาน",
   "ประเมินเวลา", hands over a filled-in timesheet to format, or asks to fill in missing man-days and total
   them. Not for minutes of meeting (mom-report).
@@ -15,7 +15,8 @@ description: >-
 
 A Man-days Evaluation shows what one person worked on each day, on which project, and how many man-days
 it took, with totals per project. It is a doc-style document, so read
-[`../doc-style/SKILL.md`](../doc-style/SKILL.md) once: the same theme, versions and PDF default apply.
+[`../doc-style/SKILL.md`](../doc-style/SKILL.md) once: the same theme, optional versions and PDF default apply. It has no cover page: the script writes
+`cover: false`.
 The table has merged cells that a pipe table cannot draw, so `scripts/manday.py` writes it from JSON and
 `build_doc.py` renders the result.
 
@@ -58,8 +59,8 @@ The table has merged cells that a pipe table cannot draw, so `scripts/manday.py`
 
 ## Revisions
 
-A corrected timesheet gets a new version: bump `version` (`v1.0` → `v1.1`), add a `revisions` row with
-`"mark": "[~]"` and what changed, and rebuild. Never edit the PDF.
+Correct the JSON and rebuild. Never edit the PDF. When the user asked for versions, also bump `version`
+(`v1.0` → `v1.1`) and add a `revisions` row with `"mark": "[~]"` and what changed.
 
 ## Check before handing over
 
@@ -74,4 +75,4 @@ Open the PDF and check the following:
 - The subtotals match the source's own totals, if it has any. A mismatch means a row was missed or
   doubled.
 - Every estimated row shows `ประเมินเวลา`.
-- The version in the file name matches the last revision row.
+- When versioned, the version in the file name matches the last revision row.
