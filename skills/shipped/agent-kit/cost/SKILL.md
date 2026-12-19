@@ -28,7 +28,10 @@ Prompt-cache rules (byte-stable prefixes, forks, SendMessage, TTL) live in
    on cheaper tiers execute.
 3. **Every brief has a finish line.** Goal, scope (files, what not to touch), what to return, and how
    done is checked (a command and its expected output, a test name, a count). "Improve this" with no
-   check is how an agent loops.
+   check is how an agent loops. A brief that writes code carries the project's code rules (no
+   comments, uv, no hardcoded values): an agent doesn't read the skill that spawned it. A worker that
+   runs many turns gets an agent file with only the `tools:` it uses: every tool and skill listing is
+   re-read on every turn (a general-purpose agent starts at 47k or more).
 4. **Split big jobs into checkpoints.** Several small agents with testable outputs beat one long agent
    you can only judge at the end. Small jobs stay single-session: multi-agent overhead (briefs,
    handoffs, re-reading) outweighs the parallelism.

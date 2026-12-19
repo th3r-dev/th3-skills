@@ -19,7 +19,37 @@ Check: the one-sentence job is written down, and every open question is asked or
 
 ## 2. Inventory
 
-Read before you draw:
+Nothing is drawn, no reference is pulled and no variant is made before this stage is written down.
+A redesign of something that already exists (an alert, a table, a form) starts from how the project
+already does it, not from a fresh look.
+
+**Scan.** From the project root (it reads only inside the working directory and writes `inventory.toon` to `<temp>/design-inventory/<project>`, or `--out` inside the working directory or a temp folder):
+
+```bash
+cd <project-root> && uv run --script <design>/core/scripts/inventory.py . --pattern <terms>
+```
+
+`<terms>` are the library's own names for the thing being designed, taken from `stack`
+(`swal,sweetalert` for sweetalert2, `toast` for react-toastify, `Modal` for react-bootstrap). It
+writes `inventory.toon`: the UI stack, design config, token files, fonts, component folders, and for
+the pattern its wrapper files (shared first), its style overrides and the files that use it most.
+
+**Swarm** when the scan is not enough to name every element: more than one app or package in
+`stack`, more than 300 files in `components`, or `site_total` over 50. Send three read-only agents in
+one message, cheapest tier (haiku), same brief prefix (the `inventory.toon` path, the screen's
+one-sentence job), each with one question:
+
+| Agent | Reads | Returns |
+|---|---|---|
+| system | `config`, `tokens`, `fonts` | palette, radius, spacing and type scale as names with `file:line` |
+| pattern | `wrappers`, `styles` | the wrapper's API (functions, options, defaults), how it is themed, what it can't do yet |
+| siblings | the top 3–5 `sites` | how the product already shows this pattern: icon, title, body, buttons and their order, wording |
+
+Done check for each: at most 30 lines, every claim carries a `file:line`, no suggestion of new
+design. Append their answers to `inventory.toon` as `reuse` rows (`element,source,file:line`).
+A small project skips the swarm and reads the same files inline.
+
+Then read before you draw:
 
 - Components, variables (color, spacing, radius), text styles, effect styles.
 - The term list and capitalization in the existing screens.
@@ -32,7 +62,8 @@ Missing pieces are a list to show the user, not values to invent. Ask before add
 components. When the product has nothing at all, use the [defaults](visual-principles.md#defaults-when-the-product-has-none)
 and say so.
 
-Check: you can name the component, token and text style for every element you plan to place.
+Check: `inventory.toon` exists, and you can name the component, token and text style for every
+element you plan to place, with its `file:line`. An element with no source is a gap you show the user.
 
 ## 3. Intent before pixels
 

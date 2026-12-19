@@ -11,7 +11,8 @@ Languages: .py, .js .mjs .cjs .jsx .ts .tsx, .lua .luau, .sh .bash.
 Run:
   uv run --no-project python no_comments.py [paths ...]    check (default: every tracked code file)
   uv run --no-project python no_comments.py --fix [paths]   strip them in place
-  uv run --no-project python no_comments.py --hook          Claude Code PostToolUse hook (JSON on stdin)
+  uv run --no-project python no_comments.py --hook          Claude Code PostToolUse hook (JSON on stdin);
+                                                            a `.allow-comments` file in the project root turns it off
   uv run --no-project python no_comments.py --allow 'PROJ-\\d+' ...  keep comments that match a regex (repeatable)
   uv run --no-project python no_comments.py --selftest
 Exit 1 (2 with --hook) when a comment is found.
@@ -278,7 +279,14 @@ def run(paths, fix, allow=()):
     return found
 
 
+def allowed_here():
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    return (root / ".allow-comments").exists()
+
+
 def hook(stdin, allow=()):
+    if allowed_here():
+        return 0
     try:
         event = json.load(stdin)
     except ValueError:
@@ -319,6 +327,22 @@ def selftest():
     assert parse_args(["--allow", "A-1", "f.py", "--fix"]) == ({"--fix"}, ["A-1"], ["f.py"])
     assert hook(io.StringIO("not json")) == 0
     assert hook(io.StringIO(json.dumps({"tool_input": {"file_path": "README.md"}}))) == 0
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=os.getcwd()) as d:
+        bad = Path(d) / "bad.py"
+        bad.write_text("x = 1  # why\n", encoding="utf-8")
+        event = json.dumps({"tool_input": {"file_path": str(bad)}})
+        saved = os.environ.get("CLAUDE_PROJECT_DIR")
+        os.environ["CLAUDE_PROJECT_DIR"] = d
+        try:
+            assert hook(io.StringIO(event)) == 2
+            (Path(d) / ".allow-comments").write_text("", encoding="utf-8")
+            assert hook(io.StringIO(event)) == 0
+        finally:
+            if saved is None:
+                os.environ.pop("CLAUDE_PROJECT_DIR")
+            else:
+                os.environ["CLAUDE_PROJECT_DIR"] = saved
     print("selftest ok")
 
 

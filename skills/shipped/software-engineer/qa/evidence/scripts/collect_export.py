@@ -56,13 +56,21 @@ import time
 from datetime import date
 from pathlib import Path
 
-def inside_work(p, what="path"):
-    """CLI paths come from an agent, so this script only reads and writes inside the folder it runs from."""
-    root = os.path.realpath(os.getcwd())
+def contain(base, p, what="path"):
+    """Resolve p under base and refuse anything that lands outside it (../, absolute paths, symlinks)."""
+    root = os.path.realpath(str(base))
     full = os.path.realpath(os.path.join(root, os.path.expanduser(str(p))))
     if full != root and not full.startswith(root + os.sep):
-        raise SystemExit(f"{what} {p!r} is outside the working folder {root}; run the script from that folder")
+        raise ValueError(f"{what} {p!r} is outside {root}")
     return full
+
+
+def inside_work(p, what="path"):
+    """CLI paths come from an agent, so this script only reads and writes inside the folder it runs from."""
+    try:
+        return contain(os.getcwd(), p, what)
+    except ValueError as ex:
+        raise SystemExit(f"{ex}; run the script from that folder") from None
 
 
 DEFAULT_BUTTON = {"csv": r"CSV", "excel": r"Excel", "pdf": r"PDF|Print"}
@@ -127,6 +135,7 @@ def status_words(text: str, ui: dict):
 
 def verify(ctx, f: Path, fmt: str, shot: Path, cap: dict):
     """open the file with a real parser; returns (ok, detail) and writes the preview PNG"""
+    f = Path(contain(f.parent, f.name, "downloaded file"))
     raw = f.read_bytes()
     if not raw:
         return False, cap["empty_file"]
@@ -158,7 +167,8 @@ def verify(ctx, f: Path, fmt: str, shot: Path, cap: dict):
 
 def save_download(page, dw, d: Path) -> Path:
     """wait for the download, check failure() and size, then copy it in (fallback: GET with the session cookies)."""
-    f = d / dw.suggested_filename
+    name = os.path.basename(dw.suggested_filename.replace("\\", "/")) or "download"
+    f = Path(contain(d, name, "download name"))
     err = dw.failure()
     if not err:
         dw.save_as(str(f))
@@ -282,7 +292,9 @@ class Collector:
     def run(self, case: dict, out: Path):
         page, ui, cap = self.page, self.ui, self.cap
         no, slug, fmt = case["no"], case["slug"], case["format"]
-        d = out / case.get("folder", f"{no:02d}_{slug}")
+        d = Path(contain(out, case.get("folder", f"{no:02d}_{slug}"), "evidence folder"))
+        if d == Path(os.path.realpath(str(out))):
+            raise ValueError(f"evidence folder {d.name!r} must be a subfolder of {out}")
         if d.exists():
             shutil.rmtree(d)
         (d / "screenshots").mkdir(parents=True, exist_ok=True)
@@ -397,13 +409,13 @@ class Collector:
             page.remove_listener("response", on_resp)
         summary["net"] = net
         summary["result"] = "PASS" if steps and all(s[-1] == "PASS" for s in steps) else "FAIL"
-        with open(d / "steps.csv", "w", newline="", encoding="utf-8-sig") as fh:
+        with open(contain(d, "steps.csv"), "w", newline="", encoding="utf-8-sig") as fh:
             w = csv.writer(fh)
             w.writerow(["step", "step_id", "action", "input / data", "evidence", "result"])
             for i, s in enumerate(steps, 1):
                 w.writerow([i, *s])
         summary["folder"] = d.name
-        (d / "run.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        Path(contain(d, "run.json")).write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{no:02d} {slug}: {summary['result']} {summary.get('detail') or summary.get('error', '')}", flush=True)
 
 
@@ -453,7 +465,11 @@ def main():
         try:
             for case in spec["cases"]:
                 if not a.slugs or case["slug"] in a.slugs:
-                    col.run(case, out)
+                    try:
+                        col.run(case, out)
+                    except ValueError as ex:
+                        print(f"{case.get('no')} {case.get('slug')}: skipped, {ex}", file=sys.stderr, flush=True)
+                        continue
                     write_index(out, spec, ui["captions"])
         finally:
             page.close()

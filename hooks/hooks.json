@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"${CLAUDE_PLUGIN_ROOT}/skills/shipped/software-engineer/scripts/no_comments.py\" --hook",
+            "statusMessage": "Checking for code comments..."
+          }
+        ]
+      }
+    ]
+  }
+}

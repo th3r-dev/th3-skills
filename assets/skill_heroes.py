@@ -54,11 +54,11 @@ SKILLS = {
         ["a design that passes the critic", "and the bench, not the author"]),
     "marketing": (
         ["Price from your costs,", "sell in the form's fields."],
-        ["Four sub-skills: strategy, pricing,", "listing, social-media."],
+        ["Five sub-skills: strategy, pricing,", "listing, social-media, onboarding."],
         [("Market", "measure the category first"), ("Costs", "your numbers, averages for gaps"),
          ("Price", "no package below break-even"), ("Listing", "field by field, checked"),
          ("Images", "service, steps, work sample"),
-         ("Post", "a blog post and cover, benched")],
+         ("Post", "a blog post and cover, benched"), ("Onboard", "first run to the aha moment")],
         ["a listing that pastes clean", "and packages that never lose money"]),
     "security-team": (
         ["Attack your own system,", "then guard it."],
@@ -89,8 +89,8 @@ SKILLS = {
         ["CVSS 10.0, real priority low:", "not reachable from your app"]),
     "devops": (
         ["Infra changes,", "in a fixed order."],
-        ["Three sub-skills: change,", "release-scope, network-diagram."],
-        [("Triage", "what broke, and its SEV level"), ("Investigate", "read-only first"),
+        ["change, server-setup, release-scope,", "network and system diagrams."],
+        [("Harden", "a fresh server, audited"), ("Investigate", "read-only first"),
          ("Plan", "steps and rollback, approved"), ("Change", "one step at a time"),
          ("Verify", "the same command as before"), ("Report", "before, steps, after, rollback")],
         ["a change record with", "its SEV level and timeline"]),
@@ -103,17 +103,17 @@ SKILLS = {
         ["a change, a test run, an image,", "a release: each one proven"]),
     "qa": (
         ["QA evidence that", "holds up in review."],
-        ["Four sub-skills for web portals,", "one team format."],
-        [("answer-review", "four lenses, one remark per row"), ("export-evidence", "every export clicked, verified"),
+        ["Five sub-skills for web portals,", "one team format."],
+        [("test-design", "business first, gaps found"), ("answer-review", "four lenses, one remark per row"), ("evidence", "every claim shown, read back"),
          ("excel-import", "validate, submit, check the DB"), ("ticket-report", "the result on the Jira ticket")],
         ["an evidence .xlsx and", "a report on the ticket"]),
     "documentation": (
         ["Any work product,", "documented one way."],
-        ["Seven skeletons, one house theme,", "PDF + DOCX, then merge or stamp."],
+        ["Skeletons, minutes, man-days,", "one PDF, then merge or stamp."],
         [("Gather", "the facts from the work"), ("Ground", "checked against the source"),
-         ("Summarize", "into the right skeleton"), ("Build", "Markdown to PDF + DOCX"),
+         ("Summarize", "into the right skeleton"), ("Build", "Markdown to a PDF"),
          ("Merge", "annexes and stamps via pdf-lib")],
-        ["a matching PDF and DOCX,", "changes highlighted"]),
+        ["a finished PDF,", "cover to appendix"]),
     "game-dev": (
         ["Idea to playable game,", "motivation first."],
         ["Design, Roblox, VFX, UI, models,", "and MCP for every engine."],
@@ -123,11 +123,11 @@ SKILLS = {
         ["a game you can play,", "and the next feature named"]),
     "containers": (
         ["Containers, set up,", "small and audited."],
-        ["Four sub-skills: setup, images,", "security-audit, podman."],
+        ["Five sub-skills: setup, images,", "security-audit, server, podman."],
         [("setup", "doctor.py: what is installed"), ("images", "multi-stage, pinned, non-root"),
-         ("audit", "build file, CVEs, secrets"), ("runtime", "caps, mounts, user checked"),
+         ("audit", "build file, CVEs, secrets"), ("server", "quadlet or compose, linted"),
          ("podman", "the disk space back")],
-        ["an image that passes audit.py", "and a findings table"]),
+        ["an audited image, running", "as a stack that survives a reboot"]),
 }
 
 

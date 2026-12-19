@@ -7,7 +7,7 @@ description: >-
   Result` table. Under that the comment explains what happened, with the screenshots inline in
   the comment, not as an attachment list. Use WHENEVER the work is "post the test result on the
   ticket", "test report for PROJ-123", "Test Result: PASSED/FAILED", "retest done, log it on
-  Jira", "รายงานผลเทสลงตั๋ว", "QA report standard", or after a qa/export-evidence or page-timing
+  Jira", "รายงานผลเทสลงตั๋ว", "QA report standard", or after a qa/evidence or page-timing
   run whose result belongs on a ticket. Draft first, post only after the owner says OK.
 ---
 
@@ -61,7 +61,7 @@ images resolve.
   `evidence` paths are relative to `<dir>` (`../` is fine); every file has to exist.
   `baseline: true` marks a before-the-fix run kept for comparison: shown, not judged.
   With no `cases.json`, one case is built from `results.json` (page timing: every run 2xx within
-  `--max-seconds` and the same row order) or from `steps.csv` (qa/export-evidence).
+  `--max-seconds` and the same row order) or from `steps.csv` (qa/evidence).
 - **Write each case so a non-developer can read it in 30 seconds.** Use the structured fields:
 
   | field | what goes in | rule |

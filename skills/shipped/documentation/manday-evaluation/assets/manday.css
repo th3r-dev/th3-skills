@@ -1,0 +1,6 @@
+/* Man-days layout, loaded after documentation/doc-style/assets/theme.css (build_doc.py --css). */
+
+table:has(td[colspan]) { font-size: var(--size-caption); }
+table:has(td[colspan]) th { text-align: center; }
+td[colspan] { text-align: right; font-weight: bold; }
+td[colspan] + td { font-weight: bold; }

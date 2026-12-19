@@ -6,6 +6,8 @@ The front door to the whole toolkit. Read the task, route it to the skill that o
 build, `design` for UI, `qa` / `devops` for test and infra, and so on. It routes; the owning skill does
 the work. It's the default way to start a job in any project that has th3-skills installed.
 
+On the first call in a project it onboards: [`scripts/onboard.py`](scripts/onboard.py) checks for uv, git and gh and saves the result outside the repo, so it runs once per project per machine.
+
 The routing table and rules are in [SKILL.md](SKILL.md).
 
 ```

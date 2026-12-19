@@ -41,13 +41,16 @@ body { font-family: var(--font-body); font-size: var(--size-body); color: var(--
 @media print { body { padding: 0; max-width: none; } }
 
 #title-block-header { margin-bottom: 10pt; text-align: center; }
+body:not(.no-cover) #title-block-header { min-height: 250mm; margin: 0; display: flex; flex-direction: column;
+                                          justify-content: center; align-items: center; break-after: page; }
 h1.title { font-family: var(--font-heading); font-size: var(--size-title); margin: 0; }
-.subtitle { font-size: var(--size-subtitle); font-weight: bold; margin: 0; }
+.subtitle { font-size: var(--size-subtitle); font-weight: bold; margin: 0; word-break: keep-all; text-wrap: balance; }
 .author, .date { margin: 0; color: var(--color-caption); }
 
 h1, h2, h3 { font-family: var(--font-heading); break-after: avoid; }
 h1 { font-size: var(--size-h1); margin: 14pt 0 4pt; }
-h1:not(.title) { break-before: page; }
+h1:not(.title), h2 { break-before: page; }
+h1 + h2 { break-before: auto; }  /* a ## right under its # stays on that page */
 h2 { font-size: var(--size-h2); margin: 10pt 0 2pt; }
 h3 { font-size: var(--size-h3); margin: 8pt 0 2pt; }
 p, li { margin: 0 0 4pt; }

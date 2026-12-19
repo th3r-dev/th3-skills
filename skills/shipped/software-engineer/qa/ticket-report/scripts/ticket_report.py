@@ -14,7 +14,7 @@
 draft writes <dir>/ticket-report.md (preview, images by relative path), ticket-report.wiki (the exact comment
 body) and ticket-report.json (what post uploads, under which name). Cases come from <dir>/cases.json, else one
 case is built from results.json (a page-timing run: {url, api, version?, run_at?, same_order?, runs:[{run,
-status, seconds, total?, page_rows?, screenshot?}]}) or from steps.csv (qa/export-evidence).
+status, seconds, total?, page_rows?, screenshot?}]}) or from steps.csv (qa/evidence).
 
 Test Data carries the password on dev/uat only; master/prd: username only, no override.
 post authenticates with JIRA_BASE_URL + JIRA_EMAIL + JIRA_API_TOKEN (Atlassian Cloud basic auth) and
