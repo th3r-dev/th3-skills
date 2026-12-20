@@ -66,6 +66,7 @@ Read the task and every file the change touches first. Then write `flow.md` next
    | invalid input, then a valid retry | an error state that blocks the next try |
    | a double click or a resubmit | duplicate rows, a race |
    | each role or permission that sees it | a button shown to a role the API rejects, or the reverse |
+   | each language the product has, and a switch midway | leftover text, a lost form, a Buddhist year read as Christian ([`i18n`](../i18n/SKILL.md)) |
    | what is shown matches what is stored | a count, total or status computed in the UI that differs from the DB |
 
    Number the cases (`C1`, `C2`, …). The same numbers go on the tests and on the evidence.

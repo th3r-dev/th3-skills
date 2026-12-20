@@ -65,6 +65,13 @@ that survive see-first:
 - No AI tells: decorative gradients, a generic three-card row, rounded cards everywhere,
   filler adjectives.
 
+**English and Thai** (detail: [references/languages.md](references/languages.md))
+
+- A new product people outside the team see is designed in both from the first screen, English first, with
+  a visible switch that keeps the page, the filters and the typed text.
+- Language names, not flags. Thai needs its own typeface, taller lines and no letter spacing.
+- Bench and read both languages.
+
 **Reference first** (detail: [references/reference-first.md](references/reference-first.md),
 [references/cook-loop.md](references/cook-loop.md))
 
@@ -130,6 +137,7 @@ over the result with its bench.
    product is, the states (default, error on the field, busy), the one next press.
 5. **Build** the default state, then the error and busy states, with labelled inputs, a visible
    focus ring and 44 px targets on phones.
+   New product with no language named: English and Thai, with the switch ([languages.md](references/languages.md)).
 6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`, with
    `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
    page as an absolute path). Exit 0, or every remaining id waived with its reason.
@@ -193,6 +201,7 @@ HUD and menus: the brief gate, Roblox's safe insets and conventions, three more 
 | Alignment, proximity, white space | visual-principles.md |
 | Consistency (repetition, unity, tokens) | visual-principles.md |
 | Copy that stayed (labels, errors) | writing.md |
+| Both languages hold up: switch, type, wrapping, no leftovers | languages.md |
 | States and edge cases | interface-quality.md |
 | Accessibility | interface-quality.md |
 | Fit to kind, no generic look | taste.md, off-default.md |
