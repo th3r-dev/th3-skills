@@ -99,7 +99,11 @@ def check_motion(rows, refs, kind):
 
 
 def addresses(tables):
-    return {re.sub(r"^https?://(www\.)?|/+$", "", row["url"]).lower() for row in tables.get("refs", []) if row["url"]}
+    found = set()
+    for row in tables.get("refs", []):
+        if row["url"]:
+            found.add(row["url"].lower().split("://")[-1].removeprefix("www.").rstrip("/"))
+    return found
 
 
 def check_used(tables, earlier):
@@ -230,7 +234,7 @@ def main():
     if not args.system:
         parser.error("give the system file, or --selftest")
     try:
-        return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources], Path(args.used) if args.used else None)
+        return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources], inside_cwd(args.used) if args.used else None)
     except ValueError as problem:
         parser.error(str(problem))
 

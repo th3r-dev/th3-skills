@@ -31,7 +31,8 @@ A search made of the obvious words returns the obvious sites, and the build copi
    moves. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys of a
    tide machine. Not "portfolio animation". At least half the references come from outside web galleries.
 4. **Start again for every project and every new round.** References from an earlier build are used up: an address counts again
-   only if the user names it. `system.py --used <earlier system.toon>` fails a list that repeats more than a third.
+   only if the user names it. `system.py --used <earlier system.toon>` fails a list that repeats more than a third
+   (copy the earlier file into the project folder first; it reads nothing outside).
 5. Write one line per search: the words, why, what was kept. An approved design doesn't end the research: whatever it leaves
    open (motion, pictures, an empty state) still gets its own.
 

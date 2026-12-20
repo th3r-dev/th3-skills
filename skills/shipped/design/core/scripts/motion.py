@@ -89,7 +89,7 @@ def strip(shots, out):
     if not shots:
         return
     end = shots[-1][0]
-    picks = [min(shots, key=lambda s: abs(s[0] - end * i / 7)) for i in range(8)]
+    picks = [min(shots, key=lambda s, at=end * i / 7: abs(s[0] - at)) for i in range(8)]
     tall = round(TILE * SIZE["height"] / SIZE["width"])
     sheet = Image.new("RGB", (TILE * 4, (tall + 18) * 2), "white")
     draw = ImageDraw.Draw(sheet)
