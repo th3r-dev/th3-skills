@@ -21,8 +21,8 @@ tokens until the goal is reached or the round limit ends it.
    For a goal no command can judge (a document, a design), write the acceptance list to a file, have a
    fresh reviewer agent mark each line PASS or FAIL in it, and let the check read that file.
    Then run `P watch --every 15` in the background: it writes the [summaries](#what-the-user-can-watch).
-2. **Split it.** Add each piece with `P task add "<title>" --after <id>`; it prints the new id, and `--after`
-   names the pieces it waits for. Everything ready starts together, in one
+2. **Split it.** Add each piece with `P task add "<title>" --est <minutes> --after <id>`; it prints the new id,
+   and `--after` names the pieces it waits for. The [estimate](#every-task-has-a-time) is required. Everything ready starts together, in one
    message, in the background; pieces that write the same files stay in sequence or get their own
    worktree. Tiers, briefs and the "is an agent worth it" test are [`../cost`](../cost/SKILL.md)'s; a few
    tool calls stay inline. A goal that is already a board of issues runs on [`../team`](../team/SKILL.md).
@@ -52,6 +52,19 @@ Never ask the user. Take the first step that settles it:
 
 Research ends after two passes on one question. Then take the option that is easiest to undo. Log each
 decision with `P assume "<choice>" --why "<reason>"`, so the user can overturn it later.
+
+## Every task has a time
+
+The user should see at a glance what runs and when it ends.
+
+- **Tasks:** `--est` is how long the agent needs, not a person. Base it on something: how long a similar task
+  took in this run (`finished` lines show spent against estimate), the last run of the same test or build, size
+  divided by measured speed for a download. With no basis, say in the title that it is a guess.
+- **Background commands:** the running list shows the start of the command, so start with a label, its
+  time in brackets: `: "wait for the board image (~5 min)"; until …`. Never start with a variable or a path. Fill in the
+  tool's description field the same way.
+- **One waiter per thing waited for.** Stop a waiter before starting its replacement.
+- **Over its estimate** in a summary: check it once, then tell the user the new estimate and why.
 
 ## Stuck agents and shells
 
@@ -94,7 +107,7 @@ move to the other pieces.
 ## What the user can watch
 
 `P watch` writes a summary every `--every` minutes, whether or not an agent says anything: what finished with
-its result, what is running and how long since its last update, what is ready, failing checks, decisions made
+its result, what is running with its time spent against its estimate, the time left, what is ready, failing checks, decisions made
 without asking, and what waits for the user. `P summary` writes one now. Write notes for that reader: "login
 works, 12 tests pass", not "updated auth.py". Summaries go to three places:
 

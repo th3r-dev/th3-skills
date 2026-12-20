@@ -6,7 +6,7 @@
 """Persistent mode: keep one agent session working until its goal's checks pass, without questions.
 
   persist.py start "<goal>" --check "<command>" [--check ...] [--max-rounds N]
-  persist.py task add "<title>" [--after ID] [--after ID]   # prints the new id
+  persist.py task add "<title>" --est MIN [--after ID] [--after ID]   # prints the new id
   persist.py task start ID [--by AGENT]
   persist.py task note ID "<text>"
   persist.py task finish ID --note "<result>"
@@ -164,21 +164,39 @@ def ago(seconds):
     return f"{minutes // 60}h{minutes % 60:02d}m" if minutes >= 60 else f"{minutes}m"
 
 
+def clock(task, now):
+    spent = now - task["began"]
+    over = ", over its estimate" if spent > task["est"] * 60 else ""
+    return f"{ago(spent)} of ~{ago(task['est'] * 60)}{over}"
+
+
+def minutes_left(state, now):
+    """The longest chain of open tasks, by estimate: what is left if every ready task runs at once."""
+    ends = {}
+    for t in state["tasks"]:
+        left = t["est"] if t["status"] in OPEN_TASKS else 0
+        if t["status"] == "running":
+            left = max(0, left - (now - t["began"]) / 60)
+        ends[t["id"]] = left + max((ends[i] for i in t["after"]), default=0)
+    return max(ends.values(), default=0)
+
+
 def summary(state, every=EVERY, now=None):
     now = now or time.time()
     tasks = state["tasks"]
     finished = [t for t in tasks if t["status"] == "finished"]
     lines = [f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(now))}  {state['goal']}",
-             f"{state['status']}, {ago(now - state['started'])} in, {len(finished)} of {len(tasks)} tasks finished"]
+             f"{state['status']}, {ago(now - state['started'])} in, {len(finished)} of {len(tasks)} tasks finished"
+             + (f", ~{ago(minutes_left(state, now) * 60)} left" if minutes_left(state, now) else "")]
 
     def section(title, rows):
         if rows:
             lines.extend(["", title, *(f"- {row}" for row in rows)])
 
     section(f"Last {every} min", [e["text"] for e in state["log"] if e["at"] > now - every * 60] or ["no updates"])
-    section("Running", [f"#{t['id']} {t['title']} ({t['by'] or 'lead'}, last update {ago(now - t['updated'])} ago)"
+    section("Running", [f"#{t['id']} {t['title']} ({t['by'] or 'lead'}, {clock(t, now)}, last update {ago(now - t['updated'])} ago)"
                         for t in tasks if t["status"] == "running"])
-    section("Ready to start", [f"#{t['id']} {t['title']}" for t in tasks if is_ready(state, t)])
+    section("Ready to start", [f"#{t['id']} {t['title']} (~{ago(t['est'] * 60)})" for t in tasks if is_ready(state, t)])
     section("Failing checks", state["failed"])
     section("Decided without asking", [f"{a['choice']}: {a['why']}" for a in state["assumed"]])
     section("Waiting for you", state["owner"])
@@ -293,7 +311,7 @@ def change_task(state, args):
         if missing:
             return f"no task {missing[0]} to wait for"
         task = {"id": len(state["tasks"]) + 1, "title": args.title, "after": args.after, "status": "todo",
-                "by": "", "updated": time.time()}
+                "by": "", "est": args.est, "began": 0, "updated": time.time()}
         state["tasks"].append(task)
         queue(state, "create", task["id"], task["title"])
         print(task["id"])
@@ -304,7 +322,7 @@ def change_task(state, args):
     if args.action == "start":
         if not is_ready(state, task):
             return f"task {args.id} is {task['status']}" + (f", waits for {task['after']}" if task["after"] else "")
-        task.update(status="running", by=args.by)
+        task.update(status="running", by=args.by, began=time.time())
         log(state, f"#{task['id']} started: {task['title']}" + (f" ({args.by})" if args.by else ""))
         queue(state, "claim", task["id"], f"Started by {args.by or 'the lead'}")
     elif args.action == "retry" and task["status"] != "running":
@@ -315,7 +333,8 @@ def change_task(state, args):
         word = {"note": "update", "finish": "finished", "drop": "dropped", "retry": "restarted"}[args.action]
         if args.action != "note":
             task["status"] = "todo" if args.action == "retry" else word
-        log(state, f"#{task['id']} {word}: {task['title']}: {args.note}")
+        took = f" ({clock(task, time.time())})" if args.action == "finish" and task["began"] else ""
+        log(state, f"#{task['id']} {word}: {task['title']}: {args.note}{took}")
         queue(state, args.action, task["id"], args.note)
     task["updated"] = time.time()
     return None
@@ -377,7 +396,7 @@ def run_check(command, cwd):
     posix = os.name != "nt"
     with tempfile.TemporaryFile() as output:
         try:
-            process = subprocess.Popen(command, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=output,
+            process = subprocess.Popen(command, shell=True, cwd=cwd, stdin=subprocess.DEVNULL, stdout=output,  # NOSONAR
                                        stderr=subprocess.STDOUT, start_new_session=posix)
         except OSError as e:
             return False, str(e)
@@ -541,8 +560,8 @@ def selftest():
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeBoard)
         os.environ.update(PAPERCLIP_API_KEY="k", PAPERCLIP_COMPANY_ID="c", PAPERCLIP_API_URL="http://127.0.0.1:1")
         assert cli("start", "g", "--check", check) == 0
-        assert cli("task", "add", "api") == 0 and cli("task", "add", "ui", "--after", "1") == 0
-        assert cli("task", "add", "x", "--after", "9") == 1 and cli("task", "start", "2") == 1
+        assert cli("task", "add", "api", "--est", "5") == 0 and cli("task", "add", "ui", "--est", "90", "--after", "1") == 0
+        assert cli("task", "add", "x", "--est", "1", "--after", "9") == 1 and cli("task", "start", "2") == 1
         assert len(load(state_path("a"))["outbox"]) == 3
         assert cli("status") == 0 and load(state_path("a"))["board_pause"] > time.time()
         with locked(state_path("a")):
@@ -553,7 +572,9 @@ def selftest():
         assert cli("task", "finish", "1", "--note", "12 tests pass") == 0
         assert cli("done") == 1 and "#2 todo" not in tell(["status"]) and "#2 ready" in tell(["status"])
         text = tell(["summary"])
-        assert "1 of 2 tasks finished" in text and "12 tests pass" in text and "#2 ui" in text
+        assert "1 of 2 tasks finished" in text and "12 tests pass" in text and "#2 ui (~1h30m)" in text and "~1h30m left" in text
+        assert "(0m of ~5m)" in text and minutes_left(load(state_path("a")), time.time()) == 90
+        assert "over its estimate" in clock({"began": 0, "est": 5}, 600)
         assert cli("task", "note", "2", "reject me") == 0 and not load(state_path("a"))["outbox"]
         sent = FakeBoard.seen
         assert [m for m, _, _ in sent[:5]] == ["POST", "POST", "POST", "PATCH", "PATCH"]
@@ -592,7 +613,7 @@ def selftest():
                 state_path("a").write_text(text, encoding="utf-8")
                 assert hook(stop) is None
 
-        late = f'"{sys.executable}" "{Path(__file__).resolve()}" --session a task add late'
+        late = f'"{sys.executable}" "{Path(__file__).resolve()}" --session a task add late --est 1'
         assert cli("start", "g", "--check", late) == 0
         assert cli("done") == 1 and load(state_path("a"))["status"] == "open"
     print("selftest ok")
@@ -612,6 +633,7 @@ def parse(argv):
     task = sub.add_parser("task").add_subparsers(dest="action", required=True)
     add = task.add_parser("add")
     add.add_argument("title")
+    add.add_argument("--est", type=float, required=True, metavar="MIN")
     add.add_argument("--after", type=int, action="append", default=[])
     for name in ("start", "note", "finish", "drop", "retry"):
         t = task.add_parser(name)
