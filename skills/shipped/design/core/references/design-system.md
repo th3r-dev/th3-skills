@@ -57,12 +57,11 @@ subjects[10]{kind,thing,fact}:
   sound,the ticket punch,the bus map replaced paper tickets
   person,the pier master calling names,the board took over that job
 picked: the bus destination roll
-first: the main list is the first screen
-list: a row that runs sideways
+first: the goods in a row with the subject running behind them
 banned[4]{layer,usual,instead,ref}:
   look,white page with large photographs,flat colour plates on yellow,user
   emblem,a laptop or a pencil,the sign and the boat from the projects themselves,R2
-  structure,"headline, card grid, about, contact",one roll of work that runs sideways with the contact at its end,R2
+  structure,"headline, card grid, about, contact",the projects first and the contact in the same view,R2
   motion,cards fade in on scroll,pictures wind past and stop,R2
 searches[2]{words,where,kept}:
   destination roller blind mechanism,web,R2
@@ -115,4 +114,5 @@ later is a change to this file, shown to the user, not a one-off in a screen.
 | `no-approval`, `no-ref`, `no-motion`, `no-ban`, `own-pick`, `usual-search`, `usual-refs`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
 | `nav-texture` | The header has a picture, pattern or gradient behind its links | `glance.py` |
 | `odd-corner` | A button whose corners differ | `glance.py` |
+| `goods-hidden` | The first screen doesn't show what is sold or offered, or a visitor has to learn how the list works | critic |
 | `ref-ignored` | A header or button that looks unlike the reference it cites | critic, reference beside build |

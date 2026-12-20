@@ -28,22 +28,25 @@ A search made of the obvious words returns the obvious sites, and the build copi
    - **look**: colours, ground, type and the hero picture everyone uses;
    - **emblem**: the object that stands for the trade (a tooth for a dentist, a globe for a translator). Drawn, counted or
      scattered, it is still the emblem, and so is the second one that comes to mind;
-   - **structure**: the order of the sections and the shape of the main list. "Headline and button, three items in rows,
-     opening hours" with new art on top is still the default page;
+   - **structure**: the first screen and the order of the sections. "Headline and button on the left, a picture on the right,
+     items, opening hours" is the default page whatever the art. The **list of things to buy, book or compare is not banned**:
+     it stays familiar, as rows or a grid with picture, name, price and button;
    - **motion**: what usually moves.
    Each row says what comes instead, and which reference it came from once there is one.
 2. **Let chance pick the subject.** Asked for an unusual idea, the same model gives the same one every time: four of five
    builds from one prompt came back with the same second choice. So write ten real things around the product as `subjects`
    rows, in the order they come to mind, each of another kind (tool, machine, material, paper, room, place, routine, person,
    sound, weather, season, waste, neighbour) and with the fact that ties it to the product. `system.py design/system.toon
-   --pick` strikes off the first four and draws one of the rest, and with it the form of the first screen and of the main
-   list. Copy its three lines (`picked:`, `first:`, `list:`) as they are. After the first four, at most two rows may be the
-   trade's own work (tool, machine, material, waste, paper): those draws all end in the same picture. Headline and button on
-   the left, then items in ruled rows, is the form every build falls back to, so it isn't in the draw. Draw again once, and
-   only when the subject can't be tied to what the visitor came to do or the form hides the main action; say so in the
-   hand-over. The main action and the price stay easy to find in any form. When the user already picked the idea and the
-   layout, write `picked: user`: chance never overrules them. `scripts/seed.py visual` then gives the finish: keep the axis
-   that fits.
+   --pick` strikes off the first four and draws one of the rest, and with it the form of the first
+   screen. Copy both lines (`picked:`, `first:`) as they are. After the first four, at most two rows may be the trade's own
+   work (tool, machine, material, waste, paper): those draws all end in the same picture. Draw again once, and only when the
+   subject can't be tied to what the visitor came to do; say so in the hand-over. When the user already picked the idea and
+   the layout, write `picked: user`: chance never overrules them. `scripts/seed.py visual` then gives the finish: keep the
+   axis that fits.
+   - **Chance leads the picture, the colour and the motion. It never leads the shopping.** The first screen shows the real
+     goods (the bag, the bowl, the repaired bike), large enough to name within three seconds, with one price or the main
+     button beside them. The goods themselves are not the banned emblem; a loose symbol of the trade is. An owner called a
+     page that opened on a contour map, with no product in sight, too strange for a shop.
 3. **Search the subject, not the category.** Ask how the picked thing looks, is laid out and moves, then the same for the
    two or three nearest to it on the list, never for one of the first four. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys
    of a tide machine. Not "portfolio animation".
