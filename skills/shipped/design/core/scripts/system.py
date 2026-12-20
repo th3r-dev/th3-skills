@@ -5,12 +5,16 @@
 """Check a frozen design system (design/system.toon) and that the code keeps to it.
 
   uv run --script system.py <system.toon> [<source folder or file> ...] [--used <earlier system.toon>]
+  uv run --script system.py <system.toon> --search      only the search, before anything is built
   uv run --script system.py --selftest
 
 Findings, one per line, exit 1 on any:
   no-approval   nobody picked the direction (approved: user <date> <pick>, or approved: assumed)
   no-ref        a token or component cites no known reference, or a reference has no address
   no-motion     no motion row for load, hover, go or reduced (kind: tool needs no load), or one cites no known reference
+  no-ban        no category, or no banned row for look, emblem, structure or motion with another answer
+  usual-search  no search listed, or a gallery was searched with the category's own words
+  usual-refs    more than one reference is a peer (a site of the same category), or under half come from the subject
   used-refs     more than a third of the addresses were already used by the --used system
   ref-changed   refs/<id>.png beside the file doesn't match its sha256
   low-contrast  a pair is under its minimum
@@ -37,6 +41,8 @@ SKIP = frozenset(("node_modules", "dist", "build", "refs", "tests", "e2e"))
 OWNERS = frozenset(("user", "product"))
 MOMENTS = ("load", "hover", "go", "reduced")
 REPEATED = 1 / 3
+LAYERS = ("look", "emblem", "structure", "motion")
+PEERS = 1
 
 
 def parse(text):
@@ -98,6 +104,55 @@ def check_motion(rows, refs, kind):
             yield "no-motion", f"{row['when']} cites {row['ref'] or 'nothing'}"
 
 
+def category_words(meta):
+    return [word.strip().lower() for word in meta.get("category", "").split(",") if word.strip()]
+
+
+def check_banned(words, rows):
+    if not words:
+        yield "no-ban", "write category: the plain words for this kind of product"
+    done = {row["layer"] for row in rows if row["usual"] and row["instead"]}
+    for layer in LAYERS:
+        if layer not in done:
+            yield "no-ban", f"no usual {layer} named and replaced"
+
+
+def check_searches(words, rows):
+    if not rows:
+        yield "usual-search", "no searches listed"
+    for row in rows:
+        if row["where"] == "gallery" and any(word in row["words"].lower() for word in words):
+            yield "usual-search", f"a gallery was searched for {row['words']}"
+
+
+def origins(words, refs):
+    found = {}
+    for row in refs:
+        if row["id"] in OWNERS or row.get("from") in OWNERS:
+            continue
+        host = row["url"].lower().split("://")[-1].split("/")[0].removeprefix("www.")
+        found[host] = "peer" if any(word in host for word in words) else row.get("from", "")
+    return found
+
+
+def check_origins(words, refs):
+    found = origins(words, refs)
+    peers = sorted(host for host, origin in found.items() if origin == "peer")
+    subject = sum(origin == "subject" for origin in found.values())
+    if len(peers) > PEERS:
+        yield "usual-refs", f"{len(peers)} peers: {', '.join(peers)}"
+    if not found or subject * 2 < len(found):
+        yield "usual-refs", f"{subject} of {len(found)} sites come from the subject"
+
+
+def check_search(meta, tables):
+    if meta.get("kind") == "tool":
+        return []
+    words = category_words(meta)
+    return [*check_banned(words, tables.get("banned", [])), *check_searches(words, tables.get("searches", [])),
+            *check_origins(words, tables.get("refs", []))]
+
+
 def addresses(tables):
     found = set()
     for row in tables.get("refs", []):
@@ -129,7 +184,7 @@ def check_system(meta, tables, folder):
     tokens = {row["name"]: row["value"] for row in tables.get("tokens", [])}
     found = [] if APPROVED.match(meta.get("approved", "")) else [("no-approval", "write who picked the direction, when and which")]
     found += [*check_refs(refs, folder), *check_citations(tables, refs), *check_pairs(tables.get("pairs", []), tokens),
-              *check_motion(tables.get("motion", []), refs, meta.get("kind"))]
+              *check_motion(tables.get("motion", []), refs, meta.get("kind")), *check_search(meta, tables)]
     return tokens, found
 
 
@@ -176,6 +231,18 @@ def inside_cwd(path):
     return full
 
 
+def report(found, summary):
+    for kind, note in found:
+        print(f"{kind:<13}{note}")
+    print(f"{summary}: {f'{len(found)} findings' if found else 'ok'}")
+    return 1 if found else 0
+
+
+def run_search(system):
+    meta, tables = parse(system.read_text(encoding="utf-8"))
+    return report(check_search(meta, tables), f"{len(tables.get('searches', []))} searches, {len(tables.get('refs', []))} references")
+
+
 def run(system, sources, used=None):
     meta, tables = parse(system.read_text(encoding="utf-8"))
     tokens, found = check_system(meta, tables, system.parent)
@@ -185,10 +252,7 @@ def run(system, sources, used=None):
         css = inside_cwd(meta.get("css", "")) if meta.get("css") else None
         found += check_css(tokens, css.read_text(encoding="utf-8")) if css else [("token-drift", "no css file named")]
         found += raw_colours(sources, css)
-    for kind, note in found:
-        print(f"{kind:<13}{note}")
-    print(f"{len(tokens)} tokens, {len(tables.get('components', []))} components, {meta.get('approved', 'not approved')}: {f'{len(found)} findings' if found else 'ok'}")
-    return 1 if found else 0
+    return report(found, f"{len(tokens)} tokens, {len(tables.get('components', []))} components, {meta.get('approved', 'not approved')}")
 
 
 def selftest():
@@ -202,10 +266,15 @@ def selftest():
         (tmp / "refs").mkdir()
         (tmp / "refs" / "R1.png").write_bytes(b"x")
         bad = {**tables, "pairs": [{"text": "on", "ground": "bg", "min": "4.5"}], "refs": [{"id": "R1", "url": "", "sha256": "0"}], "motion": []}
-        kinds = [k for k, _ in check_system({}, bad, tmp)[1]]
+        kinds = [k for k, _ in check_system({"kind": "tool"}, bad, tmp)[1]]
         assert set(kinds) == {"no-approval", "no-ref", "low-contrast", "ref-changed", "no-motion"} and kinds.count("no-ref") == 6, kinds
         assert len(list(check_motion([], {}, "tool"))) == 3 and list(check_motion([{"when": "go", "ref": "X"}], {}, None))[-1][1] == "go cites X"
         assert [k for k, _ in check_used(tables, tables)] == ["used-refs"] and not list(check_used(tables, {}))
+        assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["usual-search", "usual-refs"]
+        shop = {"category": "bike, cycle"}
+        sites = [{"id": i, "url": u, "from": f} for i, u, f in (("R1", "https://www.bestbikes.com/x", "gallery"), ("R2", "https://a.org", "peer"), ("R3", "https://b.org", "subject"))]
+        usual = {"banned": tables["banned"], "searches": [{"words": "Bike shop", "where": "gallery"}, {"words": "bike frame jig", "where": "web"}], "refs": sites}
+        assert [n for _, n in check_search(shop, usual)] == ["a gallery was searched for Bike shop", "2 peers: a.org, bestbikes.com", "1 of 3 sites come from the subject"]
         good = "".join(f"--{n}: {v};" for n, v in tokens.items())
         assert list(check_css(tokens, good)) == []
         assert len(list(check_css(tokens, good.replace("--bg: #ffd94d", "--bg: #fff").replace("--on:", "--off:")))) == 2
@@ -227,6 +296,7 @@ def main():
     parser.add_argument("system", nargs="?")
     parser.add_argument("sources", nargs="*")
     parser.add_argument("--used")
+    parser.add_argument("--search", action="store_true")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
@@ -234,6 +304,8 @@ def main():
     if not args.system:
         parser.error("give the system file, or --selftest")
     try:
+        if args.search:
+            return run_search(inside_cwd(args.system))
         return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources], inside_cwd(args.used) if args.used else None)
     except ValueError as problem:
         parser.error(str(problem))

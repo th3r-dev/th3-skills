@@ -24,16 +24,29 @@ Number them in the work folder: `refs/R01.png`, `R02` … for stills, `refs/V01-
 A search made of the obvious words returns the obvious sites, and the build copies the average. So
 [off-default.md](off-default.md) comes **before** the search, not after it:
 
-1. **Name the default and ban it**: the look, the move, and the sites that come to mind first. For a portfolio:
-   a card grid, cards that fly or fade in, the gallery site of the month. They may sit on the board once, labelled "usual".
+1. **Name the default and ban it, in four layers**, as `banned` rows in `design/system.toon`, before the first search:
+   - **look**: colours, ground, type and the hero picture everyone uses;
+   - **emblem**: the object that stands for the trade (a tooth for a dentist, a globe for a translator). Drawn, counted or
+     scattered, it is still the emblem, and so is the second one that comes to mind;
+   - **structure**: the order of the sections and the shape of the main list. "Headline and button, three items in rows,
+     opening hours" with new art on top is still the default page;
+   - **motion**: what usually moves.
+   Each row says what comes instead, and which reference it came from once there is one.
 2. **Roll a start** with `scripts/seed.py visual` and keep the axis that fits a fact about this product, with the reason.
-3. **Search the subject, not the category.** List the real things the product is about and ask how each one looks and
-   moves. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys of a
-   tide machine. Not "portfolio animation". At least half the references come from outside web galleries.
+3. **Search the subject, not the category.** List the real things around the product (a tool, a room, a paper form, a person's
+   routine, a place), drop the ones a search for the trade returns first, and ask how each of the rest looks, is laid out
+   and moves. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys
+   of a tide machine. Not "portfolio animation".
+   - **Galleries are for form, never for the trade.** Search Inspo and Awwwards for the structure you are after ("one long
+     list with a fixed index"), without the category's words: they return the same few sites to everyone. `recommend` gets
+     the form as its brief, not the product.
+   - At most one reference is a site of the same category. At least half come from the subject, outside web galleries.
+   - The new structure comes from a reference too, not only the picture.
 4. **Start again for every project and every new round.** References from an earlier build are used up: an address counts again
    only if the user names it. `system.py --used <earlier system.toon>` fails a list that repeats more than a third
    (copy the earlier file into the project folder first; it reads nothing outside).
-5. Write one line per search: the words, why, what was kept. An approved design doesn't end the research: whatever it leaves
+5. Write a `searches` row per search as it was typed: the words, where, what was kept. Then `system.py design/system.toon
+   --search` must pass before anything is built; a source that failed is replaced by another search, not written off. An approved design doesn't end the research: whatever it leaves
    open (motion, pictures, an empty state) still gets its own.
 
 ## Sources
@@ -50,7 +63,7 @@ A search made of the obvious words returns the obvious sites, and the build copi
 
 Useful calls:
 
-- **Inspo:** `recommend(brief)` first, which composes most of the others. Then `search_screens`,
+- **Inspo:** `recommend(brief)` with the form as the brief, never the trade. Then `search_screens`,
   `find_reference_components`, `get_design_system` for the palette, type and spacing of a pick.
 - **Awwwards:** `search_sites` → `get_site_details` (design DNA) → `create_design_brief` for 2–5
   picks. For a site's motion: `record_site_motion`, `analyze_scroll_map`, `analyze_hover_census`.

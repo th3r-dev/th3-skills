@@ -143,17 +143,18 @@ over the result with its bench.
    product: roll `scripts/seed.py visual`, tie it to a product with a reason, and mark every such
    fact as assumed in the hand-over.
 2. **Name the defaults** for this kind of screen and ban them, before any search ([off-default.md](references/off-default.md)).
-   Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary. Then roll
+   Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary. Write the look, the emblem,
+   the page structure and the motion as `banned` rows ([how](references/reference-first.md#search-away-from-the-default)). Then roll
    `scripts/seed.py visual` and keep the axis that fits a fact from step 1.
 3. **References before any pixel** ([reference-first.md](references/reference-first.md#search-away-from-the-default)). The
    product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page, searched from the real things
-   the product is about, at least half from outside web galleries and two filmed for motion: web search, Inspo
-   `recommend(brief)` then one or two `search_screens`, Awwwards `search_sites` for a showcase page,
+   the product is about, at least half from outside web galleries and two filmed for motion: web search first,
+   then Inspo and Awwwards for a form or structure, never with the category's own words,
    [ref-library](../ref-library/SKILL.md) for a brand's tokens or when the product has no system of its own,
    the browser when none is connected. An approved design or an earlier build's list doesn't replace this step for what they
    leave open. Save them as `refs/R01.png`…, write one line per ref on
-   what to take, and one line on what not to copy. This step is a gate: no build starts until the
-   refs exist or every source has been tried and its error is written down for the hand-over.
+   what to take, and one line on what not to copy. This step is a gate: no build starts until
+   `scripts/system.py design/system.toon --search` passes.
    Skipping it silently is the main reason a page comes back as the stock template.
 4. **Direction** ([design-system.md](references/design-system.md)), when the product has no system: the board with three
    working, moving directions, then one question to the user. No screen is built before the answer. Freeze it and run
