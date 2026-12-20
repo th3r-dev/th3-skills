@@ -37,7 +37,7 @@ Write a number per dimension in the brief: composition, type, color, spacing, de
 ## 4. Layout first, motion second
 
 1. **Static pass.** No animation code. Grid, spacing, type, color, content. Check every width
-   (1440, 1024, 768, 390, 320) before moving on.
+   (1440, 820, 390, 320) before moving on.
 2. **Motion pass.** From reference recordings: list each effect with its duration, easing and
    trigger, then build them. Take from several, copy none. Reduced motion rests everything.
 

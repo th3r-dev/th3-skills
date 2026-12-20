@@ -47,7 +47,7 @@ Bench and read **both** languages, not only the default. `glance.py` counts Thai
 so the same budgets hold:
 
 ```bash
-uv run --script scripts/glance.py --out <dir> http://localhost:3000/en http://localhost:3000/th --widths 390,1280
+uv run --script scripts/glance.py --out <dir> http://localhost:3000/en http://localhost:3000/th --widths 390,820,1440
 ```
 
 - [ ] Every screen and every state (empty, error, loading) exists in both, with no leftover of the other language.

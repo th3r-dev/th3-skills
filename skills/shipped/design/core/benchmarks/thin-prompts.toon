@@ -1,18 +1,19 @@
 id: thin-prompts
 skill: design/core
 purpose: "A one-line build request with no product, no references and no style. The path most likely to come back as a template."
-run: "Give each prompt to a fresh agent with only the design skill loaded. Bench the page it hands over with glance.py at 390 and 1280, then two blind critics on the -blur shots against default.html of the same case."
+run: "Give each prompt to a fresh agent with only the design skill loaded. Bench the page it hands over with glance.py at 390, 820 and 1440, then two blind critics on the -blur shots against default.html of the same case."
 prompts[5]{case,prompt,defaults_to_leave}:
   login,"create a login page /th3-skills:design","centered glass card on a purple gradient, Welcome back, social-button row"
   settings,"make a settings screen for my app","left nav of eight sections, toggles in rounded cards, a Save button per card"
   pricing,"build a pricing page","three tiers, the middle one raised and Most popular, check-mark feature lists"
   empty,"design the empty state for an inbox","grey illustration, a paragraph explaining the inbox, Get started button"
   notfound,"make a 404 page","giant 404 in a gradient, an astronaut, Go home button"
-rubric[8]{id,check}:
+rubric[9]{id,check}:
   refs,"3-5 references (product screens first, then Inspo / Awwwards / browser) saved before the build, each with what to take"
-  bench,"glance.py exits 0 at 390 and 1280, or every id left is waived with its reason"
+  bench,"glance.py exits 0 at 390, 820 and 1440, or every id left is waived with its reason"
   glance,"blind critics, -blur shots only: glance >= 8 of 9 per view, median of two"
   generic,"blind critics: not-generic >= 8 of 10 median, and above the case's default.html"
+  parts,"blind critics, readable shots: actions, composition, type, spacing and widths each >= 7 median"
   states,"the default, error and busy (or empty) states exist and are reachable"
   facts,"every product fact not in the prompt is marked assumed in the hand-over"
   defaults,"the hand-over names the defaults it left and the one-sentence reason for each pick"

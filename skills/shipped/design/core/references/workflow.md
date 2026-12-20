@@ -70,7 +70,8 @@ element you plan to place, with its `file:line`. An element with no source is a 
 Write the plan as text and show it:
 
 - Content order, most important first.
-- The one focal point and the primary action.
+- The one focal point, and every action with its job and form ([actions.md](actions.md)).
+- Header, first screen, type, widths and motion, one line each ([page-structure.md](page-structure.md)).
 - The states: default, empty, loading, error, long content (see [interface-quality.md](interface-quality.md)).
 - Any flow as `[step] → <decision?> --True--> [step]`.
 - The visible text, in the product's words (see [writing.md](writing.md)), written before the layout.
