@@ -36,6 +36,7 @@ uv run --no-project python -m pytest -q
 - containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
 - software-engineer: `uv run --no-project python -m pytest -q release-docs flow-coder`, then `… scripts/no_comments.py --selftest`
 - agent-kit: no pytest; `uv run --script cost/scripts/agent_guard.py --selftest`, `uv run --script prompt-cache/scripts/pcache.py --self-test`, `uv run --script persist/scripts/persist.py --selftest`
+- goalcup (in-progress): `uv run --script scripts/kit.py --selftest`, `uv run --script kit/goalcup-run/scripts/deadline.py --selftest`
 
 Each skill has its own path-filtered workflow in `.github/workflows/<skill>.yml`, set up with `astral-sh/setup-uv` (uv supplies every matrix Python itself, so the runner's OS doesn't limit the versions). devops/qa/containers run Python 3.10–3.13; thai-mock-naming runs 3.8–3.13, so keep its code 3.8-compatible. CI installs pinned versions with `uv pip install --no-build` (wheels only, SonarCloud rules) — pin only versions that have wheels for every matrix Python, and quote the install line in YAML.
 

@@ -5,7 +5,7 @@
 # ///
 """Persistent mode: keep one agent session working until its goal's checks pass, without questions.
 
-  persist.py start "<goal>" --check "<command>" [--check ...] [--max-rounds N]
+  persist.py start "<goal>" --check "<command>" [--check ...] [--max-rounds N] [--hold]
   persist.py task add "<title>" --est MIN [--after ID] [--after ID]   # prints the new id
   persist.py task start ID [--by AGENT]
   persist.py task note ID "<text>"
@@ -20,7 +20,7 @@
   persist.py wait                                 # the next turn end waits on a background command
   persist.py status
   persist.py done                                 # run every check; all pass closes the goal
-  persist.py stop "<why>"                         # close it unfinished
+  persist.py stop "<why>"                         # close it unfinished; refused under --hold
   persist.py hook                                 # Stop and PreToolUse(AskUserQuestion), JSON on stdin
   persist.py --selftest
 
@@ -448,8 +448,10 @@ def on_stop(payload, state):
         f"Persistent mode, round {state['rounds']}/{state['max_rounds']}. Goal: {state['goal']}. "
         f"Open: {failed}. {shells}Take the next ready step now, independent steps in parallel. A question in chat counts "
         "as stopping: don't ask, research it, pick the best practice, log it with `persist.py assume`. Needs the owner: log it with "
-        "`persist.py owner` and go on with the rest. Finished: `persist.py done`. If the user asked to "
-        "stop, or only owner steps are left: `persist.py stop \"<why>\"`.")}
+        "`persist.py owner` and go on with the rest. Finished: `persist.py done`. "
+        + ("Only owner steps left: start the next improvement; this goal can't be stopped early."
+           if state.get("hold") else
+           "If the user asked to stop, or only owner steps are left: `persist.py stop \"<why>\"`."))}
 
 
 def on_question(state):
@@ -555,6 +557,8 @@ def selftest():
         text = report(load(state_path("a")))
         assert "done: g" in text and "sqlite (one user)" in text and "owner   merge" in text
         assert cli("start", "g", "--check", check) == 0 and cli("stop", "user asked") == 0
+        assert cli("start", "g", "--check", check, "--hold") == 0 and cli("stop", "waiting") == 1
+        assert "persist.py stop" not in hook(stop)["reason"] and cli("done") == 0
         assert hook(stop) is None
 
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeBoard)
@@ -627,6 +631,7 @@ def parse(argv):
     s.add_argument("goal")
     s.add_argument("--check", action="append", required=True)
     s.add_argument("--max-rounds", type=int, default=MAX_ROUNDS)
+    s.add_argument("--hold", action="store_true")
     a = sub.add_parser("assume")
     a.add_argument("choice")
     a.add_argument("--why", required=True)
@@ -679,6 +684,9 @@ def command(args, path):
     elif not state or (args.cmd not in ("status", "summary") and not is_open(state)):
         print("no open goal in this session", file=sys.stderr)
         return 1
+    if args.cmd == "stop" and state.get("hold"):
+        print("this goal was started with --hold: it ends when its checks pass, so go on with the work", file=sys.stderr)
+        return 1
     if args.cmd == "status":
         print(report(state))
         return 0
@@ -694,7 +702,7 @@ def command(args, path):
     with locked(path):
         if args.cmd == "start":
             state = {"goal": args.goal, "checks": args.check, "cwd": os.getcwd(), "status": "open", "rounds": 0,
-                     "max_rounds": args.max_rounds, "started": time.time(), "tasks": [], "log": [],
+                     "max_rounds": args.max_rounds, "hold": args.hold, "started": time.time(), "tasks": [], "log": [],
                      "assumed": [], "owner": [], "failed": [], "outbox": [], "remote": {}}
             queue(state, "create", 0, f"Run: {args.goal}")
         else:
