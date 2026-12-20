@@ -46,3 +46,4 @@ jobs:
           uv run --no-build --locked --no-project python release-docs/scripts/check_report.py --selftest
           uv run --no-build --locked --no-project python scripts/no_comments.py --selftest
           uv run --no-build --locked --no-project python flow-coder/scripts/hardcode_scan.py --selftest
+          uv run --no-build --locked --no-project python i18n/scripts/check_locales.py --selftest

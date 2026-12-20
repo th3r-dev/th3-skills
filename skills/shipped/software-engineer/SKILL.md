@@ -8,12 +8,13 @@ description: >-
   best-practices reference, a container security audit, reclaim Podman disk; (4) dependency-vuln-explainer:
   does a Dependabot alert / CVE reach the app, with the fix ranked; (5) release-docs: the release report
   for the PM, the BA and QA; (6) flow-coder: draw the flow first, then data-driven code with no
-  hardcoded values, plus the flow-coder agent that runs it. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
+  hardcoded values, plus the flow-coder agent that runs it; (7) i18n: English and Thai from the first commit, the language switch,
+  message catalogs, formats and a catalog check. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
   release X", "update the system diagram", "test evidence", "QA report", "ลงผลเทสในตั๋ว", "install
   podman", "write a Dockerfile", "scan this image", "container security audit", "is this CVE real for
   us", "the release report", "เอกสาร release",
   "implement a feature", "add a feature", "fix this feature", "ทำฟีเจอร์", "design the flow then code",
-  "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด". Read the group's SKILL.md before acting.
+  "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด", "EN / TH", "language switcher", "i18n", "ทำสองภาษา". Read the group's SKILL.md before acting.
 ---
 
 # software-engineer: sub-skills
@@ -26,6 +27,7 @@ description: >-
 | A Dependabot alert, a CVE / GHSA, "does this vuln reach us" | [`dependency-vuln-explainer/SKILL.md`](dependency-vuln-explainer/SKILL.md) |
 | The release report for the PM / BA / QA | [`release-docs/SKILL.md`](release-docs/SKILL.md) |
 | Write or change code (a feature, endpoint, screen or script): flow first, every case run on the real app, no hardcoded values (the `flow-coder` agent) | [`flow-coder/SKILL.md`](flow-coder/SKILL.md) |
+| A new site or app people outside the team see, a second language, a language switcher, translated messages, Thai dates | [`i18n/SKILL.md`](i18n/SKILL.md) |
 
 Security findings on the team's own systems come from [`security-team`](../security-team/SKILL.md),
 which runs only when the user calls it; never start it from here. Its confirmed findings arrive as fix
@@ -48,6 +50,8 @@ document, `documentation-doc-style` renders it.
   In a repo whose convention keeps a kind of comment (ticket keys), that convention wins: `--allow <regex>`.
 - **Python runs through uv**: `uv run --no-project python <script>`, or `uv run --script` for a PEP 723
   script. Never a bare `python` or `pip install` into the system interpreter.
+- **English and Thai by default.** A new product with screens ships in both, English first
+  ([`i18n`](i18n/SKILL.md)). Skip it when the user names one language or the product already exists in one.
 - **Ground every fact in the source**: the ticket, the command output, the PR. Never invent a number.
 - **Read-only first, approval before change**: anything that touches a real machine, deletes, installs
   or posts shows the plan or the dry run and waits for a yes.

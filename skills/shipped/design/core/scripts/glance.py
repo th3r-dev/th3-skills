@@ -5,7 +5,8 @@
 """Page bench: how much a screen leans on reading, and the slop and access faults a script can see.
 
 For each URL and width it saves a normal and a text-redacted screenshot (every letter and digit a block), and counts what is read
-instead of seen: visible words, words above the fold, explainer blocks (a non-control element
+instead of seen: visible words (Thai is split by dictionary and divided by 1.4, the
+ratio measured on 20 label pairs, so one budget fits both languages), words above the fold, explainer blocks (a non-control element
 with 9 or more words of its own text) and the longest control label. The redacted shot goes to a
 fresh critic for the glance test (references/see-first.md).
 
@@ -35,7 +36,13 @@ MEASURE = """() => {
     const r = el.getBoundingClientRect();
     return r.width > 1 && r.height > 1;
   };
-  const words = (t) => (t.match(/[\\p{L}\\p{N}][\\p{L}\\p{N}'’.-]*/gu) || []).length;
+  const thai = /[\\u0e00-\\u0e7f]+/gu, segment = new Intl.Segmenter("th", { granularity: "word" });
+  const perEnglishWord = 1.4;
+  const thaiWords = (t) => {
+    const n = (t.match(thai) || []).reduce((sum, run) => sum + [...segment.segment(run)].filter((s) => s.isWordLike).length, 0);
+    return n && Math.max(1, Math.floor(n / perEnglishWord));
+  };
+  const words = (t) => thaiWords(t) + (t.replace(thai, " ").match(/[\\p{L}\\p{N}][\\p{L}\\p{N}'’.-]*/gu) || []).length;
   const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ");
   const controls = "button, a, label, summary, [role=button], [role=tab], [role=link], select, option";
   let total = 0, fold = 0, explainers = [], longest = 0, longestText = "";
@@ -250,8 +257,11 @@ def selftest():
                         "<div class=card><h2>Welcome back \U0001F44B</h2><input placeholder=Email>"
                         "<p class=hint>Forgot</p><button>Sign in</button></div>"
                         "<div style='width:900px;height:4px;border-radius:6px;background:#000'></div>")
-        rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
-        a, b, c = rows
+        thai = d / "thai.html"
+        thai.write_text("<meta charset=utf-8><h1>เครื่องพิมพ์</h1><button style='padding:14px'>เริ่มต้นใช้งาน</button>", encoding="utf-8")
+        rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri(), thai.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
+        a, b, c, t = rows
+        assert (t["words"], t["longest_label"], t["over"]) == (3, 2, "-"), t
         assert a["explainers"] == 1 and a["longest_label"] == 6 and a["over"] == "explainers|longest_label", a
         assert b["explainers"] == 0 and b["longest_label"] == 0 and b["over"] == "-", b
         assert a["words"] > b["words"]
@@ -260,7 +270,7 @@ def selftest():
         assert want <= ids, want - ids
         assert "contrast" not in c["over"] and "glass" in c["over"], c["over"]
         toon = (d / "out" / "glance.toon").read_text()
-        assert "views[3]{view,width,words,fold_words,explainers,longest_label,findings,over}:" in toon, toon
+        assert "views[4]{view,width,words,fold_words,explainers,longest_label,findings,over}:" in toon, toon
         assert "findings[" in toon and "stock-copy" in toon
         assert (d / "out" / "1-390-blur.png").stat().st_size > 0
     assert allowed_out(os.path.join(tempfile.gettempdir(), "bench")) == Path(os.path.realpath(tempfile.gettempdir())) / "bench"

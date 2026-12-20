@@ -38,7 +38,7 @@ code-side ones apply when the design is built or reviewed as code.
 - "…" not "...", curly quotes, non-breaking space in "10 MB" and "⌘ K".
 - Tabular numerals in number columns.
 - Active voice, specific labels ("Save API key", not "Continue"), numerals for counts.
-- Dates and numbers formatted per locale, never hard-coded.
+- Dates and numbers formatted per locale, never hard-coded. English and Thai: [languages.md](languages.md).
 
 ## Code-side (when the design is built)
 
