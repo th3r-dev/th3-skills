@@ -185,12 +185,12 @@ def board_on():
     return bool(os.environ.get("PAPERCLIP_API_KEY") and os.environ.get("PAPERCLIP_COMPANY_ID"))
 
 
-def call_board(method, route, body):
+def call_board(method, route, body=None):
     """Returns (verdict, reply): "ok", "refused" for a request the board rejects, "later" for one to retry."""
     url = (os.environ.get("PAPERCLIP_API_URL") or BOARD_URL).rstrip("/").removesuffix("/api")
     if not url.startswith(("http://", "https://")):
         return "later", "PAPERCLIP_API_URL is not an http(s) address"
-    request = urllib.request.Request(f"{url}/api/{route}", json.dumps(body).encode(), method=method, headers={
+    request = urllib.request.Request(f"{url}/api/{route}", body and json.dumps(body).encode(), method=method, headers={
         "Authorization": f"Bearer {os.environ['PAPERCLIP_API_KEY']}", "Content-Type": "application/json"})
     try:
         with urllib.request.build_opener(NoRedirect).open(request, timeout=BOARD_TIMEOUT) as r:
@@ -213,11 +213,17 @@ def queue(state, kind, task_id=0, text=""):
 
 
 def board_request(state, op):
-    """The (method, route, body) for one queued update, or None when its task never reached the board."""
+    """The request for one queued update, or None when its task never reached the board.
+
+    Issues belong to the key's owner: the board wants an assignee on work in progress, and a person as
+    assignee keeps it from starting an agent of its own. So the first request asks who that is.
+    """
     remote = state["remote"]
+    if not state.get("board_user"):
+        return "GET", "cli-auth/me"
     issue = remote.get(str(op["task"]))
     if op["kind"] == "create":
-        body = {"title": op["text"][:240], "status": "todo"}
+        body = {"title": op["text"][:240], "status": "todo", "assigneeUserId": state["board_user"]}
         if op["task"]:
             waits = [remote[str(i)] for i in find_task(state, op["task"])["after"] if str(i) in remote]
             body.update(parentId=remote.get("0"), blockedByIssueIds=waits)
@@ -251,7 +257,11 @@ def sync(path, budget=BOARD_BUDGET):
             verdict, reply = call_board(*request) if request else ("refused", "the task is not on the board")
             with locked(path):
                 state = load(path)
-                if verdict == "later":
+                asked_owner = not state.get("board_user") and request == ("GET", "cli-auth/me")
+                if asked_owner and verdict == "ok" and reply.get("userId"):
+                    state["board_user"] = reply["userId"]
+                elif asked_owner or verdict == "later":
+                    verdict = "later"
                     state["board_pause"] = time.time() + BOARD_PAUSE
                 else:
                     state["outbox"].remove(op)
@@ -444,13 +454,14 @@ class FakeBoard(http.server.BaseHTTPRequestHandler):
     seen = []
 
     def answer(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        self.seen.append((self.command, self.path, body))
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.command != "GET":
+            self.seen.append((self.command, self.path, body))
         self.send_response(422 if body.get("body") == "reject me" else 200)
         self.end_headers()
-        self.wfile.write(json.dumps({"id": f"issue-{len(self.seen)}"}).encode())
+        self.wfile.write(json.dumps({"id": f"issue-{len(self.seen)}", "userId": "me"}).encode())
 
-    do_POST = do_PATCH = answer
+    do_GET = do_POST = do_PATCH = answer
 
     def log_message(self, *args):
         pass
@@ -520,7 +531,8 @@ def selftest():
         assert cli("task", "note", "2", "reject me") == 0 and not load(state_path("a"))["outbox"]
         sent = FakeBoard.seen
         assert [m for m, _, _ in sent[:5]] == ["POST", "POST", "POST", "PATCH", "PATCH"]
-        assert sent[2][2] == {"title": "ui", "status": "todo", "parentId": "issue-1", "blockedByIssueIds": ["issue-2"]}
+        assert sent[2][2] == {"title": "ui", "status": "todo", "assigneeUserId": "me", "parentId": "issue-1",
+                              "blockedByIssueIds": ["issue-2"]}
         assert sent[4] == ("PATCH", "/api/issues/issue-2", {"status": "done", "comment": "12 tests pass"})
         assert any(path == "/api/issues/issue-1/comments" for _, path, _ in sent)
 

@@ -18,6 +18,18 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 2048
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3100/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     stop_grace_period: 90s
     restart: unless-stopped
 volumes:

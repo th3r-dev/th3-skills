@@ -72,7 +72,7 @@ works, 12 tests pass", not "updated auth.py". Summaries go to three places:
 
 [Paperclip](https://github.com/paperclipai/paperclip) (MIT), run in a container by default. It is optional:
 without it the first two still work, so never hold up a goal to set it up, and don't ask about it once the
-mode is on. Once per machine:
+mode is on. The image is a 3.2 GB download and the container may use up to 3 GB of memory. Once per machine:
 
 ```bash
 mkdir -p ~/.config/agent-kit && (umask 077; printf 'BETTER_AUTH_SECRET=%s\nPAPERCLIP_TOOL_ACTION_SIGNING_SECRET=%s\n' \
