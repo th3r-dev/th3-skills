@@ -6,8 +6,9 @@ with open style choices goes through four steps before the first screen. A produ
 
 ## 1. References you can open again
 
-Each reference decides something, or it goes. Use 5–8: live sites for layout and header, one or two brand systems from
-[ref-library](../../ref-library/SKILL.md) for numbers.
+Each reference decides something, or it goes. Use 9–12, found by
+[searching away from the default](reference-first.md#search-away-from-the-default): live sites for layout and header, one or two
+brand systems from [ref-library](../../ref-library/SKILL.md) for numbers, and at least two for how the subject moves.
 
 - Capture it and **look at the capture**. A loading screen, a cookie wall or a 403 is not a reference.
 - Measure the parts you take: header height and ground, link size, headline size and weight, button height and corner.
@@ -20,6 +21,8 @@ One page, three tabs, the same content in each: header, first screen, the main l
 error, a state switch, colours with contrast, type. English and Thai, desktop and phone, two or three colour schemes per
 direction, and the references under it. Start from [`examples/direction-board/`](../examples/direction-board/index.html).
 
+- **It moves.** Each direction runs its own opening, hover and page change, with a replay button: [`examples/motion-board/`](../examples/motion-board/index.html)
+  has four, one of them the usual one. A still board gets a still site.
 - The directions differ in kind (a quiet grid, a loud stage, an editorial list), not in shade.
 - Each must work for the hardest screen too: the dense admin list and the long form.
 - **The theme lives in the pictures and the words.** Header, buttons, fields and switches stay plain and familiar: even
@@ -27,7 +30,7 @@ direction, and the references under it. Start from [`examples/direction-board/`]
 
 ## 3. The user picks
 
-Open the board, then ask in one message: direction, colours, kind of pictures. Recommend one and say why. A mix ("A's
+Open the board, then ask in one message: direction, colours, kind of pictures, how it moves. Recommend one and say why. A mix ("A's
 layout in B's yellow") is a normal answer: add it to the board and show it.
 
 **This is the one design question an autonomous run may ask**, so it comes before the run: [`plans`](../../../plans/SKILL.md)
@@ -57,14 +60,22 @@ components[3]{name,form,states,ref}:
   header,72 px on the page ground: name left and links right,default|current,R1
   button,44 px high with 10 px corners,rest|hover|focus|press|busy|done,R1
   link,underlined text,rest|hover|focus,R2
+motion[4]{when,what,ms,ref}:
+  load,each picture winds past others and stops on its own,900,R2
+  hover,the roll winds on to the project's name,550,R2
+  go,the page winds up and the project follows,700,R2
+  reduced,a fade and nothing else,250,user
 ```
 
 ```bash
 uv run --script scripts/system.py design/system.toon public src    # from the project root
+uv run --script scripts/motion.py --check --out <dir> <home page>  # once it runs
 ```
 
-It fails when nobody approved it, when a token or component has no reference, when a pair is under its contrast, when the
-CSS disagrees with the file, or when a colour is written outside the tokens. Give `sha256` when the capture is at
+`system.py` fails when nobody approved it, when a token, component or motion row has no reference, when load, hover, go or
+reduced has no motion row, when a pair is under its contrast, when the CSS disagrees with the file, or when a colour is
+written outside the tokens. `--used <earlier system.toon>` also fails a list of references taken over from another build. A tool
+with no showcase page writes `kind: tool` and needs only hover, go and reduced. Give `sha256` when the capture is at
 `refs/<id>.png` and it is compared too.
 
 Build the parts page first (every component, every state), look at it, then the screens. A new colour, corner or component
@@ -74,7 +85,7 @@ later is a change to this file, shown to the user, not a one-off in a screen.
 
 | Id | Finding | By |
 |---|---|---|
-| `no-approval`, `no-ref`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
+| `no-approval`, `no-ref`, `no-motion`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
 | `nav-texture` | The header has a picture, pattern or gradient behind its links | `glance.py` |
 | `odd-corner` | A button whose corners differ | `glance.py` |
 | `ref-ignored` | A header or button that looks unlike the reference it cites | critic, reference beside build |

@@ -4,12 +4,14 @@
 # ///
 """Check a frozen design system (design/system.toon) and that the code keeps to it.
 
-  uv run --script system.py <system.toon> [<source folder or file> ...]
+  uv run --script system.py <system.toon> [<source folder or file> ...] [--used <earlier system.toon>]
   uv run --script system.py --selftest
 
 Findings, one per line, exit 1 on any:
   no-approval   nobody picked the direction (approved: user <date> <pick>, or approved: assumed)
   no-ref        a token or component cites no known reference, or a reference has no address
+  no-motion     no motion row for load, hover, go or reduced (kind: tool needs no load), or one cites no known reference
+  used-refs     more than a third of the addresses were already used by the --used system
   ref-changed   refs/<id>.png beside the file doesn't match its sha256
   low-contrast  a pair is under its minimum
   token-drift   the css file lacks a token or gives it another value
@@ -33,6 +35,8 @@ APPROVED = re.compile(r"user \d{4}-\d\d-\d\d\W+\w|assumed")
 STYLED = frozenset((".css", ".scss", ".html", ".jsx", ".tsx", ".vue", ".svelte", ".astro"))
 SKIP = frozenset(("node_modules", "dist", "build", "refs", "tests", "e2e"))
 OWNERS = frozenset(("user", "product"))
+MOMENTS = ("load", "hover", "go", "reduced")
+REPEATED = 1 / 3
 
 
 def parse(text):
@@ -84,6 +88,27 @@ def check_citations(tables, refs):
                 yield "no-ref", f"{row['name']} cites {row['ref'] or 'nothing'}"
 
 
+def check_motion(rows, refs, kind):
+    when = {row["when"] for row in rows}
+    for moment in MOMENTS:
+        if moment not in when and not (moment == "load" and kind == "tool"):
+            yield "no-motion", f"no row for {moment}"
+    for row in rows:
+        if row["ref"] not in refs:
+            yield "no-motion", f"{row['when']} cites {row['ref'] or 'nothing'}"
+
+
+def addresses(tables):
+    return {re.sub(r"^https?://(www\.)?|/+$", "", row["url"]).lower() for row in tables.get("refs", []) if row["url"]}
+
+
+def check_used(tables, earlier):
+    mine = addresses(tables)
+    again = mine & addresses(earlier)
+    if mine and len(again) / len(mine) > REPEATED:
+        yield "used-refs", f"{len(again)} of {len(mine)}: {', '.join(sorted(again))}"
+
+
 def check_pairs(pairs, tokens):
     if not pairs:
         yield "low-contrast", "no pairs listed"
@@ -99,7 +124,8 @@ def check_system(meta, tables, folder):
     refs = {row["id"]: row for row in tables.get("refs", [])}
     tokens = {row["name"]: row["value"] for row in tables.get("tokens", [])}
     found = [] if APPROVED.match(meta.get("approved", "")) else [("no-approval", "write who picked the direction, when and which")]
-    found += [*check_refs(refs, folder), *check_citations(tables, refs), *check_pairs(tables.get("pairs", []), tokens)]
+    found += [*check_refs(refs, folder), *check_citations(tables, refs), *check_pairs(tables.get("pairs", []), tokens),
+              *check_motion(tables.get("motion", []), refs, meta.get("kind"))]
     return tokens, found
 
 
@@ -146,9 +172,11 @@ def inside_cwd(path):
     return full
 
 
-def run(system, sources):
+def run(system, sources, used=None):
     meta, tables = parse(system.read_text(encoding="utf-8"))
     tokens, found = check_system(meta, tables, system.parent)
+    if used:
+        found += check_used(tables, parse(used.read_text(encoding="utf-8"))[1])
     if sources:
         css = inside_cwd(meta.get("css", "")) if meta.get("css") else None
         found += check_css(tokens, css.read_text(encoding="utf-8")) if css else [("token-drift", "no css file named")]
@@ -169,9 +197,11 @@ def selftest():
         assert 20.9 < contrast("#000", "#ffffff") < 21.1
         (tmp / "refs").mkdir()
         (tmp / "refs" / "R1.png").write_bytes(b"x")
-        bad = {**tables, "pairs": [{"text": "on", "ground": "bg", "min": "4.5"}], "refs": [{"id": "R1", "url": "", "sha256": "0"}]}
+        bad = {**tables, "pairs": [{"text": "on", "ground": "bg", "min": "4.5"}], "refs": [{"id": "R1", "url": "", "sha256": "0"}], "motion": []}
         kinds = [k for k, _ in check_system({}, bad, tmp)[1]]
-        assert set(kinds) == {"no-approval", "no-ref", "low-contrast", "ref-changed"} and kinds.count("no-ref") == 6, kinds
+        assert set(kinds) == {"no-approval", "no-ref", "low-contrast", "ref-changed", "no-motion"} and kinds.count("no-ref") == 6, kinds
+        assert len(list(check_motion([], {}, "tool"))) == 3 and list(check_motion([{"when": "go", "ref": "X"}], {}, None))[-1][1] == "go cites X"
+        assert [k for k, _ in check_used(tables, tables)] == ["used-refs"] and not list(check_used(tables, {}))
         good = "".join(f"--{n}: {v};" for n, v in tokens.items())
         assert list(check_css(tokens, good)) == []
         assert len(list(check_css(tokens, good.replace("--bg: #ffd94d", "--bg: #fff").replace("--on:", "--off:")))) == 2
@@ -192,6 +222,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("system", nargs="?")
     parser.add_argument("sources", nargs="*")
+    parser.add_argument("--used")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
     if args.selftest:
@@ -199,7 +230,7 @@ def main():
     if not args.system:
         parser.error("give the system file, or --selftest")
     try:
-        return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources])
+        return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources], Path(args.used) if args.used else None)
     except ValueError as problem:
         parser.error(str(problem))
 

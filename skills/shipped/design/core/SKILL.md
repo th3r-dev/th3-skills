@@ -142,18 +142,21 @@ over the result with its bench.
    From the repo when there is one (its tokens, fonts, sibling screens win). Thin request with no
    product: roll `scripts/seed.py visual`, tie it to a product with a reason, and mark every such
    fact as assumed in the hand-over.
-2. **References before any pixel** ([reference-first.md](references/reference-first.md)). The
-   product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page: Inspo
+2. **Name the defaults** for this kind of screen and ban them, before any search ([off-default.md](references/off-default.md)).
+   Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary. Then roll
+   `scripts/seed.py visual` and keep the axis that fits a fact from step 1.
+3. **References before any pixel** ([reference-first.md](references/reference-first.md#search-away-from-the-default)). The
+   product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page, searched from the real things
+   the product is about, at least half from outside web galleries and two filmed for motion: web search, Inspo
    `recommend(brief)` then one or two `search_screens`, Awwwards `search_sites` for a showcase page,
    [ref-library](../ref-library/SKILL.md) for a brand's tokens or when the product has no system of its own,
-   the browser when none is connected. Save them as `refs/R01.png`…, write one line per ref on
+   the browser when none is connected. An approved design or an earlier build's list doesn't replace this step for what they
+   leave open. Save them as `refs/R01.png`…, write one line per ref on
    what to take, and one line on what not to copy. This step is a gate: no build starts until the
    refs exist or every source has been tried and its error is written down for the hand-over.
    Skipping it silently is the main reason a page comes back as the stock template.
-3. **Name the defaults** for this kind of screen and leave them ([off-default.md](references/off-default.md)).
-   Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary.
 4. **Direction** ([design-system.md](references/design-system.md)), when the product has no system: the board with three
-   working directions, then one question to the user. No screen is built before the answer. Freeze it and run
+   working, moving directions, then one question to the user. No screen is built before the answer. Freeze it and run
    `scripts/system.py`.
 5. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
    product is, the states (default, error on the field, busy), the one next press. Then list every action with its
@@ -165,12 +168,14 @@ over the result with its bench.
    New product with no language named: English and Thai, with the switch ([languages.md](references/languages.md)).
 7. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,820,1440`, with
    `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
-   page as an absolute path). Exit 0, or every remaining id waived with its reason.
+   page as an absolute path). Then `scripts/motion.py --check --out <dir> <home page>`, with nothing else heavy running.
+   Exit 0 on both, or every remaining id waived with its reason.
 8. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
    folders, blind A/B against the previous round when there is one, plus one side-by-side
    (reference left, build right) scored for closeness. Then the same critics get the **readable** shots at all three
-   widths and the action list, and score actions, composition, type, spacing and widths: blocked-out text can't
-   show type. Glance ≥ 8 of 9, "not generic" ≥ 8 and **every one of those five ≥ 7**, medians; otherwise fix the top faults, at most three rounds. The score that counts
+   widths, the action list and the film strips of `motion.py`, and score actions, composition, type, spacing, widths and
+   motion (a showcase page only): blocked-out text can't show type, and a still can't show motion.
+   Glance ≥ 8 of 9, "not generic" ≥ 8 and **every one of the others ≥ 7**, medians; otherwise fix the top faults, at most three rounds. The score that counts
    is the one on the version being handed over: a fix after the last critic round has not passed
    until a critic sees it.
    **Gate:** below the bar on any score, nothing is published, deployed or merged. After the third
