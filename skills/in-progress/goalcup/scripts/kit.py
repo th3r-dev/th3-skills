@@ -5,16 +5,18 @@
 # ///
 """Compact agent-kit for a /goal Cup run: build it, install it into goalcup's Claude Code home, check the run.
 
-  kit.py build --out DIR [--allow-dirty] [--force]   # cost + persist + goalcup-run, frozen with MANIFEST.txt
+  kit.py build --out DIR [--with SKILL ...] [--no-comments-hook] [--allow-dirty] [--force]
+                                                     # cost + persist + goalcup-run (+ shipped skills), frozen
   kit.py install --kit DIR [--config-dir DIR] [--dry-run]
   kit.py preflight [FOLDER] [--practice]             # the project folder rules goalcup start checks, and more
   kit.py prompt FILE                                 # length, starred text, slash lines, secrets, required asks
   kit.py --selftest
 
 The kit holds only what the run needs: agent-kit's cost and persist sub-skills (no Paperclip board),
-a slim agent-kit router without the yes / no offer, and the goalcup-run rules. Install copies the skills
-into the home's skills/ folder and merges three hooks into its settings.json; it never touches your own
-~/.claude. The default home is the one goalcup setup creates for claude-code-cli.
+a slim agent-kit router without the yes / no offer, and the goalcup-run rules. `--with` adds whole shipped
+th3-skills skills by name; `--no-comments-hook` adds the no-comments hook, which needs software-engineer.
+Install copies the skills into the home's skills/ folder, merges the kit's hooks into its settings.json and
+removes what an earlier kit left there; it never touches your own ~/.claude. The default home is the one goalcup setup creates for claude-code-cli.
 """
 import argparse
 import fnmatch
@@ -32,7 +34,11 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
 REPO = SKILL_DIR.parents[1].parent
-AGENT_KIT = REPO / "skills" / "shipped" / "agent-kit"
+SHIPPED = REPO / "skills" / "shipped"
+AGENT_KIT = SHIPPED / "agent-kit"
+NOT_EXTRA = {"agent-kit": "its cost and persist parts are in the kit already, without the yes / no offer",
+             "security-team": "it runs ARTEX, a second agent with its own model, and only a person may call it"}
+NO_COMMENTS = Path("software-engineer") / "scripts" / "no_comments.py"
 MARKER = ".goalcup-kit"
 MANIFEST = "MANIFEST.txt"
 PROMPT_LIMIT = 4000
@@ -99,12 +105,32 @@ def check_kit(kit):
     changed = [n for n in listed if n in found and sha256(found[n]) != listed[n]]
     problems = ([f"changed: {n}" for n in changed] + [f"missing: {n}" for n in listed if n not in found]
                 + [f"not in the manifest: {n}" for n in found if n not in listed])
-    return problems, "dirty: yes" in lines
+    return problems, "dirty: yes" in lines, "hooks: kit, no-comments" in lines
 
 
-def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SKILL_DIR):
+def extra_skills(names, shipped=SHIPPED, no_comments=False):
+    """The shipped skills to add, checked: each must exist, be callable by the agent and not clash with the kit."""
+    names = list(dict.fromkeys(names))
+    for name in names:
+        if name in NOT_EXTRA:
+            raise SystemExit(f"--with {name}: not added, {NOT_EXTRA[name]}")
+        if Path(name).name != name:
+            raise SystemExit(f"--with {name}: give a shipped skill's name, not a path")
+        page = shipped / name / "SKILL.md"
+        if not page.is_file():
+            raise SystemExit(f"--with {name}: no {page}")
+        if re.search(r"^disable-model-invocation:\s*true", page.read_text(encoding="utf-8"), re.M):
+            raise SystemExit(f"--with {name}: only a person may call it, and nobody types during a run")
+    if no_comments and "software-engineer" not in names:
+        raise SystemExit("--no-comments-hook needs --with software-engineer, which holds the hook's script")
+    return names
+
+
+def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SKILL_DIR, extras=(),
+          shipped=SHIPPED, no_comments=False):
     out = Path(out)
-    sources = [agent_kit / "cost", agent_kit / "persist", skill_dir / "kit"]
+    extras = extra_skills(extras, shipped, no_comments)
+    sources = [agent_kit / "cost", agent_kit / "persist", skill_dir / "kit", *(shipped / n for n in extras)]
     dirty = git("status", "--porcelain", "--", *map(str, sources))
     if dirty and not allow_dirty:
         raise SystemExit("uncommitted changes in the kit's sources; commit them so the disclosed copy matches "
@@ -120,6 +146,8 @@ def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SK
     shutil.copytree(agent_kit / "cost", skills / "agent-kit" / "cost", ignore=IGNORE)
     shutil.copytree(agent_kit / "persist", skills / "agent-kit" / "persist",
                     ignore=shutil.ignore_patterns("board", "__pycache__", "*.pyc", ".venv"))
+    for name in extras:
+        shutil.copytree(shipped / name, skills / name, ignore=IGNORE)
     guide = skills / "agent-kit" / "persist" / "SKILL.md"
     guide.write_text(without_board(guide.read_text(encoding="utf-8")), encoding="utf-8")
     for page in skills.rglob("*.md"):
@@ -128,17 +156,22 @@ def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SK
     files = sorted(p for p in skills.rglob("*") if p.is_file())
     lines = [f"source: https://github.com/th3r-dev/th3-skills/tree/{commit}",
              f"commit: {commit}", f"dirty: {'yes' if dirty else 'no'}",
-             f"built: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", ""]
+             f"built: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}",
+             f"with: {', '.join(extras) or 'none'}", f"hooks: {'kit, no-comments' if no_comments else 'kit'}", ""]
     lines += [f"{sha256(p)}  {p.relative_to(out).as_posix()}" for p in files]
     (out / MANIFEST).write_text("\n".join(lines) + "\n")  # NOSONAR
     return out, len(files), commit, bool(dirty)
 
 
-def hook_entries(config_dir):
+def hook_entries(config_dir, no_comments=False):
     skills = Path(config_dir) / "skills" / "agent-kit"
     persist = f'uv run --script "{skills / "persist" / "scripts" / "persist.py"}" hook'
     guard = f'uv run --script "{skills / "cost" / "scripts" / "agent_guard.py"}"'
-    return [("Stop", None, persist), ("PreToolUse", "AskUserQuestion", persist), ("PreToolUse", "Agent", guard)]
+    entries = [("Stop", None, persist), ("PreToolUse", "AskUserQuestion", persist), ("PreToolUse", "Agent", guard)]
+    if no_comments:
+        script = Path(config_dir) / "skills" / NO_COMMENTS
+        entries.append(("PostToolUse", "Write|Edit|MultiEdit", f'uv run --no-project python "{script}" --hook'))
+    return entries
 
 
 def merge_hooks(settings, entries):
@@ -155,6 +188,26 @@ def merge_hooks(settings, entries):
         groups.append(group)
         added += 1
     return added
+
+
+def drop_hooks(settings, commands):
+    """Remove hooks an earlier kit added and this one does not have."""
+    dropped = 0
+    for event, groups in list((settings.get("hooks") or {}).items()):
+        for group in groups:
+            kept = [h for h in group.get("hooks", []) if h.get("command") not in commands]
+            dropped += len(group.get("hooks", [])) - len(kept)
+            group["hooks"] = kept
+        settings["hooks"][event] = [g for g in groups if g["hooks"]]
+        if not settings["hooks"][event]:
+            del settings["hooks"][event]
+    return dropped
+
+
+def left_over(config_dir, names):
+    """Skills an earlier kit installed in this home that are not in this kit."""
+    skills = config_dir / "skills"
+    return sorted(p for p in skills.iterdir() if (p / MARKER).exists() and p.name not in names) if skills.is_dir() else []
 
 
 def audit_home(config_dir, ours):
@@ -206,7 +259,7 @@ def install(kit, config_dir, dry_run=False):
         raise SystemExit(f"{kit} has no {MANIFEST}; build it first with `kit.py build --out {kit}`")
     if not config_dir.is_dir():
         raise SystemExit(f"{config_dir} does not exist; run `goalcup setup --harness claude-code-cli` first")
-    problems, dirty = check_kit(kit)
+    problems, dirty, no_comments = check_kit(kit)
     if problems:
         raise SystemExit("the kit no longer matches its manifest; build it again:\n" + "\n".join(problems))
     names = sorted(p.name for p in (kit / "skills").iterdir() if p.is_dir())
@@ -216,17 +269,25 @@ def install(kit, config_dir, dry_run=False):
             raise SystemExit(f"{dest} exists and was not installed by this kit; move it away first")
     settings_path = config_dir / "settings.json"
     settings = read_settings(settings_path)
-    added = merge_hooks(settings, hook_entries(config_dir))
+    wanted = hook_entries(config_dir, no_comments)
+    dropped = drop_hooks(settings, {e[2] for e in hook_entries(config_dir, True)} - {e[2] for e in wanted})
+    added = merge_hooks(settings, wanted)
+    old = left_over(config_dir, names)
     actions = [f"copy skills/{n} -> {config_dir / 'skills' / n}" for n in names]
+    actions += [f"remove {p}, from an earlier kit" for p in old]
+    if dropped:
+        actions.append(f"remove {dropped} hook(s) of an earlier kit from {settings_path}")
     actions.append(f"merge {added} hook(s) into {settings_path}" if added else f"hooks already in {settings_path}")
     if not dry_run:
+        for path in old:
+            shutil.rmtree(path)
         for name in names:
             dest = config_dir / "skills" / name
             if dest.exists():
                 shutil.rmtree(dest)
             shutil.copytree(kit / "skills" / name, dest, ignore=IGNORE)
             shutil.copy2(kit / MANIFEST, dest / MARKER)
-        if added:
+        if added or dropped:
             if settings_path.exists():
                 shutil.copy2(settings_path, settings_path.with_name(f"settings.json.bak-{int(time.time())}"))
             settings_path.write_text(json.dumps(settings, indent=2) + "\n")
@@ -418,6 +479,52 @@ def selftest():
         _, errors, warnings = check_prompt(re.sub(r"<[^<>]+>", "filled", block))
         assert (errors, warnings) == ([], []), (errors, warnings)
 
+        shipped = tmp / "shipped"
+        (shipped / "plans").mkdir(parents=True)
+        (shipped / "plans" / "SKILL.md").write_text("---\nname: plans\n---\nsee [cost](../agent-kit/SKILL.md) and [x](../missing/SKILL.md)")
+        (shipped / "software-engineer" / "scripts").mkdir(parents=True)
+        (shipped / "software-engineer" / "SKILL.md").write_text("---\nname: software-engineer\n---\n")
+        (shipped / "software-engineer" / NO_COMMENTS.relative_to("software-engineer")).write_text("print()")
+        (shipped / "security-team").mkdir()
+        (shipped / "security-team" / "SKILL.md").write_text("---\nname: s\ndisable-model-invocation: true\n---\n")
+        (shipped / "locked").mkdir()
+        (shipped / "locked" / "SKILL.md").write_text("---\nname: l\ndisable-model-invocation: true\n---\n")
+        for bad in (["security-team"], ["agent-kit"], ["locked"], ["nope"], ["../shipped/plans"]):
+            try:
+                extra_skills(bad, shipped)
+                raise AssertionError(f"accepted {bad}")
+            except SystemExit:
+                pass
+        try:
+            extra_skills(["plans"], shipped, no_comments=True)
+            raise AssertionError("no-comments hook without software-engineer")
+        except SystemExit:
+            pass
+        wide, _, _, _ = build(tmp / "wide", allow_dirty=True, agent_kit=fake_kit, shipped=shipped,
+                              extras=["plans", "software-engineer", "plans"], no_comments=True)
+        wide_manifest = (wide / MANIFEST).read_text()
+        assert "with: plans, software-engineer" in wide_manifest and "hooks: kit, no-comments" in wide_manifest
+        plans_page = (wide / "skills" / "plans" / "SKILL.md").read_text()
+        assert "](../agent-kit/SKILL.md)" in plans_page and "../missing" not in plans_page
+        wide_home = tmp / "wide-home"
+        wide_home.mkdir()
+        install(wide, wide_home)
+        post = read_json(wide_home / "settings.json")["hooks"]["PostToolUse"]
+        assert len(post) == 1 and "no_comments.py" in post[0]["hooks"][0]["command"]
+        assert (wide_home / "skills" / "software-engineer" / NO_COMMENTS.relative_to("software-engineer")).exists()
+
+        (wide_home / "skills" / "mine").mkdir()
+        before = read_json(wide_home / "settings.json")
+        before["hooks"]["PostToolUse"].append({"hooks": [{"type": "command", "command": "mine"}]})
+        (wide_home / "settings.json").write_text(json.dumps(before))
+        install(out, wide_home, dry_run=True)
+        assert (wide_home / "skills" / "plans").exists() and read_json(wide_home / "settings.json") == before
+        install(out, wide_home)
+        assert {p.name for p in (wide_home / "skills").iterdir()} == {"agent-kit", "goalcup-run", "mine"}
+        after = read_json(wide_home / "settings.json")["hooks"]
+        assert [h["command"] for g in after["PostToolUse"] for h in g["hooks"]] == ["mine"]
+        assert len(after["Stop"]) == 1 and len(after["PreToolUse"]) == 2
+
         real, _, _, _ = build(tmp / "real", allow_dirty=True)
         text = (real / "skills" / "agent-kit" / "persist" / "SKILL.md").read_text(encoding="utf-8")
         assert "podman" not in text and "Paperclip" not in text and "[`../cost`](../cost/SKILL.md)" in text
@@ -436,6 +543,8 @@ def main(argv=None):
     b.add_argument("--out", required=True)
     b.add_argument("--allow-dirty", action="store_true")
     b.add_argument("--force", action="store_true")
+    b.add_argument("--with", dest="extras", action="append", default=[], metavar="SKILL")
+    b.add_argument("--no-comments-hook", action="store_true")
     i = sub.add_parser("install")
     i.add_argument("--kit", required=True)
     i.add_argument("--config-dir", default=None)
@@ -448,7 +557,8 @@ def main(argv=None):
     if args.selftest:
         return selftest()
     if args.cmd == "build":
-        out, count, commit, dirty = build(args.out, args.allow_dirty, args.force)
+        out, count, commit, dirty = build(args.out, args.allow_dirty, args.force, extras=args.extras,
+                                          no_comments=args.no_comments_hook)
         print(f"built {out}: {count} files from th3-skills {commit[:12]}{' (dirty: practice only)' if dirty else ''}")
         print(f"disclose with the run: {out / MANIFEST}")
         return 0

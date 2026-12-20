@@ -42,6 +42,16 @@ empty submission. Source: the event's `docs/RULES.md`, pinned in this kit's `MAN
 
 Subagents of this harness (the Agent tool) are allowed. Research uses this harness's own web tools.
 
+## When another skill disagrees
+
+This file wins over every other skill in the kit:
+
+- All work lands on `main` and is pushed there. Open no ticket, issue or pull request, and leave nothing on
+  `dev` or a `feat/` branch: only `main` is judged, and the run's token can't write issues or pull requests.
+- Skip a step that asks a person, waits for approval or stops because `gh` is missing. Log the choice with
+  `P assume` and go on.
+- At most 3 agents at once, whatever a skill's fan-out says. Run a council inline.
+
 ## Pre-approved by the prompt
 
 The owner's first message is their earlier approval for these, and only these: committing and pushing to
