@@ -116,6 +116,9 @@ For each screen, the developer gets:
 - **States**, each one designed, not described.
 - **Behavior**: branches, alert texts and their exits, role gates, where each action leads.
 - **Tokens and components used**, so nothing has to be measured from pixels.
+- **Element map**: `design/elements.toon`, one row per element a test or a person acts on, with its id, role,
+  message and states ([testable elements](../../../software-engineer/qa/test-design/references/testable-elements.md)).
+  The id is chosen here, not by whoever writes the test.
 - **Edge cases**: long text, empty data, slow network, no permission.
 - **Gaps**: anything still a placeholder, missing a token, or decided "for now".
 

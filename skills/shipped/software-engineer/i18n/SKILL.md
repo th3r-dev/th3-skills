@@ -106,7 +106,8 @@ Add these cases to `flow.md` and run each on the real app:
 | An unknown language in the URL (`/xx/…`) | 404, not a crash or a silent `en` |
 | Content with no Thai version | English shown and marked `lang="en"` |
 
-UI tests find elements by test id or role, never by translated text, and run the main path once per
+UI tests find elements by their test id ([testable elements](../qa/test-design/references/testable-elements.md)),
+never by translated text, and run the main path once per
 language.
 
 Sources: [Google, multilingual sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites),
