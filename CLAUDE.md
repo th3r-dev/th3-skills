@@ -58,7 +58,7 @@ English unless the user asks for Thai. The plugin's SessionStart hook prints the
 
 ## Skill conventions
 
-- SKILL.md frontmatter is `name` and `description` only, plus `disable-model-invocation: true` on a skill that must run only when the user calls it (security-team). Descriptions are trigger-heavy ("Use WHENEVER ..."). Sub-skills are prefixed (`qa-excel-import`).
+- SKILL.md frontmatter is `name` and `description` only, plus `disable-model-invocation: true` on a skill that must run only when the user calls it (security-team, goalcup). Descriptions are trigger-heavy ("Use WHENEVER ..."). Sub-skills are prefixed (`qa-excel-import`).
 - Scripts are stdlib-only Python unless the skill's CI already pins a dependency. Give them `--dry-run` / `--selftest` / `--help` where they change state or are testable.
 - devops and qa were generalised from a client project: no real hosts, IPs, company names or client data in any skill.
 - Mock/sample data uses the thai-mock-naming markers (ทดสอบ นามสมมุติ), never real-looking common Thai names. The linter is `skills/shipped/global-rules/thai-mock-naming/scripts/check_mock_names.py`; a PostToolUse hook runs it on edited files. Files that must contain the blocklist go in that skill's `.mocknamesignore`.
