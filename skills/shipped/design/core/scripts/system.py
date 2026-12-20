@@ -5,7 +5,7 @@
 """Check a frozen design system (design/system.toon) and that the code keeps to it.
 
   uv run --script system.py <system.toon> [<source folder or file> ...] [--used <earlier system.toon>]
-  uv run --script system.py <system.toon> --pick        draw the subject the page is built on
+  uv run --script system.py <system.toon> --pick        draw the subject, the first screen and the main list
   uv run --script system.py <system.toon> --search      only the search, before anything is built
   uv run --script system.py --selftest
 
@@ -14,7 +14,8 @@ Findings, one per line, exit 1 on any:
   no-ref        a token or component cites no known reference, or a reference has no address
   no-motion     no motion row for load, hover, go or reduced (kind: tool needs no load), or one cites no known reference
   no-ban        no category, or no banned row for look, emblem, structure or motion with another answer
-  own-pick      under ten subjects of ten kinds, or picked: is missing or one of the first four
+  own-pick      under ten subjects of ten kinds, over two from the trade's own work after the first four, or picked:, first: or
+                list: isn't one that --pick can draw
   usual-search  no search listed, or a gallery was searched with the category's own words
   usual-refs    more than one reference is a peer (a site of the same category), or under half come from the subject
   used-refs     more than a third of the addresses were already used by the --used system
@@ -46,7 +47,16 @@ MOMENTS = ("load", "hover", "go", "reduced")
 REPEATED = 1 / 3
 LAYERS = ("look", "emblem", "structure", "motion")
 PEERS = 1
-SUBJECTS, OBVIOUS = 10, 4
+SUBJECTS, OBVIOUS, WORKSHOP = 10, 4, 2
+WORK = frozenset(("tool", "machine", "material", "waste", "paper"))
+FORMS = {
+    "first": ("the subject fills the screen and the words sit small at one edge", "the main list is the first screen", "two halves that answer each other",
+              "one very large word with the subject inside or behind it", "a place seen from above with things to press on it",
+              "a strip that runs sideways past the edge", "the subject runs down the whole page and the sections hang on it"),
+    "list": ("each item sits at its place on the picture", "one item at a time, filling the width", "items side by side on one scale",
+             "pictures of unequal size, the size meaning something", "an index whose hovered or pressed name changes one large picture",
+             "sheets that overlap and come forward", "a row that runs sideways"),
+}
 
 
 def parse(text):
@@ -125,11 +135,20 @@ def check_subjects(rows):
     kinds = {row["kind"] for row in rows}
     if len(kinds) < SUBJECTS:
         yield "own-pick", f"{len(kinds)} kinds of subject listed, needs {SUBJECTS}"
+    work = [row["thing"] for row in rows[OBVIOUS:] if row["kind"] in WORK]
+    if len(work) > WORKSHOP:
+        yield "own-pick", f"{len(work)} of the trade's own work after the first {OBVIOUS}, at most {WORKSHOP}: {', '.join(work)}"
 
 
 def check_picked(picked, rows):
     if picked not in [row["thing"] for row in rows[OBVIOUS:]]:
         yield "own-pick", f"picked: {picked or 'nothing'} is not a subject after the first {OBVIOUS}"
+
+
+def check_forms(meta):
+    for part, forms in FORMS.items():
+        if meta.get(part) not in forms:
+            yield "own-pick", f"{part}: {meta.get(part) or 'nothing'} is not a drawn form"
 
 
 def check_searches(words, rows):
@@ -165,7 +184,7 @@ def check_search(meta, tables):
         return []
     words = category_words(meta)
     subjects = tables.get("subjects", [])
-    return [*check_banned(words, tables.get("banned", [])), *check_subjects(subjects), *check_picked(meta.get("picked"), subjects),
+    return [*check_banned(words, tables.get("banned", [])), *check_subjects(subjects), *check_picked(meta.get("picked"), subjects), *check_forms(meta),
             *check_searches(words, tables.get("searches", [])),
             *check_origins(words, tables.get("refs", []))]
 
@@ -260,7 +279,10 @@ def run_pick(system):
     found = list(check_subjects(rows))
     if found:
         return report(found, "no draw")
-    print(f"picked: {random.SystemRandom().choice(rows[OBVIOUS:])['thing']}")
+    draw = random.SystemRandom().choice
+    print(f"picked: {draw(rows[OBVIOUS:])['thing']}")
+    for part, forms in FORMS.items():
+        print(f"{part}: {draw(forms)}")
     return 0
 
 
@@ -296,8 +318,9 @@ def selftest():
         assert set(kinds) == {"no-approval", "no-ref", "low-contrast", "ref-changed", "no-motion"} and kinds.count("no-ref") == 6, kinds
         assert len(list(check_motion([], {}, "tool"))) == 3 and list(check_motion([{"when": "go", "ref": "X"}], {}, None))[-1][1] == "go cites X"
         assert [k for k, _ in check_used(tables, tables)] == ["used-refs"] and not list(check_used(tables, {}))
-        assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["own-pick"] * 2 + ["usual-search", "usual-refs"]
-        shop = {"category": "bike, cycle", "picked": tables["subjects"][4]["thing"]}
+        assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["own-pick"] * 4 + ["usual-search", "usual-refs"]
+        shop = {"category": "bike, cycle", "picked": tables["subjects"][4]["thing"], **{part: forms[0] for part, forms in FORMS.items()}}
+        assert list(check_subjects([{"kind": k, "thing": k} for k in ("a", "b", "c", "d", "tool", "paper", "waste", "e", "f", "g")]))[0][1].startswith("3 of")
         assert len(list(check_picked(tables["subjects"][3]["thing"], tables["subjects"]))) == 1 and len(list(check_subjects(tables["subjects"][1:]))) == 1
         sites = [{"id": i, "url": u, "from": f} for i, u, f in (("R1", "https://www.bestbikes.com/x", "gallery"), ("R2", "https://a.org", "peer"), ("R3", "https://b.org", "subject"))]
         usual = {"banned": tables["banned"], "subjects": tables["subjects"], "searches": [{"words": "Bike shop", "where": "gallery"}, {"words": "bike frame jig", "where": "web"}], "refs": sites}

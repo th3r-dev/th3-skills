@@ -53,14 +53,16 @@ subjects[10]{kind,thing,fact}:
   machine,the bus destination roll,one project is a bus map
   place,the ferry pier,one project is a ferry board
   routine,reading the tide before leaving,one project is a tide table
-  material,enamel sign paint,the signs in the projects are painted
+  weather,the monsoon flood line,the tide table is read most then
   sound,the ticket punch,the bus map replaced paper tickets
   person,the pier master calling names,the board took over that job
 picked: the bus destination roll
+first: the main list is the first screen
+list: a row that runs sideways
 banned[4]{layer,usual,instead,ref}:
   look,white page with large photographs,flat colour plates on yellow,user
   emblem,a laptop or a pencil,the sign and the boat from the projects themselves,R2
-  structure,"headline, card grid, about, contact",one roll of work with the contact inside it,R2
+  structure,"headline, card grid, about, contact",one roll of work that runs sideways with the contact at its end,R2
   motion,cards fade in on scroll,pictures wind past and stop,R2
 searches[2]{words,where,kept}:
   destination roller blind mechanism,web,R2
