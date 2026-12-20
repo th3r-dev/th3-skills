@@ -81,6 +81,7 @@ Nothing waits forever, and nobody polls. A running task with no update for 20 mi
 
 A brief for a slow step says to write a note before it starts. A shell command gets a timeout; a wait is one
 background command that ends by itself on success **and** on failure, never a loop that can only succeed.
+Wait on a process by its id (`kill -0 <pid>`): `pgrep -f <text>` matches the waiting shell itself and never ends.
 
 ## Short commands
 
