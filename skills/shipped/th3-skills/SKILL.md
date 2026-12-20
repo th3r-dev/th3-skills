@@ -42,7 +42,7 @@ uv run --no-project python scripts/onboard.py
 | Pricing, a marketplace listing, a blog post or its cover | [`marketing`](../marketing/SKILL.md) |
 | Document or report something, a house-style PDF/DOCX, PDF page ops | [`documentation`](../documentation/SKILL.md) |
 | The release report for the PM / BA / QA | [`software-engineer`](../software-engineer/SKILL.md) |
-| Spawning agents, picking a model, prompt caching, an agent team, project RAG | [`agent-kit`](../agent-kit/SKILL.md) |
+| Spawning agents, picking a model, prompt caching, an agent team, project RAG, persistent mode ("don't ask me, keep going until it's done") | [`agent-kit`](../agent-kit/SKILL.md) |
 | A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
 | Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
