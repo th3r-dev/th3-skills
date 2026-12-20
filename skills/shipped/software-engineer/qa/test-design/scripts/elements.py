@@ -41,7 +41,7 @@ paragraph progressbar radio radiogroup region row rowgroup rowheader scrollbar s
 status switch tab table tablist tabpanel term textbox timer toolbar tooltip tree treegrid treeitem""".split())
 SOURCES = frozenset((".html", ".htm", ".js", ".jsx", ".mjs", ".ts", ".tsx", ".vue", ".svelte", ".astro", ".php", ".erb", ".j2", ".py"))
 SKIP_DIRS = frozenset(("node_modules", "dist", "build", "coverage", "tests", "test", "__tests__", "e2e"))
-TEST_FILE = re.compile(r"(^test_|[._-](test|spec)\.)")
+TEST_FILE = re.compile(r"(?:^test_)|(?:[._-](?:test|spec)\.)")
 
 
 def check_map(text):
@@ -110,9 +110,9 @@ def compare(ids, attribute, files):
 def inside_cwd(path):
     base, full = Path.cwd().resolve(), Path(path).resolve()
     if full != base and base not in full.parents:
-        raise SystemExit(f"{path}: outside the current folder ({base})")
+        raise ValueError(f"{path}: outside the current folder ({base})")
     if not full.exists():
-        raise SystemExit(f"{path}: not found")
+        raise ValueError(f"{path}: not found")
     return full
 
 
@@ -155,7 +155,7 @@ def selftest():
     assert check_map(example)[2] == [], check_map(example)[2]
     try:
         inside_cwd("/etc/hosts")
-    except SystemExit:
+    except ValueError:
         print("selftest ok")
         return 0
     raise AssertionError("a path outside the current folder must be refused")
@@ -171,7 +171,11 @@ def main():
         return selftest()
     if not args.map:
         parser.error("give the element map, or --selftest")
-    return run(inside_cwd(args.map), [inside_cwd(s) for s in args.sources])
+    try:
+        paths = [inside_cwd(p) for p in (args.map, *args.sources)]
+    except ValueError as problem:
+        parser.error(str(problem))
+    return run(paths[0], paths[1:])
 
 
 if __name__ == "__main__":
