@@ -319,7 +319,7 @@ def selftest():
         assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["own-pick"] * 3 + ["usual-search", "usual-refs"]
         assert check_draw({"picked": "user", "approved": "user 2026-12-20, A"}, []) == [] and len(check_draw({"picked": "user", "approved": "assumed"}, [])) == 3
         shop = {"category": "bike, cycle", "picked": tables["subjects"][4]["thing"], "first": FIRST[0]}
-        assert list(check_subjects([{"kind": k, "thing": k} for k in ("a", "b", "c", "d", "tool", "paper", "waste", "e", "f", "g")]))[0][1].startswith("3 of")
+        assert next(check_subjects([{"kind": k, "thing": k} for k in ("a", "b", "c", "d", "tool", "paper", "waste", "e", "f", "g")]))[1].startswith("3 of")
         assert len(list(check_picked(tables["subjects"][3]["thing"], tables["subjects"]))) == 1 and len(list(check_subjects(tables["subjects"][1:]))) == 1
         sites = [{"id": i, "url": u, "from": f} for i, u, f in (("R1", "https://www.bestbikes.com/x", "gallery"), ("R2", "https://a.org", "peer"), ("R3", "https://b.org", "subject"))]
         usual = {"banned": tables["banned"], "subjects": tables["subjects"], "searches": [{"words": "Bike shop", "where": "gallery"}, {"words": "bike frame jig", "where": "web"}], "refs": sites}
