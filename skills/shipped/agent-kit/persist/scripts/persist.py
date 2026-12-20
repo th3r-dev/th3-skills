@@ -11,8 +11,10 @@
   persist.py task note ID "<text>"
   persist.py task finish ID --note "<result>"
   persist.py task drop ID --note "<why>"
+  persist.py task retry ID --note "<why>"         # its agent was stopped: ready for another one
   persist.py summary [--every MIN]                # what happened in the last MIN minutes, posted to the board
-  persist.py watch [--every MIN]                  # a summary every MIN minutes until the goal closes
+  persist.py watch [--every MIN] [--stuck MIN]    # a summary every MIN minutes until the goal closes;
+                                                  # exits 3 when a running task has been quiet for --stuck
   persist.py assume "<choice>" --why "<reason>"   # a decision made instead of a question
   persist.py owner "<item>"                       # a step only the owner may take
   persist.py wait                                 # the next turn end waits on a background command
@@ -58,6 +60,7 @@ MAX_ROUNDS = 30
 CHECK_TIMEOUT = 1800
 TAIL = 1500
 EVERY = 15
+STUCK = 20
 IDLE_LIMIT = 6 * 3600
 LOCK_WAIT = 10
 BOARD_TIMEOUT = 5
@@ -142,6 +145,11 @@ def find_task(state, task_id):
 def is_ready(state, task):
     waits = [find_task(state, i) for i in task["after"]]
     return task["status"] == "todo" and all(w["status"] not in OPEN_TASKS for w in waits)
+
+
+def stuck_tasks(state, minutes):
+    limit = time.time() - minutes * 60
+    return [t for t in state["tasks"] if t["status"] == "running" and t["updated"] < limit]
 
 
 def log(state, text):
@@ -232,7 +240,7 @@ def board_request(state, op):
         return None
     if op["kind"] == "note":
         return "POST", f"issues/{issue}/comments", {"body": op["text"]}
-    status = {"claim": "in_progress", "finish": "done", "drop": "cancelled"}[op["kind"]]
+    status = {"claim": "in_progress", "finish": "done", "drop": "cancelled", "retry": "todo"}[op["kind"]]
     return "PATCH", f"issues/{issue}", {"status": status, "comment": op["text"]}
 
 
@@ -296,12 +304,14 @@ def change_task(state, args):
         task.update(status="running", by=args.by)
         log(state, f"#{task['id']} started: {task['title']}" + (f" ({args.by})" if args.by else ""))
         queue(state, "claim", task["id"], f"Started by {args.by or 'the lead'}")
+    elif args.action == "retry" and task["status"] != "running":
+        return f"task {args.id} is {task['status']}, not running"
     elif task["status"] not in OPEN_TASKS:
         return f"task {args.id} is already {task['status']}"
     else:
-        word = {"note": "update", "finish": "finished", "drop": "dropped"}[args.action]
+        word = {"note": "update", "finish": "finished", "drop": "dropped", "retry": "restarted"}[args.action]
         if args.action != "note":
-            task["status"] = word
+            task["status"] = "todo" if args.action == "retry" else word
         log(state, f"#{task['id']} {word}: {task['title']}: {args.note}")
         queue(state, args.action, task["id"], args.note)
     task["updated"] = time.time()
@@ -320,21 +330,33 @@ def post_summary(path, every):
     sync(path)
 
 
-def watch(path, every):
+def watch(path, every, stuck=STUCK):
+    """Returns the exit code. Ending is the alarm: a background command that exits wakes the session."""
     while True:
         deadline = time.time() + every * 60
         while time.time() < deadline:
-            if not is_open(load(path)):
-                return sync(path, BOARD_CLOSING_BUDGET)
+            state = load(path)
+            if not is_open(state):
+                sync(path, BOARD_CLOSING_BUDGET)
+                return 0
+            quiet = stuck_tasks(state, stuck)
+            if quiet:
+                post_summary(path, every)
+                for t in quiet:
+                    print(f"STUCK #{t['id']} {t['title']} ({t['by'] or 'lead'}): no update for "
+                          f"{ago(time.time() - t['updated'])}. Stop its agent, then "
+                          f"`persist.py task retry {t['id']} --note \"<why>\"` and start watch again.")
+                return 3
             time.sleep(min(5, max(0.01, deadline - time.time())))
         state = load(path)
         if not is_open(state):
-            return sync(path, BOARD_CLOSING_BUDGET)
+            sync(path, BOARD_CLOSING_BUDGET)
+            return 0
         last = max([state["started"], *(e["at"] for e in state["log"])])
         post_summary(path, every)
         if time.time() - last > IDLE_LIMIT:
             print(f"no updates for {ago(IDLE_LIMIT)}, so the summaries stop here")
-            return
+            return 0
 
 
 def report(state):
@@ -548,6 +570,9 @@ def selftest():
         for thread in threads:
             thread.join()
         assert sum(e["text"].startswith("note ") for e in load(state_path("a"))["log"]) == 40
+        assert cli("task", "retry", "2", "--note", "x") == 1 and cli("task", "start", "2") == 0
+        assert cli("watch", "--stuck", "0") == 3
+        assert cli("task", "retry", "2", "--note", "agent hung") == 0 and "#2 ready" in tell(["status"])
         assert cli("task", "drop", "2", "--note", "not needed") == 0 and cli("done") == 0
         with contextlib.redirect_stdout(io.StringIO()):
             watch(state_path("a"), 1)
@@ -584,7 +609,7 @@ def parse(argv):
     add = task.add_parser("add")
     add.add_argument("title")
     add.add_argument("--after", type=int, action="append", default=[])
-    for name in ("start", "note", "finish", "drop"):
+    for name in ("start", "note", "finish", "drop", "retry"):
         t = task.add_parser(name)
         t.add_argument("id", type=int)
         if name == "start":
@@ -592,7 +617,10 @@ def parse(argv):
         else:
             t.add_argument("note" if name == "note" else "--note", **({} if name == "note" else {"required": True}))
     for name in ("summary", "watch"):
-        sub.add_parser(name).add_argument("--every", type=float, default=EVERY)
+        s = sub.add_parser(name)
+        s.add_argument("--every", type=float, default=EVERY)
+        if name == "watch":
+            s.add_argument("--stuck", type=float, default=STUCK)
     sub.add_parser("owner").add_argument("item")
     sub.add_parser("stop").add_argument("why")
     for name in ("status", "wait", "done", "hook"):
@@ -628,8 +656,10 @@ def command(args, path):
     if args.cmd == "status":
         print(report(state))
         return 0
-    if args.cmd in ("summary", "watch"):
-        (post_summary if args.cmd == "summary" else watch)(path, args.every)
+    if args.cmd == "watch":
+        return watch(path, args.every, args.stuck)
+    if args.cmd == "summary":
+        post_summary(path, args.every)
         return 0
     if args.cmd == "start" and state and state.get("outbox"):
         sync(path, BOARD_CLOSING_BUDGET)

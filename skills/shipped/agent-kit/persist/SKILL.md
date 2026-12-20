@@ -1,6 +1,6 @@
 ---
 name: agent-kit-persist
-description: Persistent mode, for a goal the user wants finished without being asked anything. The session sets checks that prove the goal, runs every independent piece of work in parallel, sends an unsure point to a research agent instead of the user, takes the best practice, logs the assumption, and goes on until the checks pass. Progress shows on a Paperclip board in a container, with a summary every few minutes for the person watching. Ships `persist.py` and a hook that keeps the session from stopping early or asking a question. Use WHENEVER the user says "persistent mode", "don't ask me", "no questions", "keep going until it's done", "run until the goal is complete", "work on it overnight", "just use best practice", "ทำจนเสร็จ", "ไม่ต้องถาม", "ทำต่อจนกว่าจะเสร็จ", "โหมดไม่ถาม".
+description: Persistent mode, for a goal the user wants finished without being asked anything. The session sets checks that prove the goal, runs every independent piece of work in parallel, sends an unsure point to a research agent instead of the user, takes the best practice, logs the assumption, and goes on until the checks pass. Progress shows on a Paperclip board in a container, with a summary every few minutes for the person watching. Ships `persist.py` and a hook that keeps the session from stopping early or asking a question. Use WHENEVER the user says "persistent mode", "don't ask me", "no questions", "keep going until it's done", "run until the goal is complete", "work on it overnight", "just use best practice", "swarm it", "cook", "ทำจนเสร็จ", "ไม่ต้องถาม", "ทำต่อจนกว่าจะเสร็จ", "โหมดไม่ถาม".
 ---
 
 # Persistent mode
@@ -53,7 +53,41 @@ Never ask the user. Take the first step that settles it:
 Research ends after two passes on one question. Then take the option that is easiest to undo. Log each
 decision with `P assume "<choice>" --why "<reason>"`, so the user can overturn it later.
 
-**Stuck:** the same check failing twice for the same reason means the approach is wrong. Give a fresh agent
+## Stuck agents and shells
+
+Nothing waits forever, and nobody polls. A running task with no update for 20 minutes (`--stuck`) makes
+`P watch` print `STUCK #<id>` and exit, which wakes the session. Then:
+
+1. Look once at the agent's or command's last output. If it is working, `P task note <id> "<what it is doing>"`
+   resets the clock.
+2. Otherwise stop it, by its own task id and only if this session started it (Claude Code: `TaskStop`).
+   Keep what it left: commit or note any usable files.
+3. `P task retry <id> --note "<why it hung>"`, and give the task to a fresh agent whose brief says what hung.
+   A second hang: split the task or do it inline. A third: `P task drop` with the reason.
+4. Start `P watch` again.
+
+A brief for a slow step says to write a note before it starts. A shell command gets a timeout; a wait is one
+background command that ends by itself on success **and** on failure, never a loop that can only succeed.
+
+## Short commands
+
+| The user says | Do |
+|---|---|
+| "swarm", "swarm it" | split the current work into independent pieces, one owner per file, and start them together |
+| "swarm harder" | add an agent only for a piece nobody owns, or a second look at a failing case |
+| "swarm less", "save tokens", a usage limit | stop duplicate work and continue with one agent at most |
+| "cook" | build it now, with routine details taken from the project |
+| "giga cook" | build it, then try the cases most likely to break it and fix them |
+| "I overcooked", "forget that" | drop only the part they walked back, and tell every agent working on it |
+
+With nothing named, the command applies to the last unfinished request. A model the user names is used or
+reported as unavailable, never swapped silently. Updates are short and carry proof: a result, not a plan.
+
+**Lowest cost wins by default.** Work inline unless pieces are truly independent and each is worth an agent;
+then at most 3 at once, on the cheapest tier that can finish, each brief only the files and facts it needs.
+One reviewer at the end, not one per piece. "Swarm" raises how much runs at once, not the tier or the size of a brief.
+
+**Failing again:** the same check failing twice for the same reason means the approach is wrong. Give a fresh agent
 the failure and what was tried, without your theory, one tier up. A third failure: log it, and
 move to the other pieces.
 
