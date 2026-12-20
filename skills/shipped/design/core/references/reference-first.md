@@ -14,9 +14,27 @@ product's system leaves open (see the order of authority in [SKILL.md](../SKILL.
 - Mix whole pages (layout, rhythm) with crops of single parts (a nav, a pricing table, a form).
 - Match the kind of work ([taste.md](taste.md#1-classify-the-work-first)): an admin tool takes
   references from good tools, not from award-winning landing pages.
-- For motion, take screen recordings, not descriptions.
+- At least two of them for **how it moves**, filmed, never judged from a still:
+  `uv run --script scripts/motion.py --out <dir> <url> …` films load, hover and scroll and presses nothing.
 
-Number them in the work folder: `refs/R01.png`, `R02` … for stills, `refs/V01.webm` … for video.
+Number them in the work folder: `refs/R01.png`, `R02` … for stills, `refs/V01-load.png` … for film strips.
+
+## Search away from the default
+
+A search made of the obvious words returns the obvious sites, and the build copies the average. So
+[off-default.md](off-default.md) comes **before** the search, not after it:
+
+1. **Name the default and ban it**: the look, the move, and the sites that come to mind first. For a portfolio:
+   a card grid, cards that fly or fade in, the gallery site of the month. They may sit on the board once, labelled "usual".
+2. **Roll a start** with `scripts/seed.py visual` and keep the axis that fits a fact about this product, with the reason.
+3. **Search the subject, not the category.** List the real things the product is about and ask how each one looks and
+   moves. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys of a
+   tide machine. Not "portfolio animation". At least half the references come from outside web galleries.
+4. **Start again for every project and every new round.** References from an earlier build are used up: an address counts again
+   only if the user names it. `system.py --used <earlier system.toon>` fails a list that repeats more than a third
+   (copy the earlier file into the project folder first; it reads nothing outside).
+5. Write one line per search: the words, why, what was kept. An approved design doesn't end the research: whatever it leaves
+   open (motion, pictures, an empty state) still gets its own.
 
 ## Sources
 
