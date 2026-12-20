@@ -26,7 +26,10 @@ import tempfile
 from pathlib import Path
 
 HEADER = re.compile(r"^(\w+)\[(\d+)\]\{([^}]+)\}:\s*$")
-COLOUR = re.compile(r"(?<![\w&/-])(?<!href=[\"'])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b(?![\w-])|\b(?:rgb|hsl)a?\(\s*\d[^)]*\)")
+HEX = re.compile(r"""(?<![\w&/-])(?<!href=["'])#([0-9a-fA-F]{3,8})\b(?!-)""")
+FUNCTION = re.compile(r"\b(?:rgb|hsl)a?\(\s*\d[^)]*\)")
+PLAIN_HEX = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})")
+APPROVED = re.compile(r"user \d{4}-\d\d-\d\d\W+\w|assumed")
 STYLED = frozenset((".css", ".scss", ".html", ".jsx", ".tsx", ".vue", ".svelte", ".astro"))
 SKIP = frozenset(("node_modules", "dist", "build", "refs", "tests", "e2e"))
 OWNERS = frozenset(("user", "product"))
@@ -62,32 +65,41 @@ def contrast(one, two):
     return (light + 0.05) / (dark + 0.05)
 
 
-def check_system(meta, tables, folder):
-    found = []
-    if not re.match(r"(user \d{4}-\d\d-\d\d\b.*\w|assumed)", meta.get("approved", "")):
-        found.append(("no-approval", "write who picked the direction, when and which"))
-    refs = {row["id"]: row for row in tables.get("refs", [])}
+def check_refs(refs, folder):
     for name, row in refs.items():
         if name not in OWNERS and not row["url"].startswith("http"):
-            found.append(("no-ref", f"{name} has no address"))
+            yield "no-ref", f"{name} has no address"
         picture = folder / "refs" / f"{name}.png"
         if row.get("sha256") and picture.is_file() and hashlib.sha256(picture.read_bytes()).hexdigest() != row["sha256"]:
-            found.append(("ref-changed", name))
+            yield "ref-changed", name
+
+
+def check_citations(tables, refs):
     for kind in ("tokens", "components"):
-        if not tables.get(kind):
-            found.append(("no-ref", f"no {kind} listed"))
-        for row in tables.get(kind, []):
+        rows = tables.get(kind, [])
+        if not rows:
+            yield "no-ref", f"no {kind} listed"
+        for row in rows:
             if row["ref"] not in refs:
-                found.append(("no-ref", f"{row['name']} cites {row['ref'] or 'nothing'}"))
-    tokens = {row["name"]: row["value"] for row in tables.get("tokens", [])}
-    for row in tables.get("pairs", []):
+                yield "no-ref", f"{row['name']} cites {row['ref'] or 'nothing'}"
+
+
+def check_pairs(pairs, tokens):
+    if not pairs:
+        yield "low-contrast", "no pairs listed"
+    for row in pairs:
         text, ground = tokens.get(row["text"], ""), tokens.get(row["ground"], "")
-        if not (re.fullmatch(r"#(\w{3}|\w{6})", text) and re.fullmatch(r"#(\w{3}|\w{6})", ground)):
-            found.append(("low-contrast", f"{row['text']} on {row['ground']}: not two hex tokens"))
+        if not (PLAIN_HEX.fullmatch(text) and PLAIN_HEX.fullmatch(ground)):
+            yield "low-contrast", f"{row['text']} on {row['ground']}: not two hex tokens"
         elif contrast(text, ground) < float(row["min"]):
-            found.append(("low-contrast", f"{row['text']} on {row['ground']}: {contrast(text, ground):.2f}, needs {row['min']}"))
-    if not tables.get("pairs"):
-        found.append(("low-contrast", "no pairs listed"))
+            yield "low-contrast", f"{row['text']} on {row['ground']}: {contrast(text, ground):.2f}, needs {row['min']}"
+
+
+def check_system(meta, tables, folder):
+    refs = {row["id"]: row for row in tables.get("refs", [])}
+    tokens = {row["name"]: row["value"] for row in tables.get("tokens", [])}
+    found = [] if APPROVED.match(meta.get("approved", "")) else [("no-approval", "write who picked the direction, when and which")]
+    found += [*check_refs(refs, folder), *check_citations(tables, refs), *check_pairs(tables.get("pairs", []), tokens)]
     return tokens, found
 
 
@@ -111,12 +123,17 @@ def styled_files(paths):
             yield from (Path(folder) / n for n in sorted(names) if Path(n).suffix in STYLED)
 
 
+def colours_in(line):
+    digits = {m[1] for m in HEX.finditer(line) if len(m[1]) in (3, 4, 6, 8)}
+    return sorted({f"#{d}" for d in digits} | set(FUNCTION.findall(line)))
+
+
 def raw_colours(paths, token_file):
     for path in styled_files(paths):
         if path == token_file:
             continue
         for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            for colour in sorted(set(COLOUR.findall(line))):
+            for colour in colours_in(line):
                 yield "raw-colour", f"{path.name}:{number} {colour}"
 
 

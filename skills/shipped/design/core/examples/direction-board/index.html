@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>swingle-board: pick a direction</title>
 <style>
-@font-face{font-family:Anuphan;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5.3.1/files/anuphan-latin-wght-normal.woff2);font-weight:100 700;unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:Anuphan;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5.3.1/files/anuphan-thai-wght-normal.woff2);font-weight:100 700;unicode-range:U+E01-E5B}
-@font-face{font-family:NST;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-thai@5.3.1/files/noto-serif-thai-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:NST;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-thai@5.3.1/files/noto-serif-thai-thai-wght-normal.woff2);font-weight:100 900;unicode-range:U+E01-E5B}
-@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-latin-500-normal.woff2);font-weight:500;unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-thai-500-normal.woff2);font-weight:500;unicode-range:U+E01-E5B}
-@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-latin-700-normal.woff2);font-weight:700;unicode-range:U+0-FF,U+2000-206F}
-@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-thai-700-normal.woff2);font-weight:700;unicode-range:U+E01-E5B}
+@font-face{font-family:Anuphan;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5.3.1/files/anuphan-latin-wght-normal.woff2);font-weight:100 700;unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Anuphan;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/anuphan@5.3.1/files/anuphan-thai-wght-normal.woff2);font-weight:100 700;unicode-range:U+E01-E5B;font-display:swap}
+@font-face{font-family:NST;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-thai@5.3.1/files/noto-serif-thai-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:NST;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-thai@5.3.1/files/noto-serif-thai-thai-wght-normal.woff2);font-weight:100 900;unicode-range:U+E01-E5B;font-display:swap}
+@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-latin-500-normal.woff2);font-weight:500;unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-thai-500-normal.woff2);font-weight:500;unicode-range:U+E01-E5B;font-display:swap}
+@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-latin-700-normal.woff2);font-weight:700;unicode-range:U+0-FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Kanit;src:url(https://cdn.jsdelivr.net/npm/@fontsource/kanit@5.3.1/files/kanit-thai-700-normal.woff2);font-weight:700;unicode-range:U+E01-E5B;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#26272b;color:#fff;font:500 15px/1.5 Anuphan,sans-serif}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;color:inherit}
 .pick{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:10px 20px;background:#17181b}
@@ -29,27 +29,27 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;co
 
 .A .nav{height:72px}.A .btn{height:44px;padding:0 18px;border-radius:10px}.A .btn.l{height:52px;padding:0 24px;border-radius:12px;font-size:18px}
 .A .head{padding:clamp(28px,5cqi,72px) var(--pad) clamp(24px,3cqi,44px);display:grid;gap:24px}
-.A h1{font:600 clamp(34px,5cqi,68px)/1.08 Anuphan;letter-spacing:-.03em;max-width:22ch;text-wrap:balance}.A h1 em{font-style:normal;color:var(--mute)}
+.A h1{font:600 clamp(34px,5cqi,68px)/1.08 Anuphan,sans-serif;letter-spacing:-.03em;max-width:22ch;text-wrap:balance}.A h1 em{font-style:normal;color:var(--mute)}
 .A .tools{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
 .A .grid{display:grid;gap:clamp(16px,1.8cqi,26px);grid-template-columns:repeat(6,1fr);padding:0 var(--pad) 64px}.A .grid a{grid-column:span 2}.A .grid a:nth-child(-n+2){grid-column:span 3}.A .plate{aspect-ratio:4/3;border-radius:12px}.A .grid a:nth-child(-n+2) .plate{aspect-ratio:16/10}
 .A .fld input{border-radius:10px;border:1.5px solid var(--line);background:var(--sheet)}
 
 .B .nav{height:84px}.B .pill{background:var(--sheet);border-radius:99px;padding:0 18px;transition:background .14s}.B .pill:hover,.B .pill.on{background:var(--ink);color:var(--bg)}
 .B .btn{height:46px;padding:0 8px 0 20px;border-radius:99px}.B .btn .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--dot);color:var(--ondot);transition:transform .2s}.B .btn:hover .dot{transform:translateX(3px)}.B .btn.l{height:60px;font-size:19px;padding:0 10px 0 28px}.B .btn.l .dot{width:40px;height:40px}.B .btn.np{padding:0 24px}
-.B .nav .me{font:700 22px Kanit}
+.B .nav .me{font:700 22px Kanit,sans-serif}
 .B .head{display:grid;justify-items:center;text-align:center;gap:22px;padding:clamp(20px,3cqi,44px) var(--pad) clamp(28px,3cqi,44px)}
-.B h1{font:700 clamp(46px,10.4cqi,150px)/.92 Kanit;letter-spacing:-.035em;color:var(--show)}.B:lang(th) h1{line-height:1.2;letter-spacing:0;font-size:clamp(40px,8cqi,112px)}
+.B h1{font:700 clamp(46px,10.4cqi,150px)/.92 Kanit,sans-serif;letter-spacing:-.035em;color:var(--show)}.B:lang(th) h1{line-height:1.2;letter-spacing:0;font-size:clamp(40px,8cqi,112px)}
 .B .row{display:flex;gap:18px;padding:0 var(--pad) 64px;align-items:flex-end}.B .row a{flex:1;transition:flex .35s cubic-bezier(.2,.8,.2,1)}.B .row a:hover{flex:1.35}.B .plate{height:clamp(300px,32cqi,460px);border-radius:28px}.B .row a:nth-child(even) .plate{height:clamp(260px,27cqi,380px)}
 .B .fld input{border-radius:18px;border:0;background:var(--sheet)}
 
 .C .nav{height:60px;font-size:15px}.C .btn{height:44px;padding:0 20px;border-radius:4px}.C .btn.l{height:54px;padding:0 28px;font-size:18px}
-.C .word{padding:8px var(--pad) 0;font:600 clamp(50px,13.1cqi,196px)/.9 NST;letter-spacing:-.055em;white-space:nowrap}.C:lang(th) .word{font-size:clamp(42px,10cqi,150px);letter-spacing:-.01em;line-height:1.35}
-.C .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;padding:20px var(--pad) 26px}.C .sub p{font:500 clamp(20px,2.1cqi,30px)/1.25 NST;max-width:24ch}.C:lang(th) .sub p{line-height:1.5}
-.C .lead .plate{height:clamp(260px,34cqi,500px)}.C .idx{padding:0 var(--pad) 60px}.C .idx a{display:grid;grid-template-columns:1.2fr 1.4fr auto 96px;gap:24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.C .idx strong{font:500 clamp(24px,2.8cqi,40px)/1.2 NST;transition:transform .2s}.C .idx a:hover strong{transform:translateX(10px)}.C .idx span{color:var(--mute)}.C .idx .plate{height:64px}
+.C .word{padding:8px var(--pad) 0;font:600 clamp(50px,13.1cqi,196px)/.9 NST,serif;letter-spacing:-.055em;white-space:nowrap}.C:lang(th) .word{font-size:clamp(42px,10cqi,150px);letter-spacing:-.01em;line-height:1.35}
+.C .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;padding:20px var(--pad) 26px}.C .sub p{font:500 clamp(20px,2.1cqi,30px)/1.25 NST,serif;max-width:24ch}.C:lang(th) .sub p{line-height:1.5}
+.C .lead .plate{height:clamp(260px,34cqi,500px)}.C .idx{padding:0 var(--pad) 60px}.C .idx a{display:grid;grid-template-columns:1.2fr 1.4fr auto 96px;gap:24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.C .idx strong{font:500 clamp(24px,2.8cqi,40px)/1.2 NST,serif;transition:transform .2s}.C .idx a:hover strong{transform:translateX(10px)}.C .idx span{color:var(--mute)}.C .idx .plate{height:64px}
 .C .fld input{border-radius:4px;border:0;border-bottom:2px solid var(--ink);background:var(--sheet)}
 
 .parts{border-top:1px solid var(--line);padding:40px var(--pad);display:grid;gap:34px 56px;grid-template-columns:1fr 1fr}.parts h3{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:12px}
-.st{display:flex;flex-wrap:wrap;gap:14px 16px}.st{align-items:start}.st>div:not(.sw){display:grid;gap:6px;justify-items:start;font-size:13px;color:var(--mute)}
+.st{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:start}.st>div:not(.sw){display:grid;gap:6px;justify-items:start;font-size:13px;color:var(--mute)}
 .fld{display:grid;gap:6px;font-weight:600;font-size:15px;max-width:380px}.fld input{height:50px;width:100%;padding:0 14px;font-size:17px;font-weight:500}.fld.bad input{box-shadow:inset 0 0 0 2px var(--bad)}.fld em{font-style:normal;color:var(--bad)}
 .sw{display:inline-flex;padding:4px;gap:2px;background:var(--soft);border-radius:var(--r)}.sw button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:calc(var(--r) - 3px);cursor:pointer;font-weight:600;font-size:15px;transition:background .16s}.sw button[aria-pressed=true]{background:var(--sheet);box-shadow:0 1px 3px #0003}
 .swt{display:flex;flex-wrap:wrap;gap:10px}.swt div{width:96px;font-size:12.5px;color:var(--mute);line-height:1.35}.swt i{display:block;height:56px;border-radius:8px;box-shadow:inset 0 0 0 1px #8884;margin-bottom:6px}
@@ -98,7 +98,7 @@ function draw(){
  const parts=`<div class="parts"><div><h3>Button</h3><div class="st"><div>${b(t.send)}rest</div><div>${b(t.send,"hov")}hover</div><div>${b(t.send,"focus")}focus</div><div>${b(t.sending,"busy np",'<span class="spin"></span>')}busy</div><div>${b("✓".replace("✓","")+t.sent,"np","")}done</div><div><a class="lnk" style="min-height:44px;display:flex;align-items:center" href="#">${t.all}</a>going somewhere</div></div></div>
  <div><h3>Fields and status</h3><div class="st" style="gap:22px"><label class="fld" style="width:220px">${t.name}<input value="${st.l=="th"?"ทดสอบ นามสมมุติ":"Thodsob Namsommut"}"></label><label class="fld bad" style="width:220px">${t.email}<input value="client.example.com"><em>${t.bad}</em></label><div class="sw" style="margin-top:29px">${t.pub.map((x,i)=>`<button aria-pressed="${!i}" style="color:var(--ink)">${x}</button>`).join("")}</div></div></div>
  <div><h3>Colour: ${sn}</h3><div class="swt">${[["bg","Page"],["sheet","Surface"],["ink","Text"],["mute","Quiet text"],["act","Action"],...(v.show?[["show","Display"]]:[]),...(v.dot?[["dot","Dot"]]:[]),["bad","Error"]].map(([k,n])=>`<div><i style="background:${v[k]}"></i>${n}<br>${v[k]}${["ink","mute","bad","show"].includes(k)?`<br>${cr(v[k],v.bg)} : 1`:k=="act"?`<br>${cr(v.on,v.act)} : 1`:""}</div>`).join("")}</div></div>
- <div><h3>Type</h3><div class="ty"><span style="font:${{A:"600 44px/1.2 Anuphan",B:"700 48px/1.2 Kanit",C:"600 46px/1.3 NST"}[st.d]}">Night bus กลางคืน</span><span style="font-size:20px">${{A:"Anuphan, one family",B:"Kanit for display, Anuphan for text",C:"Noto Serif Thai for display, Anuphan for text"}[st.d]}</span></div></div></div>`;
+ <div><h3>Type</h3><div class="ty"><span style="font:${{A:"600 44px/1.2 Anuphan,sans-serif",B:"700 48px/1.2 Kanit,sans-serif",C:"600 46px/1.3 NST,serif"}[st.d]}">Night bus กลางคืน</span><span style="font-size:20px">${{A:"Anuphan, one family",B:"Kanit for display, Anuphan for text",C:"Noto Serif Thai for display, Anuphan for text"}[st.d]}</span></div></div></div>`;
  const el=document.getElementById("stage");el.className="stage "+st.w;el.innerHTML=`<div class="page ${st.d}" lang="${t.lang}" style="--r:${d.r};${Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(";")}">${nav}${body}${parts}</div>`;
  el.querySelectorAll(".sw button").forEach(x=>x.onclick=()=>el.querySelectorAll(".sw button").forEach(y=>y.setAttribute("aria-pressed",y==x)));el.querySelectorAll("a").forEach(a=>a.onclick=e=>e.preventDefault());
  document.getElementById("refs").innerHTML=d.refs.map(([i,n,x])=>`<div>${i?`<a href="https://${n}" target="_blank" rel="noreferrer">${n}</a>`:`<b>${n}</b>`}<p>${x}</p></div>`).join("");
