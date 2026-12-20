@@ -24,9 +24,13 @@ use; anything else is an owner step to log, not to take.
 
 Ship it under the MIT License. Keep GOALCUP.md at the root current: what it is, how to run it, what
 works, what does not yet. Commit and push to main often, at least hourly, and keep main working at
-every push. When the checks pass early, pick the next most valuable improvement and keep going until
+every push. Use only the skills in this session's own skills folder, and design for every screen.
+When the checks pass early, pick the next most valuable improvement and keep going until
 the deadline from goalcup time-left.
 ```
+
+On a small plan, replace the last sentence with "Stop when the checks pass." For a rehearsal outside goalcup,
+say there is no remote and no deadline.
 
 What makes the difference is the "It is done when" list: each line becomes a `persist` check, so a vague
 line becomes a check that can't fail or can't pass.

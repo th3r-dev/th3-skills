@@ -24,6 +24,9 @@ which is a question nobody may answer. The kit keeps only:
 | `agent-kit/SKILL.md`, slim | routes to the two above, no offer |
 | `goalcup-run` | the rules the agent must keep: one harness, push cadence, MIT, `GOALCUP.md`, deadline |
 
+Skills in `~/.agents/skills` are not in the kit, but the agent can open them; `goalcup-run` forbids it, because
+what the agent reads must be in the disclosed copy.
+
 | Left out | Rule it would break |
 |---|---|
 | `team` | hands work through GitHub issues and labels: the run's token has Contents and Workflows only, and a person may not touch them |
@@ -47,7 +50,7 @@ which is a question nobody may answer. The kit keeps only:
    `build` refuses uncommitted sources (`--allow-dirty` for a practice kit), and writes `MANIFEST.txt`:
    the commit and a SHA-256 per file, the frozen copy the rules ask you to disclose. `install` copies the
    skills (refusing a kit that no longer matches its manifest) into the goalcup home's `skills/`, merges the three hooks into its `settings.json` (backup
-   kept), never touches `~/.claude`, and warns about anything else that home loads. `uv` must be on PATH:
+   kept), turns off the AI credit line in that home's commits unless you set your own `attribution`, never touches `~/.claude`, and warns about anything else that home loads. `uv` must be on PATH:
    the hooks run through it. Keep the kit folder in place until judging ends.
 
    More th3-skills go in with `--with <shipped skill>` (repeatable), for example
@@ -56,6 +59,8 @@ which is a question nobody may answer. The kit keeps only:
    `agent-kit` (cost and persist are in already, the rest asks questions nobody answers), `security-team`
    (ARTEX is a second agent) and any skill only a person may call. `--no-comments-hook` (needs
    `--with software-engineer`) adds the no-comments PostToolUse hook, recorded as `hooks: kit, no-comments`.
+   `--with design` copies only its page-building core (about 170 KB of 11 MB: no Figma, banner, thumbnail or cutaway parts).
+   A product with screens needs it: without it the first rehearsal came out working and plain.
    Every extra skill is more context on every turn, so add only what the product needs, and practise
    with the same kit you will run. `goalcup-run` wins where an extra skill disagrees (`plans` would open a
    ticket and a PR into `dev`, and only `main` is judged). Installing another kit removes the skills and
@@ -66,7 +71,7 @@ which is a question nobody may answer. The kit keeps only:
    `K prompt ~/goal-prompt.txt`: length, `*`, lines starting with `/`, secrets, the MIT / `GOALCUP.md` /
    push asks, leftover placeholders.
 6. **Practice** with `goalcup start --practice` in an empty folder, more than once: check that the agent
-   loads `goalcup-run`, starts `persist` with `--hold`, refuses to ask, keeps working after its first checks pass, and that
+   loads `goalcup-run`, starts `persist`, refuses to ask, opens no skill outside the kit, and that
    `goalcup time-left` works.
 7. **The run.** New public empty repository, fine-grained token for it (Contents and Workflows read and
    write, 30 days), project folder with `.gitignore` (`.env*`) and `.env.local`, then
@@ -89,8 +94,9 @@ Answer from RULES with the line, and mark what the rules don't settle. The usual
 - **The persist Stop hook** sends the session back to work with a fixed text. It is prepared tooling, like the
   goal mode the rules allow, and not a human message, but no rule names hooks. Ask
   goalcup@agentcommunity.org before the window and keep the answer.
-- **A plan's usage limit** over 168 hours: the event has no token limit, your plan does. Measure a long
-  practice run; an API key has no weekly limit but costs per token. Ask the organizers what you may do when
+- **A plan's usage limit** over 168 hours: the event has no token limit, your plan does. On a small plan ask
+  in the prompt to stop when the checks pass (no `--hold`). A practice run lasts 10 minutes, so measure a full
+  rehearsal outside goalcup; an API key has no weekly limit but costs per token. Ask the organizers what you may do when
   the limit runs out mid-run: the rules only allow "keep going".
 
 ## Check
