@@ -48,8 +48,6 @@ SKILLS = [
      ["“security pass on our staging”", "a signed scope"], ["fix tickets, qa retests,", "a test and an alert per finding"]),
     ("documentation", "docs in one house style",
      ["a Markdown file, notes,", "a timesheet"], ["a vN.n PDF in the house", "theme: docs, minutes, man-days"]),
-    ("game-dev", "idea to playable game",
-     ["“an obby where the floor", "follows the music”"], ["a brief, a Roblox place,", "a playtest the agent ran"]),
 ]
 CYCLE = round(SLIDE * len(SKILLS), 3)
 

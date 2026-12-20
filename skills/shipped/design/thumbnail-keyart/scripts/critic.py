@@ -62,7 +62,7 @@ def expected(brief_path, png_path):
 
 def inside_cwd(path):
     """`path` resolved, refused unless it lies inside the current directory: the arguments are often
-    written by an agent, so they can never read elsewhere (the same guard as game-dev's mesh_check)."""
+    written by an agent, so they can never read elsewhere (the same guard as th3 Game Studio's mesh_check)."""
     base = os.path.realpath(os.getcwd())
     full = os.path.realpath(path)
     if full != base and not full.startswith(base + os.sep):

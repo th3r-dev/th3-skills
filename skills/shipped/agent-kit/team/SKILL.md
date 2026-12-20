@@ -86,7 +86,7 @@ any agent, and the reviewer treats its PR the same.
 ## Games: an agentic playtester
 
 For Roblox, a `playtester` role plays the PR in Studio through Studio's MCP server and posts a
-PASS/FAIL table with screenshots: `../../game-dev/roblox/references/agentic-playtest.md`.
+PASS/FAIL table with screenshots: [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio)'s `.claude/skills/game-dev/roblox/references/agentic-playtest.md`.
 
 ## Check
 

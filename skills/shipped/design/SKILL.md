@@ -28,7 +28,7 @@ description: >-
 | a game thumbnail, Roblox thumbnail, key art, update thumbnail, thumbnail variants, "match this app's look" | [`thumbnail-keyart/SKILL.md`](thumbnail-keyart/SKILL.md) | `banner.py` (`.keyart.toon` → SVG), `bench.py --bottom --max-kb`, `thumbnail-keyart/scripts/critic.py` (vision critic) |
 
 They chain: `core` sets the rules and the review table; `flow`, `banner-design` and `thumbnail-keyart` apply
-them, and their checks feed the same score. A Roblox game's interface applies them through game-dev's
+them, and their checks feed the same score. A Roblox game's interface applies them through [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio)'s game-dev skill's
 `design-ui` (when that skill is installed).
 
 ## Rules every sub-skill keeps

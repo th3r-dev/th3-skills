@@ -114,13 +114,6 @@ SKILLS = {
          ("Summarize", "into the right skeleton"), ("Build", "Markdown to a PDF"),
          ("Merge", "annexes and stamps via pdf-lib")],
         ["a finished PDF,", "cover to appendix"]),
-    "game-dev": (
-        ["Idea to playable game,", "motivation first."],
-        ["Design, Roblox, VFX, UI, models,", "and MCP for every engine."],
-        [("Motivation", "who plays and which drive"), ("Brief", "one page, the loop first"),
-         ("Engine", "web, or Roblox Studio"), ("Build", "the core loop, run and looked at"),
-         ("UI", "a brief, then a playtest per device"), ("Grow", "one feature a sitting")],
-        ["a game you can play,", "and the next feature named"]),
     "containers": (
         ["Containers, set up,", "small and audited."],
         ["Five sub-skills: setup, images,", "security-audit, server, podman."],
