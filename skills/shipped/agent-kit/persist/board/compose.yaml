@@ -4,6 +4,7 @@ services:
     image: ghcr.io/paperclipai/paperclip:sha-39ab339c76103f7731d7c6a9e81910985f3516a5@sha256:055b90b70c12420d620551a9fe48e6d39c9935fa41abda7e8c39a52c612c4f6c
     environment:
       HOST: 0.0.0.0
+      PORT: "3110"
       PAPERCLIP_HOME: /paperclip
       PAPERCLIP_DEPLOYMENT_MODE: authenticated
       PAPERCLIP_DEPLOYMENT_EXPOSURE: private
@@ -12,7 +13,7 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run the setup step in SKILL.md first}
       PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: ${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET:?run the setup step in SKILL.md first}
     ports:
-      - "127.0.0.1:3110:3100"
+      - "127.0.0.1:3110:3110"
     volumes:
       - data:/paperclip
     security_opt:
@@ -20,7 +21,7 @@ services:
     pids_limit: 2048
     mem_limit: 3g
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3100/api/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3110/api/health"]
       interval: 30s
       timeout: 5s
       retries: 5

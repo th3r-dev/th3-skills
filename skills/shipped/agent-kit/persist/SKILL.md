@@ -131,12 +131,23 @@ podman compose --env-file ~/.config/agent-kit/paperclip.env -f <agent-kit>/persi
 Run the first command only once: new secrets sign everyone out. `docker compose` takes the same flags.
 The rest is the user's:
 
-1. Open <http://localhost:3110> and sign up with a local account. Any email and password work: the account
-   lives in the container's volume and nothing is mailed. The first account claims admin, so do this
-   before opening the port to anyone else.
-2. Create a company, then an API key for `persist.py`.
-3. Put `PAPERCLIP_API_KEY` and `PAPERCLIP_COMPANY_ID` in the `env` block of `.claude/settings.local.json`
-   (kept out of git) or in the shell. `PAPERCLIP_API_URL` points at another server.
+1. Open <http://localhost:3110> (not `127.0.0.1`, which the login refuses) and sign up with a local account.
+   Any email and password work: the account lives in the container's volume and nothing is mailed. The first
+   account claims admin, so do this before opening the port to anyone else. Create a company.
+2. Create the API key with the CLI inside the container. `auth login` prints a link to approve in that same
+   browser; the last command prints the key once:
+
+   ```bash
+   pc() { podman exec -w /app -e PAPERCLIP_API_URL=http://localhost:3110 agent-kit-board-paperclip-1 \
+     node cli/node_modules/tsx/dist/cli.mjs cli/src/index.ts "$@"; }
+   pc auth login --no-browser
+   pc company list
+   pc token board create --name persist --ttl-days 90
+   ```
+
+3. Put the key in `PAPERCLIP_API_KEY` and the company id in `PAPERCLIP_COMPANY_ID`, in the `env` block of
+   `.claude/settings.local.json` (kept out of git) or in the shell. `PAPERCLIP_API_URL` points at another
+   server. An expired key only pauses the board; the updates wait for a new one.
 
 Tasks stay assigned to the key's owner, so Paperclip shows the work and never starts agents of its own for
 it. Updates go through one queue: agents can report at the same time, and a board that is down gets them later.
