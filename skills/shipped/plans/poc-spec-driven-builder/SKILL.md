@@ -18,6 +18,9 @@ Default behavior for this skill is autonomous execution. When something is unspe
 2. Write it into the SRS's **Assumptions** section with a one-line rationale.
 3. Keep going.
 
+A build with screens and no approved design system asks its one design question before this rule starts
+([design system first](../../design/core/references/design-system.md)).
+
 Only break this rule if the user's message contains an explicit, irreversible constraint that's actually contradictory (e.g., they named two mutually exclusive databases) — then state the conflict plainly and pick one anyway, noting it's an assumption to revisit, rather than stopping.
 
 ## Workflow

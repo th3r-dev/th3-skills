@@ -37,4 +37,5 @@ jobs:
         run: |
           uv run --no-build --locked --no-project python ref-library/scripts/refs.py --selftest
           uv run --no-build --locked --no-project python core/scripts/inventory.py --selftest
+          uv run --no-build --locked --no-project python core/scripts/system.py --selftest
           uv run --no-build --locked --no-project python banner-design/scripts/banner.py --selftest

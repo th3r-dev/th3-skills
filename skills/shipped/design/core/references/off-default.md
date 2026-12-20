@@ -41,8 +41,8 @@ names, habits and the setting; the words stay in the user's language.
 
 ## Visual work made to be looked at
 
-For posters, covers, promo images and hero art. **Interfaces keep their grid**: buttons, menus,
-panels, HUDs and forms stay aligned and exact; this file picks only their palette, shape language
+For posters, covers, promo images and hero art. **Interfaces keep their grid and their plain shapes**: buttons, menus,
+panels, HUDs and forms stay aligned, exact and free of the theme ([design-system.md](design-system.md)); this file picks only their palette, shape language
 and words. Pixel art and models owned by another skill take only subject, palette and framing.
 
 - **The AI look is the finish, not the topic**: smooth gradients, soft glow, perfect geometry,

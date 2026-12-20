@@ -7,7 +7,9 @@ kind of view. A tool keeps them quiet; a showcase page spends more on them.
 
 - It answers: whose site, where am I, what else is there, what can I do. A name on the left and one button on the
   right answers two of the four.
-- Give the mark a form of its own: a drawn logotype, the name set large, the product's object. Not the body font in bold.
+- It is the quietest part: on the page's own ground, 56–84 px high, plain text links, one action at most. No texture, pattern,
+  heavy bar or object. Take its height and spacing from a reference ([design-system.md](design-system.md)).
+- The name can carry character in its lettering, not in a frame around it.
 - The current place is marked. Language, search and account have a fixed home.
 - On a phone, show what fits and put the rest behind one labelled control, or move main navigation to the bottom edge.
 - It may belong to the hero (over the art, part of the headline row, a side rail) when the page is a showcase. Say what
@@ -55,12 +57,21 @@ Motion is designed with the layout and built after it. It has three jobs; a mome
 | Show where something went | The card grows into its page, the row slides out, a sheet rises from its button | 200–350 ms, leaving faster than arriving |
 | Say what the product is, once | The cloth weaves itself in on first load, the ferry crosses as you scroll to it | up to 1.2 s, never blocking a press |
 
-- A tool uses the first two. A showcase page has **one** moment of the third kind, taken from its subject: a page about weaving
-  weaves. Fading every section in on scroll is the default here, and it isn't one.
+- A tool uses the first two. A showcase page has **one idea** of movement taken from how its subject really moves, used in
+  four places: it opens the page, answers the pointer, carries the visitor into a project and back, and switches the language.
+  A bus sign winds; a flap lifts. A hover zoom of 3%, a fade on scroll and cards flying into a grid are the defaults here.
+- The pictures move by their own parts: the boat rocks, the bars grow. Scaling the whole picture is not that.
+- The idea is researched and filmed ([reference-first.md](reference-first.md#search-away-from-the-default)), shown running on
+  the direction board, picked by the user, then frozen as `motion` rows in `design/system.toon`.
 - Enter with ease-out, leave with ease-in. Three durations and two curves as tokens.
 - Move `transform`, `opacity` and `clip-path`. View Transitions for page to page, with a plain page change as the fallback.
-- Under `prefers-reduced-motion`, show the end state at once. View Transitions don't do that by themselves.
+- **Reduced motion is a calm version, not a dead one**: no travel, turning or zoom, but a short fade on load, page change and
+  press. `* { animation: none }` fails. Say in the hand-over that the computer's "Reduce motion" setting hides the rest: an
+  owner who has it on sees the calm version and may call the page boring.
 - Content is there without the animation: nothing waits for JavaScript to become visible.
+
+Film the result with `scripts/motion.py --check`. A still can't show motion, so a score given from stills says nothing about it:
+the critic gets the strips too.
 
 ## Check
 
@@ -72,7 +83,10 @@ Motion is designed with the layout and built after it. It has three jobs; a mome
 | `hero-stack` | Header, art, text and action are only stacked | critic |
 | `type-steps` | Fewer than five steps, or display and body look alike | critic, on the readable shots |
 | `middle-width` | 820 is only a squeezed desktop or a stretched phone | critic |
-| `motion-plan` | No row per job in the plan, or the moment isn't from the subject | author |
+| `no-motion` | The system has no `motion` row for load, hover or go, or one cites no reference | `system.py` |
+| `still-load`, `still-hover`, `hard-cut` | Nothing moves as the page opens, no picture answers the pointer, or a card swaps the page in one frame | `motion.py --check` |
+| `no-rest` | The page still travels on load under reduced motion | `motion.py --check` |
+| `motion-default` | The movement could open any other site | critic, on the strips |
 
 Sources: Chrome, [responsive design](https://developer.chrome.com/docs/modern-web-guidance/guides/css/responsive-design) and
 [fluid scaling](https://developer.chrome.com/docs/modern-web-guidance/guides/css/fluid-scaling);

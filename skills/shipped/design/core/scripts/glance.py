@@ -12,7 +12,8 @@ fresh critic for the glance test (references/see-first.md).
 
 It also lists findings by id (references/taste.md, interface-quality.md): gradient-bg, glass,
 glow, purple-accent, emoji, stock-copy, radius-scale, unlabeled, contrast, tap-size, focus,
-overflow; and from actions.md and page-structure.md: boxed-nav, box-crowd, instant-press, empty-side. Each is a fault to fix or to waive in writing.
+overflow; and from actions.md and page-structure.md: boxed-nav, box-crowd, instant-press,
+empty-side; and from design-system.md: nav-texture, odd-corner. Each is a fault to fix or to waive in writing.
 
 Run:
   uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,820,1440] [--wait 1500] [--waive id,id]
@@ -149,6 +150,14 @@ SLOP = r"""() => {
     .filter(({ r }) => r.height <= 96 && r.width <= Math.max(360, innerWidth * 0.95));
   const boxed = actions.filter(({ s }) => inkOf(s) === 4 || filled(s)).sort((a, b) => a.r.top - b.r.top);
   for (const { el, s } of boxed) if (el.matches("a") && !filled(s)) add("boxed-nav", el, (el.innerText || "").trim());
+  for (const { el, s } of actions) {
+    const corners = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map((k) => s["border" + k + "Radius"]);
+    if (new Set(corners).size > 1) add("odd-corner", el, corners.join(" "));
+  }
+  for (const el of document.querySelectorAll("header, nav, [role=banner]")) {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (seen(el) && r.height < 200 && r.top < 100 && s.backgroundImage !== "none") add("nav-texture", el, s.backgroundImage);
+  }
   const crowd = boxed.map((b) => boxed.filter((o) => o.r.top >= b.r.top && o.r.bottom <= b.r.top + innerHeight).length);
   const most = Math.max(0, ...crowd);
   if (most > 4) add("box-crowd", null, `${most} boxed actions in one screenful`);
@@ -300,12 +309,12 @@ def selftest():
         thai.write_text("<meta charset=utf-8><h1>เครื่องพิมพ์</h1><button style='padding:14px;transition:scale .1s'>เริ่มต้นใช้งาน</button>", encoding="utf-8")
         boxes = d / "boxes.html"
         boxes.write_text("<style>body{margin:40px}a,button{display:inline-block;padding:14px;border:2px solid #111;background:none;color:#111}</style>"
-                         "<h1>Sent</h1><a href='#w'>All work</a>" + "<p><button>Save</button></p>" * 5)
+                         "<header style='background:linear-gradient(#421,#210)'>Menu</header><h1>Sent</h1><a href='#w' style='border-radius:3px 3px 40px 3px'>All work</a>" + "<p><button>Save</button></p>" * 5)
         forms = d / "forms.html"
         forms.write_text("<style>body{margin:40px}main{display:grid;grid-template-columns:1fr 1fr;gap:40px}button{padding:14px;transition:scale .1s}"
                          "svg{width:100%;height:600px}</style><main><div><h1>Sent</h1><a href='#w'>All work</a><p><button>Save</button></p></div><svg></svg></main>")
         bad, good = measure([boxes.as_uri(), forms.as_uri()], [1440], d / "wide", 0)
-        assert {"boxed-nav", "box-crowd", "instant-press", "empty-side"} <= {f["id"] for f in bad["found"]}, bad["found"]
+        assert {"boxed-nav", "box-crowd", "instant-press", "empty-side", "nav-texture", "odd-corner"} <= {f["id"] for f in bad["found"]}, bad["found"]
         assert good["found"] == [], good["found"]
         rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri(), thai.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
         a, b, c, t = rows
