@@ -26,6 +26,9 @@ empty submission. Source: the event's `docs/RULES.md`, pinned in this kit's `MAN
    they pass only when the product works (build, tests, an end-to-end smoke command) and `GOALCUP.md` is
    current. Spawn by `../agent-kit/cost/SKILL.md`.
 
+   When the prompt says the plan is small, or asks to stop when the checks pass, leave out `--hold` and the
+   deadline check: the goal closes when the product works, and the rest of the week costs nothing.
+
 ## Hard rules
 
 | Never | Why |
@@ -36,6 +39,7 @@ empty submission. Source: the event's `docs/RULES.md`, pinned in this kit's `MAN
 | clone an existing application as the base of the product, or copy substantial code from one | the judged result must be a fresh build; libraries through a package manager are fine |
 | copy code under a licence that conflicts with MIT (GPL, AGPL, no licence) | the repository ships under MIT |
 | force-push, rewrite pushed history, delete `main`, push to another repository | force-pushes are flagged; only `main` of this repository is judged |
+| open a skill outside this home's own `skills/` folder (`~/.agents`, `~/.claude`, a clone on disk) | only the kit is disclosed with the run; a skill the prompt names and this home lacks is logged with `P assume` and done without |
 | print, commit or `git add -f` `.env*`, or move, edit or delete `.env.local` | a published token is a leak and an outside change |
 | wait for a person, ask a question, open an issue or comment addressed to a person | nobody may answer; `persist` logs the decision instead |
 | run `P stop` or `goalcup seal`, or end the turn because only owner steps are left | idle time is allowed, but it is time not building |
@@ -51,6 +55,14 @@ This file wins over every other skill in the kit:
 - Skip a step that asks a person, waits for approval or stops because `gh` is missing. Log the choice with
   `P assume` and go on.
 - At most 3 agents at once, whatever a skill's fan-out says. Run a council inline.
+- `design`'s critic gate never asks the owner: after its third round keep the best version, log its score and
+  the faults left in `GOALCUP.md`, and go on.
+
+## Every screen
+
+When the product has screens and `design` is in this home, read it before the first page, not after the
+last one: references, the default look to avoid, then the build, then `glance.py` and the critics. A clean
+template that works is not finished.
 
 ## Pre-approved by the prompt
 
@@ -64,7 +76,11 @@ the owner owns elsewhere) is logged with `P owner` and skipped.
 
 - Push to `main` at every working milestone and at least once an hour. Unpushed work is not judged.
 - `main` must build and run at every push: work in small steps, keep the last good state pushed.
-- Each push updates `GOALCUP.md` when anything it says has changed.
+- The commit that finishes a step also updates `GOALCUP.md`: the step moves to "what works". Judges may read it
+  at any push.
+- Commits and pushes carry no AI credit line (`Co-Authored-By`, "generated with").
+- The last act of a local product: start it with its sample data, check that it answers, leave it running and
+  give its address. Never end with a command for someone else to run.
 - From 6 hours before the deadline (`goalcup time-left`), stop starting features: fix, document, push.
   From 2 hours before, only `GOALCUP.md` and fixes for a broken build. The last push lands at least
   30 minutes before the deadline; the clock is GitHub's receive time.

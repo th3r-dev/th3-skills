@@ -14,7 +14,7 @@
 
 The kit holds only what the run needs: agent-kit's cost and persist sub-skills (no Paperclip board),
 a slim agent-kit router without the yes / no offer, and the goalcup-run rules. `--with` adds whole shipped
-th3-skills skills by name; `--no-comments-hook` adds the no-comments hook, which needs software-engineer.
+th3-skills skills by name (design only with its page-building core); `--no-comments-hook` adds the no-comments hook, which needs software-engineer.
 Install copies the skills into the home's skills/ folder, merges the kit's hooks into its settings.json and
 removes what an earlier kit left there; it never touches your own ~/.claude. The default home is the one goalcup setup creates for claude-code-cli.
 """
@@ -38,6 +38,9 @@ SHIPPED = REPO / "skills" / "shipped"
 AGENT_KIT = SHIPPED / "agent-kit"
 NOT_EXTRA = {"agent-kit": "its cost and persist parts are in the kit already, without the yes / no offer",
              "security-team": "it runs ARTEX, a second agent with its own model, and only a person may call it"}
+PAGE_ONLY = ("flow", "banner-design", "thumbnail-keyart", "cutaway", "examples", "assets")
+SLIM = {"design": PAGE_ONLY}
+NO_CREDIT = {"commit": "", "pr": ""}
 NO_COMMENTS = Path("software-engineer") / "scripts" / "no_comments.py"
 MARKER = ".goalcup-kit"
 MANIFEST = "MANIFEST.txt"
@@ -52,7 +55,8 @@ NO_BOARD = ((" Progress shows on a Paperclip board in a container, with a summar
             ("for `tail -f`;\n- the board, as comments on the run's own issue, with one sub-issue per task.\n", "for `tail -f`.\n"))
 LINK = re.compile(r"\[([^\]]+)\]\((?!https?:)([^)#\s]*)(?:#([^)\s]*))?\)")
 SYNCED = ("Desktop", "Documents", "Dropbox", "OneDrive", "iCloud", "Google Drive", "Mobile Documents")
-IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".venv")
+JUNK = ("__pycache__", "*.pyc", ".venv")
+IGNORE = shutil.ignore_patterns(*JUNK)
 
 
 def default_config_dir():
@@ -147,7 +151,7 @@ def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SK
     shutil.copytree(agent_kit / "persist", skills / "agent-kit" / "persist",
                     ignore=shutil.ignore_patterns("board", "__pycache__", "*.pyc", ".venv"))
     for name in extras:
-        shutil.copytree(shipped / name, skills / name, ignore=IGNORE)
+        shutil.copytree(shipped / name, skills / name, ignore=shutil.ignore_patterns(*JUNK, *SLIM.get(name, ())))
     guide = skills / "agent-kit" / "persist" / "SKILL.md"
     guide.write_text(without_board(guide.read_text(encoding="utf-8")), encoding="utf-8")
     for page in skills.rglob("*.md"):
@@ -228,6 +232,9 @@ def audit_home(config_dir, ours):
     if (settings.get("permissions") or {}).get("defaultMode") != "bypassPermissions":
         warnings.append("permissions.defaultMode is not bypassPermissions: run `goalcup setup` and answer yes, "
                         "or the agent stops at the first permission prompt")
+    shared = Path.home() / ".agents" / "skills"
+    if shared.is_dir():
+        warnings.append(f"{shared} is readable by the agent but not in the kit; goalcup-run tells it to stay out")
     warnings.append("claude.ai connectors and synced plugins of the signed-in account also arrive at launch; "
                     "turn off the ones the run must not reach (Gmail, Drive, Jira...) in claude.ai settings")
     return warnings
@@ -272,11 +279,15 @@ def install(kit, config_dir, dry_run=False):
     wanted = hook_entries(config_dir, no_comments)
     dropped = drop_hooks(settings, {e[2] for e in hook_entries(config_dir, True)} - {e[2] for e in wanted})
     added = merge_hooks(settings, wanted)
+    credit_off = "attribution" not in settings
+    settings.setdefault("attribution", dict(NO_CREDIT))
     old = left_over(config_dir, names)
     actions = [f"copy skills/{n} -> {config_dir / 'skills' / n}" for n in names]
     actions += [f"remove {p}, from an earlier kit" for p in old]
     if dropped:
         actions.append(f"remove {dropped} hook(s) of an earlier kit from {settings_path}")
+    if credit_off:
+        actions.append(f"turn off the AI credit line in commits in {settings_path}")
     actions.append(f"merge {added} hook(s) into {settings_path}" if added else f"hooks already in {settings_path}")
     if not dry_run:
         for path in old:
@@ -287,7 +298,7 @@ def install(kit, config_dir, dry_run=False):
                 shutil.rmtree(dest)
             shutil.copytree(kit / "skills" / name, dest, ignore=IGNORE)
             shutil.copy2(kit / MANIFEST, dest / MARKER)
-        if added or dropped:
+        if added or dropped or credit_off:
             if settings_path.exists():
                 shutil.copy2(settings_path, settings_path.with_name(f"settings.json.bak-{int(time.time())}"))
             settings_path.write_text(json.dumps(settings, indent=2) + "\n")
@@ -415,6 +426,7 @@ def selftest():
         install(out, home)
         settings = read_json(home / "settings.json")
         assert settings["permissions"]["defaultMode"] == "bypassPermissions"
+        assert settings["attribution"] == NO_CREDIT
         assert len(settings["hooks"]["PreToolUse"]) == 2 and len(settings["hooks"]["Stop"]) == 1
         assert (home / "skills" / "agent-kit" / MARKER).exists()
         actions, warnings = install(out, home)
@@ -515,17 +527,23 @@ def selftest():
 
         (wide_home / "skills" / "mine").mkdir()
         before = read_json(wide_home / "settings.json")
+        before["attribution"] = {"commit": "mine"}
         before["hooks"]["PostToolUse"].append({"hooks": [{"type": "command", "command": "mine"}]})
         (wide_home / "settings.json").write_text(json.dumps(before))
         install(out, wide_home, dry_run=True)
         assert (wide_home / "skills" / "plans").exists() and read_json(wide_home / "settings.json") == before
         install(out, wide_home)
         assert {p.name for p in (wide_home / "skills").iterdir()} == {"agent-kit", "goalcup-run", "mine"}
+        assert read_json(wide_home / "settings.json")["attribution"] == {"commit": "mine"}
         after = read_json(wide_home / "settings.json")["hooks"]
         assert [h["command"] for g in after["PostToolUse"] for h in g["hooks"]] == ["mine"]
         assert len(after["Stop"]) == 1 and len(after["PreToolUse"]) == 2
 
-        real, _, _, _ = build(tmp / "real", allow_dirty=True)
+        real, _, _, _ = build(tmp / "real", allow_dirty=True, extras=["design"])
+        design = real / "skills" / "design"
+        assert (design / "core" / "scripts" / "glance.py").is_file()
+        assert not any(p.name in PAGE_ONLY for p in design.rglob("*"))
+        assert sum(p.stat().st_size for p in design.rglob("*") if p.is_file()) < 500_000
         text = (real / "skills" / "agent-kit" / "persist" / "SKILL.md").read_text(encoding="utf-8")
         assert "podman" not in text and "Paperclip" not in text and "[`../cost`](../cost/SKILL.md)" in text
         for page in (real / "skills").rglob("*.md"):
