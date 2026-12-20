@@ -7,7 +7,9 @@ kind of view. A tool keeps them quiet; a showcase page spends more on them.
 
 - It answers: whose site, where am I, what else is there, what can I do. A name on the left and one button on the
   right answers two of the four.
-- Give the mark a form of its own: a drawn logotype, the name set large, the product's object. Not the body font in bold.
+- It is the quietest part: on the page's own ground, 56–84 px high, plain text links, one action at most. No texture, pattern,
+  heavy bar or object. Take its height and spacing from a reference ([design-system.md](design-system.md)).
+- The name can carry character in its lettering, not in a frame around it.
 - The current place is marked. Language, search and account have a fixed home.
 - On a phone, show what fits and put the rest behind one labelled control, or move main navigation to the bottom edge.
 - It may belong to the hero (over the art, part of the headline row, a side rail) when the page is a showcase. Say what

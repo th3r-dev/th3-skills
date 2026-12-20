@@ -49,6 +49,9 @@ R02  pricing: three tiers in one row, the middle one marked by border only
 V01  nav: 200 ms fade + 8 px slide on open; not the cursor trail
 ```
 
+The lines become `refs` rows in `design/system.toon` ([design-system.md](design-system.md)): address, date and what it decides.
+A capture that shows a loading screen or an error is dropped.
+
 Take from many references, never one element 1:1. A reference's code, copy, photographs or
 signature effect is never copied.
 
