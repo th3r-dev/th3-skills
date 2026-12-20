@@ -25,12 +25,16 @@ th3-skill that already owns that job, so nothing here re-implements what another
 | 3 · Ship | the engine files the ticket, writes the report, opens the PR | 2.5, 5, 6 | ticket, report, PR into `dev` |
 
 The engine runs autonomously — an unspecified choice is logged as an SRS assumption, never a question
-(see the sub-skill). When the user wants it to run unattended until it's done, start
+(see the sub-skill). **One exception, asked before the run starts:** when the build has screens and no approved
+[design system](../design/core/references/design-system.md), Phase 1 shows the direction board and the user picks the direction,
+colours and pictures. When the user wants it to run unattended until it's done, start
 agent-kit [`persist`](../agent-kit/persist/SKILL.md) first, with the test matrix as its checks. `plans` adds
 only the routing: which skill owns each phase, and the work templates Phase 0 drops into the project.
 
 ## Rules every phase keeps
 
+- **No screen before an approved design system.** `design/system.toon` passes `system.py`, or says `approved: assumed` because
+  nobody could answer.
 - **The spec is the source of truth.** Build to the SRS and the test matrix, not to a running guess.
 - **Reuse before building.** Each phase calls the skill that owns it; don't re-implement design, qa or devops here.
 - **Cheap and fast is the default.** Any fan-out (the step-2.2 council, parallel workers) follows

@@ -28,13 +28,13 @@ JavaScript the form still has its submit button.
 **Count before drawing.** List the view's actions with their job. More than one filled, or more than four boxed ones
 in one screenful, means some belong in the other rows of the table.
 
-## 2. Give the shape a reason
+## 2. One plain family of shapes
 
-Two or three forms, each with a job, all from one family. Write the pick in one sentence, before CSS:
+Two or three forms, each with a job, all from the approved [design system](design-system.md). Before CSS:
 
-1. The default here is a 2–4 px rectangle with a 2 px outline. The second is a full pill. Use either only with a reason.
-2. Take the corner from the product: how its typeface ends a stroke, its logo, the object the page is about (a ticket's
-   notch, a label's cut corner, a key's bevel, a tab on a folder).
+1. Take height, corner, weight and fill from a reference you can open, and name it. All four corners are the same.
+2. **The button is never the theme.** No knife, ticket, label or wood: a button shaped like an object looks like a costume and
+   stops looking like a button. The subject belongs in the pictures.
 3. Size shows rank: the main action is taller, wider or set in larger type. Colour alone is too little.
 4. The icon goes where it helps: leading for a tool, trailing for a direction, none when the verb is enough. Not on
    every button.
@@ -63,7 +63,8 @@ A product with its own button component keeps it. Then this file decides which a
 | `box-crowd` | Five or more boxed actions in one screenful | `glance.py` |
 | `instant-press` | A button with no transition between its states | `glance.py` |
 | `action-form` | An action whose form isn't the one for its job | critic, from the list in step 1 |
-| `shape-reason` | No sentence says why the button has this shape | author |
+| `odd-corner` | A button whose corners differ | `glance.py` |
+| `no-ref` | The button cites no reference | `system.py` |
 
 Sources: [Android, Material 3 buttons](https://developer.android.com/develop/ui/compose/components/button)
 (form by emphasis), [WCAG 2.2, 2.5.7 Dragging movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).

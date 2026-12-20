@@ -1,6 +1,6 @@
 ---
 name: design-core
-description: Shared design principles that the other design skills build on. Covers visual composition (alignment, contrast, hierarchy, proximity, white space, repetition, unity), actions (which form a button, link, switch or menu takes), page structure (header, hero, type, responsive widths, motion), interface writing (voice, tone, labels, errors, empty states, field hints), and an interface quality baseline (states, accessibility, focus, motion, copy, AI tells). Use when designing or reviewing a screen, page, component, flow, or UI copy, when another design skill (design-flow, figma-generate-design, a frontend build) is about to place or write something, or when the user asks "review this design", "is this layout right", "check the UI copy", "design principles", "หลักการออกแบบ", "ตรวจงานดีไซน์", "เขียนข้อความบนหน้าจอ", or says a screen or page "looks generic", "looks AI-made", "needs more taste", "every button looks the same", "square buttons", "make it responsive", "fix the hero", "fix the header", "add motion", "too much text", "too wordy", "explains too much" or "should be obvious without reading" (see first, understand first: the glance test and word budget), or an open creative choice (a name, headline, palette, poster, cover, game idea) is left to the agent or called "too generic", "boring", "typical AI", "too safe", "cliché" or "seen it before", or wants to design from reference images, Inspo or Awwwards references, three variants, or a long "cook" iteration loop scored against references, or hands over one picture of a robotic animal, machine or device to rebuild in three.js as an object that takes itself apart (a "cutaway", "exploded view", "make this image a 3D model that comes apart", a 60 fps teardown film with a synced score). Not a style of its own: it never overrides the file's or product's existing design system.
+description: Shared design principles that the other design skills build on. Covers visual composition (alignment, contrast, hierarchy, proximity, white space, repetition, unity), actions (which form a button, link, switch or menu takes), page structure (header, hero, type, responsive widths, motion), interface writing (voice, tone, labels, errors, empty states, field hints), and an interface quality baseline (states, accessibility, focus, motion, copy, AI tells). Use when designing or reviewing a screen, page, component, flow, or UI copy, when another design skill (design-flow, figma-generate-design, a frontend build) is about to place or write something, or when the user asks "review this design", "is this layout right", "check the UI copy", "design principles", "หลักการออกแบบ", "ตรวจงานดีไซน์", "เขียนข้อความบนหน้าจอ", or says a screen or page "looks generic", "looks AI-made", "needs more taste", "every button looks the same", "square buttons", "make it responsive", "fix the hero", "pick a theme", "colour scheme", "which font", "design system", "ugly button", "ugly navbar", "fix the header", "add motion", "too much text", "too wordy", "explains too much" or "should be obvious without reading" (see first, understand first: the glance test and word budget), or an open creative choice (a name, headline, palette, poster, cover, game idea) is left to the agent or called "too generic", "boring", "typical AI", "too safe", "cliché" or "seen it before", or wants to design from reference images, Inspo or Awwwards references, three variants, or a long "cook" iteration loop scored against references, or hands over one picture of a robotic animal, machine or device to rebuild in three.js as an object that takes itself apart (a "cutaway", "exploded view", "make this image a 3D model that comes apart", a 60 fps teardown film with a synced score). Not a style of its own: it never overrides the file's or product's existing design system.
 ---
 
 # Design Core
@@ -36,7 +36,7 @@ everything below serves it.
   plus shape plus one word.
 - Checked by [`scripts/glance.py`](scripts/glance.py) (word budget, text-blurred shots, and
   findings by id: gradient-bg, glass, glow, purple-accent, emoji, stock-copy, radius-scale,
-  unlabeled, contrast, tap-size, focus, overflow, boxed-nav, box-crowd, instant-press, empty-side) and a fresh critic who sees only the blurred shots.
+  unlabeled, contrast, tap-size, focus, overflow, boxed-nav, box-crowd, instant-press, empty-side, nav-texture, odd-corner) and a fresh critic who sees only the blurred shots.
 
 **Composition** (detail and checks: [references/visual-principles.md](references/visual-principles.md))
 
@@ -47,12 +47,18 @@ everything below serves it.
   a screen feel designed.
 - Contrast is for meaning: the primary action, the error, the current item. Not decoration.
 
+**Design system first** (detail and checks: [references/design-system.md](references/design-system.md))
+
+- Open style choices become three working directions on one board; the user picks direction, colours and pictures before
+  any screen is built. The pick is frozen in `design/system.toon`, where each token and component cites a reference.
+- The theme lives in the pictures and the words. Header, buttons and fields stay plain.
+
 **Actions** (detail and checks: [references/actions.md](references/actions.md))
 
 - The form follows the job: the one next step is filled, going somewhere is a link or the whole row, a state is a
   segmented control that saves itself, search is one field, the rest sits in a menu or a toolbar.
-- The same rectangle with an icon and a word for everything is the default here; pills everywhere is the second. The
-  shape gets a one-sentence reason from the product.
+- The same rectangle with an icon and a word for everything is the default here. The shape comes from the approved system,
+  never from the theme.
 
 **Page structure** (detail and checks: [references/page-structure.md](references/page-structure.md))
 
@@ -146,18 +152,21 @@ over the result with its bench.
    Skipping it silently is the main reason a page comes back as the stock template.
 3. **Name the defaults** for this kind of screen and leave them ([off-default.md](references/off-default.md)).
    Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary.
-4. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
+4. **Direction** ([design-system.md](references/design-system.md)), when the product has no system: the board with three
+   working directions, then one question to the user. No screen is built before the answer. Freeze it and run
+   `scripts/system.py`.
+5. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
    product is, the states (default, error on the field, busy), the one next press. Then list every action with its
    job and form ([actions.md](references/actions.md#1-pick-the-form-from-what-the-action-does)), and one line each for header,
    first screen, type, widths and motion ([page-structure.md](references/page-structure.md)).
-5. **Build** the default state at every width, then the error and busy states, with labelled inputs, a visible
+6. **Build** the default state at every width, then the error and busy states, with labelled inputs, a visible
    focus ring and 44 px targets on phones. Give every control, error and empty state its test id, and list
    them in `design/elements.toon` ([testable elements](../../software-engineer/qa/test-design/references/testable-elements.md)).
    New product with no language named: English and Thai, with the switch ([languages.md](references/languages.md)).
-6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,820,1440`, with
+7. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,820,1440`, with
    `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
    page as an absolute path). Exit 0, or every remaining id waived with its reason.
-7. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
+8. **Critic:** two fresh subagents (sonnet tier: haiku critics spread 2 points on one screen), only the `-blur.png` shots in neutral
    folders, blind A/B against the previous round when there is one, plus one side-by-side
    (reference left, build right) scored for closeness. Then the same critics get the **readable** shots at all three
    widths and the action list, and score actions, composition, type, spacing and widths: blocked-out text can't
@@ -167,7 +176,7 @@ over the result with its bench.
    **Gate:** below the bar on any score, nothing is published, deployed or merged. After the third
    round, ask the user in one question: ship at the current score (name it and the faults left) or
    run another round. An earlier stop is the same question, never a silent hand-over.
-8. **Hand over** the `inventory.toon` path and what was reused from it, the refs (or the tried
+9. **Hand over** the `system.py` result, the `inventory.toon` path and what was reused from it, the refs (or the tried
    sources and their errors), the bench row, the critic scores of the final version, the faults
    left, every waiver and assumed fact, and the gate answer when a score was under its bar. A new colour, radius, font or component
    that the inventory already had an answer for is a fault, not a style choice.
@@ -217,7 +226,8 @@ HUD and menus: the brief gate, Roblox's safe insets and conventions, three more 
 | Word budget: explainers, fold words, label length (`glance.py`) | see-first.md |
 | Hierarchy and emphasis | visual-principles.md |
 | Alignment, proximity, white space | visual-principles.md |
-| Actions: form fits the job, shape has a reason, states drawn | actions.md |
+| System: approved, every part cites a reference and looks like it | design-system.md |
+| Actions: form fits the job, plain shape, states drawn | actions.md |
 | Header and first screen: one composition, width used | page-structure.md |
 | Type: roles, steps, headline breaks | page-structure.md |
 | Widths: 390, 820 and 1440 each composed | page-structure.md |
