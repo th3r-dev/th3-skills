@@ -49,6 +49,17 @@ which is a question nobody may answer. The kit keeps only:
    skills (refusing a kit that no longer matches its manifest) into the goalcup home's `skills/`, merges the three hooks into its `settings.json` (backup
    kept), never touches `~/.claude`, and warns about anything else that home loads. `uv` must be on PATH:
    the hooks run through it. Keep the kit folder in place until judging ends.
+
+   More th3-skills go in with `--with <shipped skill>` (repeatable), for example
+   `--with th3-skills --with plans --with software-engineer --with thai-mock-naming`. Each is copied
+   whole and listed on the manifest's `with:` line, so it is disclosed with the run. `build` refuses
+   `agent-kit` (cost and persist are in already, the rest asks questions nobody answers), `security-team`
+   (ARTEX is a second agent) and any skill only a person may call. `--no-comments-hook` (needs
+   `--with software-engineer`) adds the no-comments PostToolUse hook, recorded as `hooks: kit, no-comments`.
+   Every extra skill is more context on every turn, so add only what the product needs, and practise
+   with the same kit you will run. `goalcup-run` wins where an extra skill disagrees (`plans` would open a
+   ticket and a PR into `dev`, and only `main` is judged). Installing another kit removes the skills and
+   the hook the earlier one added.
 4. **Clean the account.** claude.ai connectors and synced plugins arrive at every launch. Turn off every one
    the run must not reach (mail, drive, trackers); they are context and a privacy leak.
 5. **Write the prompt** from [`references/prompt-template.md`](references/prompt-template.md), then
