@@ -99,7 +99,7 @@ Hand over `gaps.md` with the root cause per defect in one line each, then the ne
 - **Business before screens.** A case written from the UI alone tests what was built, not what was
   needed.
 - **Read-only on the source.** Onboarding reads tickets, notes and code; it changes nothing there.
-- **Mock data in examples** follows [thai-mock-naming](../../../thai-mock-naming/SKILL.md)
+- **Mock data in examples** follows [thai-mock-naming](../../../global-rules/thai-mock-naming/SKILL.md)
   (ทดสอบ / นามสมมุติ), never a real-looking name.
 - Outputs: `<feature>.toon` + `gaps.md`; a draw.io state diagram and an `.xlsx` (State Register,
   Transition Table, Test Scenarios, Legend & Q&A) when the owner asks for them.

@@ -26,13 +26,13 @@ Thai mock data converges on `สมชาย ใจดี` and `สมหญิ�
 Copy into a project's skills directory:
 
 ```bash
-cp -r skills/shipped/thai-mock-naming ~/.claude/skills/
+cp -r skills/shipped/global-rules/thai-mock-naming ~/.claude/skills/
 ```
 
 Or via [`npx skills`](https://dev.to/baltz/sharing-skills-with-npx-2nbc):
 
 ```bash
-npx skills@latest add TheeraphatStudent/th3-skills --skill thai-mock-naming
+npx skills@latest add th3r-dev/th3-skills --skill global-rules
 ```
 
 ## Use

@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 from icons import icon  # noqa: E402
 
 W, H = 1280, 640
-INSTALL = {g: "software-engineer" for g in ("devops", "qa", "containers", "dependency-vuln-explainer")}
+INSTALL = {**{g: "software-engineer" for g in ("devops", "qa", "containers", "dependency-vuln-explainer")}, "thai-mock-naming": "global-rules"}
 
 SKILLS = {
     "th3-skills": (
@@ -74,6 +74,13 @@ SKILLS = {
          ("Build", "a fingerprinted outline, locally"), ("Brief", "outline first, task and check last"),
          ("Stats", "hit rate per agent, cold ones named")],
         ["one total hit rate,", "and which agents missed"]),
+    "global-rules": (
+        ["Short, sorted reports,", "in every job."],
+        ["Two sub-skills: report-style,", "thai-mock-naming."],
+        [("Result", "done, failed, or the answer"), ("Decide", "one question, with a pick"),
+         ("Facts", "failures first, then impact"), ("Open", "what was not checked"),
+         ("Language", "English; Thai when you ask")],
+        ["a report you can act on", "from its first sentence"]),
     "thai-mock-naming": (
         ["Thai mock names,", "fake on sight."],
         ["Real Thai text for the code to handle,", "and one grep finds every row."],
