@@ -48,9 +48,9 @@ SKILLS = {
         ["a skill that works on any agent,", "and a clean handoff protocol"]),
     "design": (
         ["Design from references,", "scored by a critic."],
-        ["Four sub-skills: core, flow,", "banner-design, thumbnail-keyart."],
+        ["Four sub-skills: core, flow,", "banner-design, ref-library."],
         [("core", "principles, taste, a scored loop"), ("flow", "Figma screens with their flow"),
-         ("banner-design", "brand side, four jobs, a CTA"), ("thumbnail-keyart", "a game in one frame, read back blind")],
+         ("banner-design", "brand side, four jobs, a CTA"), ("ref-library", "134 brands and a taste kit, pinned")],
         ["a design that passes the critic", "and the bench, not the author"]),
     "marketing": (
         ["Price from your costs,", "sell in the form's fields."],

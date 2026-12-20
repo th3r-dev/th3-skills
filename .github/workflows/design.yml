@@ -1,0 +1,40 @@
+name: design
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/shipped/design/**'
+      - '.github/workflows/design.yml'
+  pull_request:
+    paths:
+      - 'skills/shipped/design/**'
+      - '.github/workflows/design.yml'
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: skills/shipped/design
+
+jobs:
+  test:
+    name: self-checks (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
+        with:
+          version: '0.12.5'
+          enable-cache: false
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: "uv venv && uv pip install --no-build fonttools==4.65.0 brotli==1.2.1"
+      - name: Script self-checks
+        run: |
+          uv run --no-build --locked --no-project python ref-library/scripts/refs.py --selftest
+          uv run --no-build --locked --no-project python core/scripts/inventory.py --selftest
+          uv run --no-build --locked --no-project python banner-design/scripts/banner.py --selftest
