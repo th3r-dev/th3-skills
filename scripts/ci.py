@@ -5,7 +5,7 @@
 """Run the GitHub workflow steps for skills locally, the same commands CI runs.
 
     uv run --script scripts/ci.py              # workflows touched since dev (layout always runs)
-    uv run --script scripts/ci.py qa game-dev  # named workflows
+    uv run --script scripts/ci.py qa design  # named workflows
     uv run --script scripts/ci.py --all
 
 Exit 1 if any step fails; prints the tail of each failure.
