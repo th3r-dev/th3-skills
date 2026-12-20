@@ -93,9 +93,12 @@ def load(path):
 
 
 def save(path, state):
+    """Write atomically, readable and writable by this user only: `done` runs the checks stored here."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.chmod(0o700)
     tmp = path.with_suffix(f".{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    with open(os.open(tmp, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
     for attempt in range(20):
         try:
             return os.replace(tmp, path)
@@ -512,6 +515,7 @@ def selftest():
         assert cli("done") == 1
         assert cli("start", "g", "--check", check, "--max-rounds", "3") == 0
         assert cli("start", "other", "--check", check) == 1
+        assert os.name == "nt" or state_path("a").stat().st_mode & 0o077 == 0
         assert hook(ask)["hookSpecificOutput"]["permissionDecision"] == "deny"
         assert hook({**ask, "tool_name": "Bash"}) is None
         assert hook({**stop, "session_id": "b"}) is None
