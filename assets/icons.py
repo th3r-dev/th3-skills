@@ -10,6 +10,7 @@ import glob
 import os
 
 Y, INK = "#FFD60A", "#0A0A0A"
+GROUPS = ("software-engineer", "global-rules")
 SW = 5
 
 
@@ -77,6 +78,9 @@ ART = {
         f'<path d="M20 28V92Q20 104 60 104Q100 104 100 92V28" {_s()}/>'
         f'<path d="M20 50Q20 62 60 62Q100 62 100 50M20 72Q20 84 60 84Q100 84 100 72" {_s(4)}/>'
         f'<ellipse cx="60" cy="28" rx="40" ry="12" {_f()}/>'),
+    "global-rules": (
+        f'<path d="M14 14H106V84H56L34 106V84H14Z" {_s()}/>'
+        f'<path d="M30 34H90" {_s(8)}/><path d="M30 50H76" {_s(5)}/><path d="M30 64H58" {_s(3.5)}/>'),
     "thai-mock-naming": (
         f'<rect x="6" y="24" width="108" height="72" rx="8" {_s()}/>'
         f'<rect x="16" y="38" width="30" height="40" rx="3" {_s(4)}/>'
@@ -112,7 +116,7 @@ def icon_svg(name):
 
 if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    dirs = {os.path.basename(os.path.dirname(f)): os.path.dirname(f) for f in glob.glob(os.path.join(root, "skills", "*", "*", "SKILL.md")) + glob.glob(os.path.join(root, "skills", "shipped", "software-engineer", "*", "SKILL.md"))}
+    dirs = {os.path.basename(os.path.dirname(f)): os.path.dirname(f) for f in glob.glob(os.path.join(root, "skills", "*", "*", "SKILL.md")) + [f for group in GROUPS for f in glob.glob(os.path.join(root, "skills", "shipped", group, "*", "SKILL.md"))]}
     shipped = {n for n, d in dirs.items() if os.path.basename(os.path.dirname(d)) == "shipped"}
     assert shipped <= set(ART) <= set(dirs), f"shipped skills without an icon: {sorted(shipped - set(ART))}; icons without a skill: {sorted(set(ART) - set(dirs))}"
     for name in sorted(ART):

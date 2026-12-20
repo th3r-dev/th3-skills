@@ -1,7 +1,7 @@
 {
   "name": "th3-skills",
-  "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation (doc-style, mom-report, manday-evaluation, pdf-operations), cross-agent-skills, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
-  "version": "5.0.3",
+  "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation (doc-style, mom-report, manday-evaluation, pdf-operations), cross-agent-skills, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder, i18n), th3-skills, global-rules (report-style, thai-mock-naming).",
+  "version": "5.1.0",
   "author": {
     "name": "TheeraphatStudent"
   },
@@ -40,12 +40,12 @@
     "./skills/shipped/cross-agent-skills",
     "./skills/shipped/design",
     "./skills/shipped/documentation",
+    "./skills/shipped/global-rules",
     "./skills/shipped/marketing",
     "./skills/shipped/plans",
     "./skills/shipped/security-team",
     "./skills/shipped/software-engineer",
-    "./skills/shipped/th3-skills",
-    "./skills/shipped/thai-mock-naming"
+    "./skills/shipped/th3-skills"
   ],
   "agents": [
     "./skills/shipped/software-engineer/flow-coder/agents/flow-coder.md"

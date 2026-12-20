@@ -15,7 +15,7 @@ place; this file decides whether it gets a place at all.
 | `object` | Show the thing itself: the device, its screen, its tray, the file, the page. The real object with its real state is the interface. | A card with the object's name and a paragraph about it |
 | `state` | State is drawn: fill level, lit or dark, a moving part, a colour **plus** a shape or icon. One glance, no sentence. | "The printer is not answering. Check that…" |
 | `one-next` | One next action per view, the most visible pressable thing on it, placed where the eye lands after reading the state. | Three equal buttons, or the action hidden in a sentence ("scan again to find it") |
-| `afford` | What can be pressed looks pressable (raised, outlined, a cursor, a hover); what can't, doesn't. Dragging shows a handle, a list shows that it scrolls. | "Click a card to open it", "Tap here to change" |
+| `afford` | What can be pressed looks pressable, in the form its job asks for ([actions.md](actions.md)), not a box around everything; what can't, doesn't. Dragging shows a handle, a list shows that it scrolls. | "Click a card to open it", "Tap here to change" |
 | `in-place` | Feedback happens on the thing that was touched: it presses, spins, fills, ticks. | A toast or paragraph somewhere else saying it worked |
 | `on-demand` | Details live one step away: hover, a disclosure, a sheet. The default view keeps only what the next decision needs. | Paths, file names, IDs and settings summaries on the main view |
 | `once` | A fact appears once per view. The status in the header is not repeated in a banner and a list row. | The same address in the title, the alert and the hint |
@@ -52,7 +52,7 @@ illustration that only fills space is still slop.
 
 ## The glance test (the check)
 
-Run [`scripts/glance.py`](../scripts/glance.py) on every view at phone and desktop width:
+Run [`scripts/glance.py`](../scripts/glance.py) on every view at phone, middle and desktop width:
 
 ```bash
 uv run --script scripts/glance.py --out work/glance <url> [<url> ...]   # --out must sit inside the current folder

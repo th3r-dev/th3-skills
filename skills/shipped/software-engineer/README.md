@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/hero.svg" width="100%" alt="software-engineer: build, test, ship and run it. Five groups: devops, qa, containers, dependency-vuln-explainer, release-docs."></p>
+<p align="center"><img src="assets/hero.svg" width="100%" alt="software-engineer: build, test, ship and run it. Seven groups: devops, qa, containers, vulnerabilities, release docs, flow-coder, i18n."></p>
 
 # software-engineer
 
-Software engineering toolkit, one skill with six groups of sub-skills under one rule set.
+Software engineering toolkit, one skill with seven groups of sub-skills under one rule set.
 
 | Group | What it does |
 |---|---|
@@ -12,6 +12,7 @@ Software engineering toolkit, one skill with six groups of sub-skills under one 
 | [`dependency-vuln-explainer`](dependency-vuln-explainer/README.md) | Does a Dependabot alert or CVE reach the app, with the fix options ranked |
 | [`release-docs`](release-docs/SKILL.md) | The release report for the PM, the BA and QA, checked by a script and rendered to PDF |
 | [`flow-coder`](flow-coder/SKILL.md) | Flow first (Mermaid flowchart, data table, cases), then data-driven code and a hardcode scan; ships the `flow-coder` agent |
+| [`i18n`](i18n/SKILL.md) | English and Thai from the first commit: which language a request gets, message catalogs, Thai dates and sorting, and a script that fails on a missing or mismatched message |
 
 ## Rules
 

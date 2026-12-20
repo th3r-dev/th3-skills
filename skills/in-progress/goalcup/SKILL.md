@@ -1,9 +1,13 @@
 ---
 name: goalcup
-description: Prepare a /goal Cup run (One Prompt, One Agent, 168 Hours, agentcommunity.org/goalcup) with a compact agent-kit that keeps to the event rules. Builds a frozen kit (agent-kit cost + persist, no board, plus the goalcup-run rules the agent follows inside the run), installs it into goalcup's own Claude Code home, checks the project folder and the prompt against the rules, and walks the practice run. Use WHENEVER the user mentions the /goal Cup, Goal Cup, goalcup, goal-cup-proxy, a 168-hour or one-prompt agent challenge, "เตรียม goal cup", "ตั้งค่า agent-kit สำหรับแข่ง", or asks whether a tool, skill, repo or harness is allowed in the run.
+description: Prepare a /goal Cup run (One Prompt, One Agent, 168 Hours, agentcommunity.org/goalcup) with a compact agent-kit that keeps to the event rules. Builds a frozen kit (agent-kit cost + persist, no board, plus the goalcup-run rules the agent follows inside the run), installs it into goalcup's own Claude Code home, checks the project folder and the prompt against the rules, and walks the practice run. For the Goal Cup event only, and only when the user calls it (/goalcup) or asks to work on the event. A normal build, a bench or a smoke test of th3-skills uses plans instead.
+disable-model-invocation: true
 ---
 
 # /goal Cup: a compact agent-kit for the run
+
+**Only for the event, only when the user asks.** A normal build or a bench of th3-skills goes through
+[`plans`](../../shipped/plans/SKILL.md) with the plugin: this kit leaves most skills out and adds rules that make no sense elsewhere.
 
 The event's rules are the contract: `docs/RULES.md` in
 [agentcommunity/goal-cup-proxy](https://github.com/agentcommunity/goal-cup-proxy), read at commit
@@ -54,7 +58,7 @@ what the agent reads must be in the disclosed copy.
    the hooks run through it. Keep the kit folder in place until judging ends.
 
    More th3-skills go in with `--with <shipped skill>` (repeatable), for example
-   `--with th3-skills --with plans --with software-engineer --with thai-mock-naming`. Each is copied
+   `--with th3-skills --with plans --with software-engineer --with global-rules`. Each is copied
    whole and listed on the manifest's `with:` line, so it is disclosed with the run. `build` refuses
    `agent-kit` (cost and persist are in already, the rest asks questions nobody answers), `security-team`
    (ARTEX is a second agent) and any skill only a person may call. `--no-comments-hook` (needs

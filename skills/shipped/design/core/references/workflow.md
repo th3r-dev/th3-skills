@@ -70,7 +70,8 @@ element you plan to place, with its `file:line`. An element with no source is a 
 Write the plan as text and show it:
 
 - Content order, most important first.
-- The one focal point and the primary action.
+- The one focal point, and every action with its job and form ([actions.md](actions.md)).
+- Header, first screen, type, widths and motion, one line each ([page-structure.md](page-structure.md)).
 - The states: default, empty, loading, error, long content (see [interface-quality.md](interface-quality.md)).
 - Any flow as `[step] → <decision?> --True--> [step]`.
 - The visible text, in the product's words (see [writing.md](writing.md)), written before the layout.
@@ -116,6 +117,9 @@ For each screen, the developer gets:
 - **States**, each one designed, not described.
 - **Behavior**: branches, alert texts and their exits, role gates, where each action leads.
 - **Tokens and components used**, so nothing has to be measured from pixels.
+- **Element map**: `design/elements.toon`, one row per element a test or a person acts on, with its id, role,
+  message and states ([testable elements](../../../software-engineer/qa/test-design/references/testable-elements.md)).
+  The id is chosen here, not by whoever writes the test.
 - **Edge cases**: long text, empty data, slow network, no permission.
 - **Gaps**: anything still a placeholder, missing a token, or decided "for now".
 

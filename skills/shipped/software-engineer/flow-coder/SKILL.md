@@ -66,6 +66,7 @@ Read the task and every file the change touches first. Then write `flow.md` next
    | invalid input, then a valid retry | an error state that blocks the next try |
    | a double click or a resubmit | duplicate rows, a race |
    | each role or permission that sees it | a button shown to a role the API rejects, or the reverse |
+   | each language the product has, and a switch midway | leftover text, a lost form, a Buddhist year read as Christian ([`i18n`](../i18n/SKILL.md)) |
    | what is shown matches what is stored | a count, total or status computed in the UI that differs from the DB |
 
    Number the cases (`C1`, `C2`, …). The same numbers go on the tests and on the evidence.
@@ -79,6 +80,9 @@ Build exactly the flowchart. Rules on top of the [group rules](../SKILL.md#rules
 - **Read, don't assume.** Paths come from arguments or are found (`glob`, `Path.cwd()`), columns from the
   header row, enum values from the schema or the API, hosts from the inventory. Never a literal IP, URL,
   absolute path, email, ID or secret in code.
+- **A test can find every element.** A screen puts the ids from `design/elements.toon` on the real elements, as
+  plain strings; no map yet means writing one first
+  ([testable elements](../qa/test-design/references/testable-elements.md)), then `elements.py` passes on the map and the code.
 - **Tables over branches.** When cases differ only by data, put the cases in one mapping or one spec list and
   run one loop or one dispatch over it (`HANDLERS[kind](row)`), instead of an `if/elif` per case. A new case
   is then a new row, not new code.

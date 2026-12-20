@@ -46,7 +46,8 @@ uv run --no-project python scripts/onboard.py
 | A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
 | Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
-| Fake-but-realistic Thai test data | [`thai-mock-naming`](../thai-mock-naming/SKILL.md) |
+| Fake-but-realistic Thai test data | [`thai-mock-naming`](../global-rules/thai-mock-naming/SKILL.md) |
+| A shorter or sorted report, a summary of the work, a Thai version of one | [`report-style`](../global-rules/report-style/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`cross-agent-skills`](../cross-agent-skills/SKILL.md) |
 
 ## How to route
@@ -57,7 +58,8 @@ uv run --no-project python scripts/onboard.py
 4. **Open that skill's SKILL.md and follow it.** This front door only routes; the owning skill does the work.
 5. If nothing fits, say so and proceed without a skill — don't force one.
 
-Whatever the route, code follows the software-engineer rules: no comments, Python through uv.
+Whatever the route, reports follow [`global-rules`](../global-rules/SKILL.md) (result first, short, sorted, English unless
+the user asks for Thai), and code follows the software-engineer rules: no comments, Python through uv.
 
 ## Rules every route keeps
 
