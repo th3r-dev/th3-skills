@@ -58,7 +58,8 @@ A search made of the obvious words returns the obvious sites, and the build copi
 4. **Start again for every project and every new round.** References from an earlier build are used up: an address counts again
    only if the user names it. `system.py --used <earlier system.toon>` fails a list that repeats more than a third
    (copy the earlier file into the project folder first; it reads nothing outside).
-5. Write a `searches` row per search as it was typed: the words, where, what was kept. Then `system.py design/system.toon
+5. Add a `searches` row right after each search: the words copied from the call, where, what was kept, or `none`. Every search
+   gets a row, none is reworded or added later: `system.py` reads the rows, not the log, so a tidied list hides a usual search. Then `system.py design/system.toon
    --search` must pass before anything is built; a source that failed is replaced by another search, not written off. An approved design doesn't end the research: whatever it leaves
    open (motion, pictures, an empty state) still gets its own.
 
