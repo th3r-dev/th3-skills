@@ -9,7 +9,7 @@
       "name": "th3-skills",
       "source": "./",
       "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation (doc-style, mom-report, manday-evaluation, pdf-operations), cross-agent-skills, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
-      "version": "4.13.0",
+      "version": "5.0.0",
       "category": "productivity",
       "keywords": [
         "claude-code",
