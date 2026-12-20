@@ -12,10 +12,10 @@ fresh critic for the glance test (references/see-first.md).
 
 It also lists findings by id (references/taste.md, interface-quality.md): gradient-bg, glass,
 glow, purple-accent, emoji, stock-copy, radius-scale, unlabeled, contrast, tap-size, focus,
-overflow. Each is a fault to fix or to waive in writing.
+overflow; and from actions.md and page-structure.md: boxed-nav, box-crowd, instant-press, empty-side. Each is a fault to fix or to waive in writing.
 
 Run:
-  uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,1280] [--wait 1500] [--waive id,id]
+  uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,820,1440] [--wait 1500] [--waive id,id]
   uv run --script glance.py --selftest
 <dir> may sit in the working folder or the system temp folder; for a scratchpad, run from it with the
 page as an absolute path, so a bench never writes into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
@@ -138,6 +138,45 @@ SLOP = r"""() => {
   }
   if (radii.size > 3) add("radius-scale", null, [...radii].sort((a, b) => a - b).join("/") + " px");
   if (document.documentElement.scrollWidth > innerWidth + 1) add("overflow", null, `${document.documentElement.scrollWidth}px wide`);
+  const inkOf = (s) => ["Top", "Right", "Bottom", "Left"].filter((k) => {
+    const c = rgb(s["border" + k + "Color"]);
+    return parseFloat(s["border" + k + "Width"]) > 0 && s["border" + k + "Style"] !== "none" && c && c[3] !== 0;
+  }).length;
+  const filled = (s) => { const c = rgb(s.backgroundColor); return s.backgroundImage !== "none" || (c && c[3] !== 0); };
+  const actions = [...document.querySelectorAll("button, a[href], [role=button], input[type=submit]")]
+    .filter((el) => seen(el) && !el.closest("nav, [role=toolbar], [role=tablist], [role=radiogroup], [role=menu]"))
+    .map((el) => ({ el, s: getComputedStyle(el), r: el.getBoundingClientRect() }))
+    .filter(({ r }) => r.height <= 96 && r.width <= Math.max(360, innerWidth * 0.95));
+  const boxed = actions.filter(({ s }) => inkOf(s) === 4 || filled(s)).sort((a, b) => a.r.top - b.r.top);
+  for (const { el, s } of boxed) if (el.matches("a") && !filled(s)) add("boxed-nav", el, (el.innerText || "").trim());
+  const crowd = boxed.map((b) => boxed.filter((o) => o.r.top >= b.r.top && o.r.bottom <= b.r.top + innerHeight).length);
+  const most = Math.max(0, ...crowd);
+  if (most > 4) add("box-crowd", null, `${most} boxed actions in one screenful`);
+  const still = boxed.filter(({ s }) => s.transitionDuration.split(",").every((d) => parseFloat(d) === 0) && s.animationName === "none");
+  if (still.length) add("instant-press", still[0].el, `${still.length} of ${boxed.length} boxed actions change with no transition`);
+  if (innerWidth >= 1000) {
+    const boxes = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const p = walk.currentNode.parentElement;
+      if (!walk.currentNode.textContent.trim() || !p || p.closest("script, style, footer") || !seen(p)) continue;
+      const range = document.createRange(); range.selectNodeContents(walk.currentNode);
+      boxes.push(...range.getClientRects());
+    }
+    for (const el of document.querySelectorAll("img, svg, video, canvas, input, select, textarea, iframe"))
+      if (seen(el) && !el.closest("footer")) boxes.push(el.getBoundingClientRect());
+    for (const { r } of boxed) boxes.push(r);
+    const step = 8;
+    let run = 0, stacked = false, worst = 0;
+    for (let y = 0; y < innerHeight; y += step) {
+      const row = boxes.filter((b) => b.top < y + step && b.bottom > y);
+      if (row.some((b) => b.right > innerWidth * 0.55)) { run = 0; stacked = false; continue; }
+      run += step;
+      stacked = stacked || row.length > 0;
+      if (stacked) worst = Math.max(worst, run);
+    }
+    if (worst >= innerHeight * 0.25) add("empty-side", null, `right half empty for ${Math.round(100 * worst / innerHeight)}% of the first screen`);
+  }
   return out;
 }"""
 
@@ -246,9 +285,9 @@ def selftest():
         d = Path(d)
         wordy = d / "wordy.html"
         wordy.write_text("<h1>Printer</h1><p>Press the button below to start scanning your network for printers now.</p>"
-                         "<button style='padding:14px'>Scan the whole network again now</button><p hidden>hidden words do not count here at all ok</p>")
+                         "<button style='padding:14px;transition:scale .1s'>Scan the whole network again now</button><p hidden>hidden words do not count here at all ok</p>")
         quiet = d / "quiet.html"
-        quiet.write_text("<h1>Printer</h1><button aria-label='Scan the network' style='width:48px;height:48px'>⟳</button><span>78%</span>")
+        quiet.write_text("<h1>Printer</h1><button aria-label='Scan the network' style='width:48px;height:48px;transition:scale .1s'>⟳</button><span>78%</span>")
         slop = d / "slop.html"
         slop.write_text("<style>body{margin:0;background:linear-gradient(135deg,#6d28d9,#db2777);min-height:100vh}"
                         ".card{backdrop-filter:blur(12px);border-radius:24px;padding:20px;color:#fff}"
@@ -258,7 +297,16 @@ def selftest():
                         "<p class=hint>Forgot</p><button>Sign in</button></div>"
                         "<div style='width:900px;height:4px;border-radius:6px;background:#000'></div>")
         thai = d / "thai.html"
-        thai.write_text("<meta charset=utf-8><h1>เครื่องพิมพ์</h1><button style='padding:14px'>เริ่มต้นใช้งาน</button>", encoding="utf-8")
+        thai.write_text("<meta charset=utf-8><h1>เครื่องพิมพ์</h1><button style='padding:14px;transition:scale .1s'>เริ่มต้นใช้งาน</button>", encoding="utf-8")
+        boxes = d / "boxes.html"
+        boxes.write_text("<style>body{margin:40px}a,button{display:inline-block;padding:14px;border:2px solid #111;background:none;color:#111}</style>"
+                         "<h1>Sent</h1><a href='#w'>All work</a>" + "<p><button>Save</button></p>" * 5)
+        forms = d / "forms.html"
+        forms.write_text("<style>body{margin:40px}main{display:grid;grid-template-columns:1fr 1fr;gap:40px}button{padding:14px;transition:scale .1s}"
+                         "svg{width:100%;height:600px}</style><main><div><h1>Sent</h1><a href='#w'>All work</a><p><button>Save</button></p></div><svg></svg></main>")
+        bad, good = measure([boxes.as_uri(), forms.as_uri()], [1440], d / "wide", 0)
+        assert {"boxed-nav", "box-crowd", "instant-press", "empty-side"} <= {f["id"] for f in bad["found"]}, bad["found"]
+        assert good["found"] == [], good["found"]
         rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri(), thai.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
         a, b, c, t = rows
         assert (t["words"], t["longest_label"], t["over"]) == (3, 2, "-"), t
@@ -283,7 +331,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("urls", nargs="*")
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--widths", default="390,1280")
+    ap.add_argument("--widths", default="390,820,1440")
     ap.add_argument("--wait", type=int, default=1500)
     ap.add_argument("--waive", default="", help="finding ids judged false here, each with its reason in the report")
     ap.add_argument("--selftest", action="store_true")

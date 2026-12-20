@@ -29,7 +29,8 @@ code-side ones apply when the design is built or reviewed as code.
 
 ## Motion
 
-- Only for feedback or orientation, never decoration.
+- Three jobs: answer a press, show where something went, say once what the product is
+  ([page-structure.md](page-structure.md#5-motion)). Motion with none of them goes.
 - Respect reduced motion with a reduced or no-motion variant.
 - Animate transform and opacity; motion can be interrupted by input.
 
@@ -55,6 +56,8 @@ code-side ones apply when the design is built or reviewed as code.
 - A generic row of three feature cards.
 - Large rounded cards wrapped around everything.
 - Empty marketing adjectives ("seamless", "powerful", "next-level").
+- One boxed shape for every action, links included ([actions.md](actions.md)).
+- A header of one name and one button; a heading and a button under a band of art, the other half empty.
 - Spacing and type sizes that drift off the scale.
 - Effects that don't help anyone understand the screen.
 - Emoji or unicode pictographs used as icons; icons from more than one family.

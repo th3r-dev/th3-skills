@@ -55,8 +55,9 @@ When the product leaves a choice open (palette, type pairing, hero layout, card 
 - The real thing shows: the product's own UI with its real data shapes, a different picture in
   each section, the same object leading at most three sections.
 - No caption explaining a picture. Credits go in one footer line.
-- One system: one button pair, one card style, one radius scale, one link style, two boxes deep at most.
-- Motion answers the user (hover, press, focus, a single entrance) and rests under reduced motion.
+- One system: one family of action forms, each with a job ([actions.md](actions.md)), one card style, one radius scale, one link style, two boxes deep at most.
+- Motion answers the user, shows where something went, or opens the page once with a moment from its subject
+  ([page-structure.md](page-structure.md#5-motion)), and rests under reduced motion.
   No fade-in on every section, no parallax text, no scroll-jacking, no tilt.
 
 ## 5. Copy tells to remove
@@ -79,7 +80,7 @@ Judge density, not single hits: one is a choice, a page full of them is a templa
 
 - Give every check an id (`hero-fold`, `tap-size`, `copy-buttons`) so a finding is traceable and
   a re-check confirms the same thing was fixed.
-- Look at the real render at 1440, 1024, 768 and 390 wide, and walk 320 for anything past the
+- Look at the real render at 1440, 820 and 390 wide, then 1920, and walk 320 for anything past the
   screen. Targets 44 px; nothing overlapping or hidden under a fixed bar.
 - Fix, re-check, at most three rounds, then report what is still open (the round limit in
   [workflow.md](workflow.md#5-review)).
