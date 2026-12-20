@@ -25,8 +25,9 @@ th3-skill that already owns that job, so nothing here re-implements what another
 | 3 · Ship | the engine files the ticket, writes the report, opens the PR | 2.5, 5, 6 | ticket, report, PR into `dev` |
 
 The engine runs autonomously — an unspecified choice is logged as an SRS assumption, never a question
-(see the sub-skill). `plans` adds only the routing: which skill owns each phase, and the work templates
-Phase 0 drops into the project.
+(see the sub-skill). When the user wants it to run unattended until it's done, start
+agent-kit [`persist`](../agent-kit/persist/SKILL.md) first, with the test matrix as its checks. `plans` adds
+only the routing: which skill owns each phase, and the work templates Phase 0 drops into the project.
 
 ## Rules every phase keeps
 
