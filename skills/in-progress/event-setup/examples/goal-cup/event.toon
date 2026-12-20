@@ -1,0 +1,30 @@
+event: The /goal Cup
+rules_url: https://github.com/agentcommunity/goal-cup-proxy/blob/2e286fa/docs/RULES.md
+rules_file: rules.md
+read_on: 2026-12-20
+starts: 2027-01-23T00:00:00Z
+ends: 2027-01-31T00:00:00Z
+branch: main
+fresh_start: yes
+unattended: yes
+files[2]: LICENSE,GOALCUP.md
+rules[19]{area,verdict,do,quote,source}:
+  time,must,"Start inside the 24-hour window; your own deadline is 168 hours after the start, so read it with `goalcup time-left`","opens 23 January 2027, 00:00 UTC and lasts 24 hours",Timeline
+  time,must,"Push before the deadline; nothing after it counts","There is no grace period for a build",Timeline
+  people,must,"Enter one main run per account","One main run per account.",Accounts and runs
+  ai,never,"Start a second harness or hand work to an outside agent","It must not start a different harness",Accounts and runs
+  ai,may,"Use subagents of the same harness","Your agent may spawn subagents of its own harness",Accounts and runs
+  human,must,"Type nothing after the prompt except \"keep going\"","the only human message permitted is \"keep going\"","One prompt, then only \"keep going\""
+  human,ask,"Is a prepared Stop hook that sends the agent back to work allowed?","",""
+  human,ask,"What may you do when the plan's usage limit runs out mid-run?","",""
+  prior,never,"Bring a prebuilt product or substantial product code","The judged result must be a fresh build",Prepared agent setups are allowed
+  prior,may,"Prepare skills, tools, accounts and services before the start","may be prepared before the run",Prepared agent setups are allowed
+  licence,must,"Put the MIT License in the repository","The MIT License must exist in the submitted repository",Submission
+  repo,must,"Use a new, empty, public GitHub repository","A GitHub repository is required for each real run",Prepared agent setups are allowed
+  repo,never,"Force-push","force-push during the run is flagged",Submission
+  submit,must,"Keep GOALCUP.md at the root current","`GOALCUP.md` is required",Submission
+  submit,must,"The owner hands in the setup video inside the start window, and the demo video and questionnaire within 24 hours after the run","Two videos and a questionnaire",Submission
+  judging,must,"Aim for the strongest finished product","The main Cup goes to the strongest final product",Compliance and judging
+  judging,ask,"What are the final judging criteria? They come out before the window opens","Final judging criteria will be published before the window opens",Compliance and judging
+  data,must,"Treat the prompt and the starting context as public","Each prompt becomes public at the latest at the end of the event","One prompt, then only \"keep going\""
+  data,never,"Put a key in the repository","Never put keys in your repository",Keys
