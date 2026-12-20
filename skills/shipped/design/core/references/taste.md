@@ -2,7 +2,7 @@
 
 Adapted from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT). That skill
 builds whole marketing sites with its own kit, dealers and a browser gate. This file keeps the
-method, not the kit, and runs under design-core's order of authority: the product's own system
+method, not the kit (the kit itself: [ref-library](../../ref-library/SKILL.md#taste-skill)), and runs under design-core's order of authority: the product's own system
 still wins over every rule here.
 
 ## 1. Classify the work first

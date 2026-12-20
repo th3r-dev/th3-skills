@@ -1,7 +1,7 @@
 {
   "name": "th3-skills",
   "description": "Claude Code skills that each do a whole job: agent-kit, design, documentation (doc-style, mom-report, manday-evaluation, pdf-operations), cross-agent-skills, marketing (incl. social-media), plans, security-team (blue team, user-invoked), software-engineer (devops, qa, containers, dependency-vuln-explainer, release-docs, flow-coder), th3-skills, thai-mock-naming.",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "author": {
     "name": "TheeraphatStudent"
   },
@@ -26,7 +26,7 @@
     "design",
     "figma",
     "banner",
-    "thumbnail",
+    "design-md",
     "blog",
     "marketing",
     "podman",

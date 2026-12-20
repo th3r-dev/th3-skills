@@ -38,7 +38,7 @@ SHIPPED = REPO / "skills" / "shipped"
 AGENT_KIT = SHIPPED / "agent-kit"
 NOT_EXTRA = {"agent-kit": "its cost and persist parts are in the kit already, without the yes / no offer",
              "security-team": "it runs ARTEX, a second agent with its own model, and only a person may call it"}
-PAGE_ONLY = ("flow", "banner-design", "thumbnail-keyart", "cutaway", "examples", "assets")
+PAGE_ONLY = ("flow", "banner-design", "ref-library", "cutaway", "examples", "assets")
 SLIM = {"design": PAGE_ONLY}
 NO_CREDIT = {"commit": "", "pr": ""}
 NO_COMMENTS = Path("software-engineer") / "scripts" / "no_comments.py"

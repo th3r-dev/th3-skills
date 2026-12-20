@@ -59,7 +59,7 @@ what the agent reads must be in the disclosed copy.
    `agent-kit` (cost and persist are in already, the rest asks questions nobody answers), `security-team`
    (ARTEX is a second agent) and any skill only a person may call. `--no-comments-hook` (needs
    `--with software-engineer`) adds the no-comments PostToolUse hook, recorded as `hooks: kit, no-comments`.
-   `--with design` copies only its page-building core (about 170 KB of 11 MB: no Figma, banner, thumbnail or cutaway parts).
+   `--with design` copies only its page-building core (about 170 KB of 11 MB: no Figma, banner, reference-download or cutaway parts).
    A product with screens needs it: without it the first rehearsal came out working and plain.
    Every extra skill is more context on every turn, so add only what the product needs, and practise
    with the same kit you will run. `goalcup-run` wins where an extra skill disagrees (`plans` would open a
