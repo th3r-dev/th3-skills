@@ -5,6 +5,7 @@
 """Check a frozen design system (design/system.toon) and that the code keeps to it.
 
   uv run --script system.py <system.toon> [<source folder or file> ...] [--used <earlier system.toon>]
+  uv run --script system.py <system.toon> --pick        draw the subject the page is built on
   uv run --script system.py <system.toon> --search      only the search, before anything is built
   uv run --script system.py --selftest
 
@@ -13,6 +14,7 @@ Findings, one per line, exit 1 on any:
   no-ref        a token or component cites no known reference, or a reference has no address
   no-motion     no motion row for load, hover, go or reduced (kind: tool needs no load), or one cites no known reference
   no-ban        no category, or no banned row for look, emblem, structure or motion with another answer
+  own-pick      under ten subjects of ten kinds, or picked: is missing or one of the first four
   usual-search  no search listed, or a gallery was searched with the category's own words
   usual-refs    more than one reference is a peer (a site of the same category), or under half come from the subject
   used-refs     more than a third of the addresses were already used by the --used system
@@ -26,6 +28,7 @@ import argparse
 import csv
 import hashlib
 import os
+import random
 import re
 import sys
 import tempfile
@@ -43,6 +46,7 @@ MOMENTS = ("load", "hover", "go", "reduced")
 REPEATED = 1 / 3
 LAYERS = ("look", "emblem", "structure", "motion")
 PEERS = 1
+SUBJECTS, OBVIOUS = 10, 4
 
 
 def parse(text):
@@ -117,6 +121,17 @@ def check_banned(words, rows):
             yield "no-ban", f"no usual {layer} named and replaced"
 
 
+def check_subjects(rows):
+    kinds = {row["kind"] for row in rows}
+    if len(kinds) < SUBJECTS:
+        yield "own-pick", f"{len(kinds)} kinds of subject listed, needs {SUBJECTS}"
+
+
+def check_picked(picked, rows):
+    if picked not in [row["thing"] for row in rows[OBVIOUS:]]:
+        yield "own-pick", f"picked: {picked or 'nothing'} is not a subject after the first {OBVIOUS}"
+
+
 def check_searches(words, rows):
     if not rows:
         yield "usual-search", "no searches listed"
@@ -149,7 +164,9 @@ def check_search(meta, tables):
     if meta.get("kind") == "tool":
         return []
     words = category_words(meta)
-    return [*check_banned(words, tables.get("banned", [])), *check_searches(words, tables.get("searches", [])),
+    subjects = tables.get("subjects", [])
+    return [*check_banned(words, tables.get("banned", [])), *check_subjects(subjects), *check_picked(meta.get("picked"), subjects),
+            *check_searches(words, tables.get("searches", [])),
             *check_origins(words, tables.get("refs", []))]
 
 
@@ -238,6 +255,15 @@ def report(found, summary):
     return 1 if found else 0
 
 
+def run_pick(system):
+    rows = parse(system.read_text(encoding="utf-8"))[1].get("subjects", [])
+    found = list(check_subjects(rows))
+    if found:
+        return report(found, "no draw")
+    print(f"picked: {random.SystemRandom().choice(rows[OBVIOUS:])['thing']}")
+    return 0
+
+
 def run_search(system):
     meta, tables = parse(system.read_text(encoding="utf-8"))
     return report(check_search(meta, tables), f"{len(tables.get('searches', []))} searches, {len(tables.get('refs', []))} references")
@@ -270,10 +296,11 @@ def selftest():
         assert set(kinds) == {"no-approval", "no-ref", "low-contrast", "ref-changed", "no-motion"} and kinds.count("no-ref") == 6, kinds
         assert len(list(check_motion([], {}, "tool"))) == 3 and list(check_motion([{"when": "go", "ref": "X"}], {}, None))[-1][1] == "go cites X"
         assert [k for k, _ in check_used(tables, tables)] == ["used-refs"] and not list(check_used(tables, {}))
-        assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["usual-search", "usual-refs"]
-        shop = {"category": "bike, cycle"}
+        assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["own-pick"] * 2 + ["usual-search", "usual-refs"]
+        shop = {"category": "bike, cycle", "picked": tables["subjects"][4]["thing"]}
+        assert len(list(check_picked(tables["subjects"][3]["thing"], tables["subjects"]))) == 1 and len(list(check_subjects(tables["subjects"][1:]))) == 1
         sites = [{"id": i, "url": u, "from": f} for i, u, f in (("R1", "https://www.bestbikes.com/x", "gallery"), ("R2", "https://a.org", "peer"), ("R3", "https://b.org", "subject"))]
-        usual = {"banned": tables["banned"], "searches": [{"words": "Bike shop", "where": "gallery"}, {"words": "bike frame jig", "where": "web"}], "refs": sites}
+        usual = {"banned": tables["banned"], "subjects": tables["subjects"], "searches": [{"words": "Bike shop", "where": "gallery"}, {"words": "bike frame jig", "where": "web"}], "refs": sites}
         assert [n for _, n in check_search(shop, usual)] == ["a gallery was searched for Bike shop", "2 peers: a.org, bestbikes.com", "1 of 3 sites come from the subject"]
         good = "".join(f"--{n}: {v};" for n, v in tokens.items())
         assert list(check_css(tokens, good)) == []
@@ -296,6 +323,7 @@ def main():
     parser.add_argument("system", nargs="?")
     parser.add_argument("sources", nargs="*")
     parser.add_argument("--used")
+    parser.add_argument("--pick", action="store_true")
     parser.add_argument("--search", action="store_true")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
@@ -304,6 +332,8 @@ def main():
     if not args.system:
         parser.error("give the system file, or --selftest")
     try:
+        if args.pick:
+            return run_pick(inside_cwd(args.system))
         if args.search:
             return run_search(inside_cwd(args.system))
         return run(inside_cwd(args.system), [inside_cwd(s) for s in args.sources], inside_cwd(args.used) if args.used else None)

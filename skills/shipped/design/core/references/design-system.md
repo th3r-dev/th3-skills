@@ -45,6 +45,18 @@ Write `design/system.toon`, and the tokens as CSS variables. Screens use only th
 approved: user 2026-12-20, direction A in yellow and black
 css: public/tokens.css
 category: portfolio, designer
+subjects[10]{kind,thing,fact}:
+  screen,the browser window,every project runs in one
+  tool,the keyboard,the work is typed
+  paper,the sketchbook,projects start there
+  room,the desk,one person works at it
+  machine,the bus destination roll,one project is a bus map
+  place,the ferry pier,one project is a ferry board
+  routine,reading the tide before leaving,one project is a tide table
+  material,enamel sign paint,the signs in the projects are painted
+  sound,the ticket punch,the bus map replaced paper tickets
+  person,the pier master calling names,the board took over that job
+picked: the bus destination roll
 banned[4]{layer,usual,instead,ref}:
   look,white page with large photographs,flat colour plates on yellow,user
   emblem,a laptop or a pencil,the sign and the boat from the projects themselves,R2
@@ -81,7 +93,7 @@ uv run --script scripts/system.py design/system.toon public src    # from the pr
 uv run --script scripts/motion.py --check --out <dir> <home page>  # once it runs
 ```
 
-Write `category`, `banned`, `searches` and `refs` first and run `system.py design/system.toon --search`: nothing is built until
+Write `category`, `subjects`, `banned`, `searches` and `refs` first and run `system.py design/system.toon --search`: nothing is built until
 it passes. `from` is `subject` (the real thing), `gallery` (a site of another trade), `peer` (a site of the same category, one at
 most) or `user` (the user named or picked it).
 
@@ -98,7 +110,7 @@ later is a change to this file, shown to the user, not a one-off in a screen.
 
 | Id | Finding | By |
 |---|---|---|
-| `no-approval`, `no-ref`, `no-motion`, `no-ban`, `usual-search`, `usual-refs`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
+| `no-approval`, `no-ref`, `no-motion`, `no-ban`, `own-pick`, `usual-search`, `usual-refs`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
 | `nav-texture` | The header has a picture, pattern or gradient behind its links | `glance.py` |
 | `odd-corner` | A button whose corners differ | `glance.py` |
 | `ref-ignored` | A header or button that looks unlike the reference it cites | critic, reference beside build |

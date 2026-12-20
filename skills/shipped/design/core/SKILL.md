@@ -144,8 +144,9 @@ over the result with its bench.
    fact as assumed in the hand-over.
 2. **Name the defaults** for this kind of screen and ban them, before any search ([off-default.md](references/off-default.md)).
    Login: the centered card on a gradient, "Welcome back", a social-button row, purple primary. Write the look, the emblem,
-   the page structure and the motion as `banned` rows ([how](references/reference-first.md#search-away-from-the-default)). Then roll
-   `scripts/seed.py visual` and keep the axis that fits a fact from step 1.
+   the page structure and the motion as `banned` rows ([how](references/reference-first.md#search-away-from-the-default)). List ten
+   real things around the product and let `scripts/system.py design/system.toon --pick` draw the one the page is built on:
+   your own "unusual" idea is the one every other run has too. Then roll `scripts/seed.py visual` for the finish.
 3. **References before any pixel** ([reference-first.md](references/reference-first.md#search-away-from-the-default)). The
    product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page, searched from the real things
    the product is about, at least half from outside web galleries and two filmed for motion: web search first,

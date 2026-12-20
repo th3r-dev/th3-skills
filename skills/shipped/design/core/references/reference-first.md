@@ -32,10 +32,15 @@ A search made of the obvious words returns the obvious sites, and the build copi
      opening hours" with new art on top is still the default page;
    - **motion**: what usually moves.
    Each row says what comes instead, and which reference it came from once there is one.
-2. **Roll a start** with `scripts/seed.py visual` and keep the axis that fits a fact about this product, with the reason.
-3. **Search the subject, not the category.** List the real things around the product (a tool, a room, a paper form, a person's
-   routine, a place), drop the ones a search for the trade returns first, and ask how each of the rest looks, is laid out
-   and moves. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys
+2. **Let chance pick the subject.** Asked for an unusual idea, the same model gives the same one every time: four of five
+   builds from one prompt came back with the same second choice. So write ten real things around the product as `subjects`
+   rows, in the order they come to mind, each of another kind (tool, machine, material, paper, room, place, routine, person,
+   sound, weather, season, waste, neighbour) and with the fact that ties it to the product. `system.py design/system.toon
+   --pick` strikes off the first four and draws one of the rest. Copy its answer to `picked:`. It leads the hero, the page
+   structure and the motion. Draw again once, and only when the drawn thing can't be tied to what the visitor came to do;
+   say so in the hand-over. `scripts/seed.py visual` then gives the finish: keep the axis that fits.
+3. **Search the subject, not the category.** Ask how the picked thing looks, is laid out and moves, then the same for the
+   two or three nearest to it on the list, never for one of the first four. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys
    of a tide machine. Not "portfolio animation".
    - **Galleries are for form, never for the trade.** Search Inspo and Awwwards for the structure you are after ("one long
      list with a fixed index"), without the category's words: they return the same few sites to everyone. `recommend` gets
