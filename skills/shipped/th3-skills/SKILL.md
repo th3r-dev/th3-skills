@@ -35,10 +35,10 @@ uv run --no-project python scripts/onboard.py
 |---|---|
 | Build / prove an idea, plan then build, "is this feasible", a PoC, spec-driven work (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
 | Write or change code inside an existing project: flow first, data-driven, no hardcoded values, no comments | [`flow-coder`](../software-engineer/flow-coder/SKILL.md) |
-| A screen, page, component, flow, UI copy, a banner, a game thumbnail or key art | [`design`](../design/SKILL.md) |
+| A screen, page, component, flow, UI copy, a banner, a look to learn from ("like Linear") | [`design`](../design/SKILL.md) |
 | Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../software-engineer/qa/SKILL.md) |
 | ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../software-engineer/devops/SKILL.md) |
-| A game — idea to playable, Roblox, VFX, engine MCP, game UI, 3D models | moved to [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio): use its `/game-dev` skill and commands there; nothing in th3-skills builds games |
+| A game — idea to playable, Roblox, VFX, engine MCP, game UI, 3D models, its thumbnail or key art | moved to [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio): use its `/game-dev` skill and commands there; nothing in th3-skills builds games |
 | Pricing, a marketplace listing, a blog post or its cover | [`marketing`](../marketing/SKILL.md) |
 | Document or report something, a house-style PDF/DOCX, PDF page ops | [`documentation`](../documentation/SKILL.md) |
 | The release report for the PM / BA / QA | [`software-engineer`](../software-engineer/SKILL.md) |

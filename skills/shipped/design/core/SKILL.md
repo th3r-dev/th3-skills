@@ -69,7 +69,7 @@ that survive see-first:
 [references/cook-loop.md](references/cook-loop.md))
 
 - References carry the look, the prompt stays short. The product's screens come first; outside
-  references (Inspo MCP, Awwwards MCP, the browser) fill only what it leaves open.
+  references (Inspo MCP, Awwwards MCP, [ref-library](../ref-library/SKILL.md), the browser) fill only what it leaves open.
 - New page: three static variants side by side before app code. Layout before motion.
 - A bar per dimension, scored by a fresh-context critic on side-by-side images. The author's own
   score never decides; a user's correction becomes a calibration offset.
@@ -119,7 +119,8 @@ over the result with its bench.
 2. **References before any pixel** ([reference-first.md](references/reference-first.md)). The
    product's own screens first; then 3–5 outside ones for a single screen, 9–12 for a page: Inspo
    `recommend(brief)` then one or two `search_screens`, Awwwards `search_sites` for a showcase page,
-   the browser when neither is connected. Save them as `refs/R01.png`…, write one line per ref on
+   [ref-library](../ref-library/SKILL.md) for a brand's tokens or when the product has no system of its own,
+   the browser when none is connected. Save them as `refs/R01.png`…, write one line per ref on
    what to take, and one line on what not to copy. This step is a gate: no build starts until the
    refs exist or every source has been tried and its error is written down for the hand-over.
    Skipping it silently is the main reason a page comes back as the stock template.
