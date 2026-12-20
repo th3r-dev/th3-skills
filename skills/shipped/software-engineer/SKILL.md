@@ -52,6 +52,8 @@ document, `documentation-doc-style` renders it.
   script. Never a bare `python` or `pip install` into the system interpreter.
 - **English and Thai by default.** A new product with screens ships in both, English first
   ([`i18n`](i18n/SKILL.md)). Skip it when the user names one language or the product already exists in one.
+- **Elements get their ids at design time.** Design, code and tests share `design/elements.toon`
+  ([testable elements](qa/test-design/references/testable-elements.md)).
 - **Ground every fact in the source**: the ticket, the command output, the PR. Never invent a number.
 - **Read-only first, approval before change**: anything that touches a real machine, deletes, installs
   or posts shows the plan or the dry run and waits for a yes.

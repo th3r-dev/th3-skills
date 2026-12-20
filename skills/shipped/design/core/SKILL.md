@@ -136,7 +136,8 @@ over the result with its bench.
 4. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
    product is, the states (default, error on the field, busy), the one next press.
 5. **Build** the default state, then the error and busy states, with labelled inputs, a visible
-   focus ring and 44 px targets on phones.
+   focus ring and 44 px targets on phones. Give every control, error and empty state its test id, and list
+   them in `design/elements.toon` ([testable elements](../../software-engineer/qa/test-design/references/testable-elements.md)).
    New product with no language named: English and Thai, with the switch ([languages.md](references/languages.md)).
 6. **Bench:** `uv run --script scripts/glance.py --out <dir> <page.html> --widths 390,1280`, with
    `<dir>` outside the repo: the system temp folder, or a scratchpad you `cd` into first (pass the
@@ -174,7 +175,8 @@ Its short form:
 5. Run `scripts/glance.py`, give the blurred shots to a fresh-context critic, score, fix the top
    findings, at most three rounds. Report before/after counts and scores. A long showcase build
    runs the cook loop instead.
-6. Hand off states, behavior, tokens and gaps per screen.
+6. Hand off states, behavior, tokens, gaps and the element map
+   ([testable elements](../../software-engineer/qa/test-design/references/testable-elements.md)) per screen.
 
 **When building**, read the reference that matches the work before placing or writing anything:
 see-first for every view, visual principles for layout, writing for the words that stay, interface quality for states and

@@ -20,6 +20,8 @@ the task touches.
    env, config files, the input's own headers or schema. Cases that differ only by data go in one table
    with one loop or dispatch. Overlapping subproblems get a recurrence and `functools.cache` or a
    bottom-up table.
+   A screen's elements carry the test ids from `design/elements.toon`
+   (`qa/test-design/references/testable-elements.md`).
 3. **Proof.** One test per case, `hardcode_scan.py` on the changed files, `no_comments.py`. Fix until all
    three pass. Then run every case on the real app (Playwright, the browser tool, or `curl` plus a DB
    read) and write one evidence line per case in `flow.md`. All of this happens before a PR is opened.

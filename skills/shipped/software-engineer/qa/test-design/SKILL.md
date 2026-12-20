@@ -9,7 +9,7 @@ description: >-
   gaps: what no case covers, and which part of the design let each past defect through
   (coverage.py). Use WHENEVER the work is "design test cases", "test scenarios for feature X",
   "decision table", "state transition", "business QA", "onboard me on the business", "what did our
-  test cases miss", "root cause of escaped bugs", "gap analysis", "ออกแบบเทสเคส", "ทำ decision table",
+  test cases miss", "root cause of escaped bugs", "data-testid", "selectors for automation", "prepare the screen for automated tests", "gap analysis", "ออกแบบเทสเคส", "ทำ decision table",
   "หา gap ของเทสเคส", "ทำไมบัคนี้หลุด", or before writing cases for a new or changed requirement.
 ---
 
@@ -69,6 +69,10 @@ Every case has an id (`TS_nnn`, scenario `TSI-nnn`), what it covers (TR ids and/
 **example data**, and an **Expected that is observable**: the text on screen, the status, the row,
 the value in the response. That Expected is what `qa/evidence` later checks the run against.
 Full rules, ID scheme, gates and deliverables: [`references/techniques.md`](references/techniques.md).
+
+**Cases that will be automated** name their elements by the id in `design/elements.toon`, which design writes with
+the screen, so the test can be written before the code is finished. The rules and the check:
+[`references/testable-elements.md`](references/testable-elements.md).
 
 ## 3 · Gaps and root cause
 
