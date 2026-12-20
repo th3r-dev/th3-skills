@@ -38,3 +38,4 @@ jobs:
       - name: Script self-checks (stdlib only, nothing installed)
         run: |
           uv run --no-build --locked --script scripts/kit.py --selftest
+          uv run --no-build --locked --script kit/goalcup-run/scripts/deadline.py --selftest

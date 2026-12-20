@@ -46,7 +46,7 @@ which is a question nobody may answer. The kit keeps only:
 
    `build` refuses uncommitted sources (`--allow-dirty` for a practice kit), and writes `MANIFEST.txt`:
    the commit and a SHA-256 per file, the frozen copy the rules ask you to disclose. `install` copies the
-   skills into the goalcup home's `skills/`, merges the three hooks into its `settings.json` (backup
+   skills (refusing a kit that no longer matches its manifest) into the goalcup home's `skills/`, merges the three hooks into its `settings.json` (backup
    kept), never touches `~/.claude`, and warns about anything else that home loads. `uv` must be on PATH:
    the hooks run through it. Keep the kit folder in place until judging ends.
 4. **Clean the account.** claude.ai connectors and synced plugins arrive at every launch. Turn off every one
@@ -55,7 +55,8 @@ which is a question nobody may answer. The kit keeps only:
    `K prompt ~/goal-prompt.txt`: length, `*`, lines starting with `/`, secrets, the MIT / `GOALCUP.md` /
    push asks, leftover placeholders.
 6. **Practice** with `goalcup start --practice` in an empty folder, more than once: check that the agent
-   loads `goalcup-run`, starts `persist`, refuses to ask, and that `goalcup time-left` works.
+   loads `goalcup-run`, starts `persist` with `--hold`, refuses to ask, keeps working after its first checks pass, and that
+   `goalcup time-left` works.
 7. **The run.** New public empty repository, fine-grained token for it (Contents and Workflows read and
    write, 30 days), project folder with `.gitignore` (`.env*`) and `.env.local`, then
    `K preflight ~/code/my-cup-run` before `goalcup start --repo <user>/<name> --prompt ~/goal-prompt.txt`.
@@ -78,8 +79,9 @@ Answer from RULES with the line, and mark what the rules don't settle. The usual
   goal mode the rules allow, and not a human message, but no rule names hooks. Ask
   goalcup@agentcommunity.org before the window and keep the answer.
 - **A plan's usage limit** over 168 hours: the event has no token limit, your plan does. Measure a long
-  practice run; an API key has no weekly limit but costs per token.
+  practice run; an API key has no weekly limit but costs per token. Ask the organizers what you may do when
+  the limit runs out mid-run: the rules only allow "keep going".
 
 ## Check
 
-`uv run --script scripts/kit.py --selftest`
+`uv run --script scripts/kit.py --selftest`, then `uv run --script kit/goalcup-run/scripts/deadline.py --selftest`

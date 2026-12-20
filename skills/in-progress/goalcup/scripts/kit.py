@@ -40,6 +40,11 @@ PROMPT_MARGIN = 3600
 ALLOWED = (".gitignore", ".DS_Store", ".env", ".env.*")
 TOKEN_LINE = re.compile(r"GH_TOKEN=github_pat_[A-Za-z0-9_]+")
 SECRET = re.compile(r"github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}")
+BOARD_SECTION = re.compile(r"### The board\n.*?(?=^## )", re.S | re.M)
+NO_BOARD = ((" Progress shows on a Paperclip board in a container, with a summary", " Progress shows in a summary"),
+            ("Summaries go to three places:", "Summaries go to two places:"),
+            ("for `tail -f`;\n- the board, as comments on the run's own issue, with one sub-issue per task.\n", "for `tail -f`.\n"))
+LINK = re.compile(r"\[([^\]]+)\]\((?!https?:)([^)#\s]*)(?:#([^)\s]*))?\)")
 SYNCED = ("Desktop", "Documents", "Dropbox", "OneDrive", "iCloud", "Google Drive", "Mobile Documents")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".venv")
 
@@ -62,6 +67,41 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def without_board(text):
+    """persist's guide without its Paperclip parts. A part that moved stops the build instead of staying in."""
+    text, found = BOARD_SECTION.subn("", text)
+    if not found or any(old not in text for old, _ in NO_BOARD):
+        raise SystemExit("persist/SKILL.md changed: update BOARD_SECTION and NO_BOARD in kit.py")
+    for old, new in NO_BOARD:
+        text = text.replace(old, new)
+    return text
+
+
+def anchors(path):
+    heads = re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8"), re.M)
+    return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
+
+
+def unlink_missing(path):
+    """Turn links to what the kit leaves out into plain text."""
+    def keep(match):
+        target = path.parent / match[2] if match[2] else path
+        ok = target.exists() and (not match[3] or match[3] in anchors(target))
+        return match[0] if ok else match[1]
+    path.write_text(LINK.sub(keep, path.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def check_kit(kit):
+    """Problems between the kit's files and its manifest."""
+    lines = (kit / MANIFEST).read_text(encoding="utf-8").splitlines()
+    listed = {name: digest for digest, name in (ln.split("  ", 1) for ln in lines if "  skills/" in ln)}
+    found = {p.relative_to(kit).as_posix(): p for p in (kit / "skills").rglob("*") if p.is_file()}
+    changed = [n for n in listed if n in found and sha256(found[n]) != listed[n]]
+    problems = ([f"changed: {n}" for n in changed] + [f"missing: {n}" for n in listed if n not in found]
+                + [f"not in the manifest: {n}" for n in found if n not in listed])
+    return problems, "dirty: yes" in lines
+
+
 def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SKILL_DIR):
     out = Path(out)
     sources = [agent_kit / "cost", agent_kit / "persist", skill_dir / "kit"]
@@ -80,6 +120,10 @@ def build(out, allow_dirty=False, force=False, agent_kit=AGENT_KIT, skill_dir=SK
     shutil.copytree(agent_kit / "cost", skills / "agent-kit" / "cost", ignore=IGNORE)
     shutil.copytree(agent_kit / "persist", skills / "agent-kit" / "persist",
                     ignore=shutil.ignore_patterns("board", "__pycache__", "*.pyc", ".venv"))
+    guide = skills / "agent-kit" / "persist" / "SKILL.md"
+    guide.write_text(without_board(guide.read_text(encoding="utf-8")), encoding="utf-8")
+    for page in skills.rglob("*.md"):
+        unlink_missing(page)
     commit = git("rev-parse", "HEAD") or "unknown"
     files = sorted(p for p in skills.rglob("*") if p.is_file())
     lines = [f"source: https://github.com/th3r-dev/th3-skills/tree/{commit}",
@@ -143,19 +187,35 @@ def read_json(path):
         return {}
 
 
+def read_settings(path):
+    """The settings to merge into. Unreadable ones stop the install: writing would drop what they hold."""
+    if not path.exists():
+        return {}
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise SystemExit(f"{path} is not valid JSON ({e}); fix it first, nothing was changed")
+    if not isinstance(settings, dict):
+        raise SystemExit(f"{path} does not hold a JSON object; fix it first, nothing was changed")
+    return settings
+
+
 def install(kit, config_dir, dry_run=False):
     kit, config_dir = Path(kit), Path(config_dir)
     if not (kit / MANIFEST).exists():
         raise SystemExit(f"{kit} has no {MANIFEST}; build it first with `kit.py build --out {kit}`")
     if not config_dir.is_dir():
         raise SystemExit(f"{config_dir} does not exist; run `goalcup setup --harness claude-code-cli` first")
+    problems, dirty = check_kit(kit)
+    if problems:
+        raise SystemExit("the kit no longer matches its manifest; build it again:\n" + "\n".join(problems))
     names = sorted(p.name for p in (kit / "skills").iterdir() if p.is_dir())
     for name in names:
         dest = config_dir / "skills" / name
         if dest.exists() and not (dest / MARKER).exists():
             raise SystemExit(f"{dest} exists and was not installed by this kit; move it away first")
     settings_path = config_dir / "settings.json"
-    settings = read_json(settings_path)
+    settings = read_settings(settings_path)
     added = merge_hooks(settings, hook_entries(config_dir))
     actions = [f"copy skills/{n} -> {config_dir / 'skills' / n}" for n in names]
     actions.append(f"merge {added} hook(s) into {settings_path}" if added else f"hooks already in {settings_path}")
@@ -170,7 +230,10 @@ def install(kit, config_dir, dry_run=False):
             if settings_path.exists():
                 shutil.copy2(settings_path, settings_path.with_name(f"settings.json.bak-{int(time.time())}"))
             settings_path.write_text(json.dumps(settings, indent=2) + "\n")
-    return actions, audit_home(config_dir, names)
+    warnings = audit_home(config_dir, names)
+    if dirty:
+        warnings.insert(0, "this kit was built from uncommitted files: practice only, its commit does not show what ran")
+    return actions, warnings
 
 
 def inside_git(folder):
@@ -241,12 +304,12 @@ def check_prompt(text):
             errors.append(f"line {number} starts with `/`: a harness command counts as typing (never `/goal`)")
         if "*" in line:
             warnings.append(f"line {number} has `*`: starred text is reviewed as possible hidden context")
-    low = text.lower()
-    for need, why in (("mit", "the MIT License"), ("goalcup.md", "a GOALCUP.md at the root"), ("push", "pushing to main often")):
-        if need not in low:
+    for need, why in ((r"\bMIT\b", "the MIT License"), (r"\bGOALCUP\.md\b", "a GOALCUP.md at the root"),
+                      (r"\bpush", "pushing to main often")):
+        if not re.search(need, text, re.I):
             warnings.append(f"the prompt does not ask for {why}")
-    if "<" in text and ">" in text and re.search(r"<[^<>\n]{2,80}>", text):
-        warnings.append("a `<...>` placeholder is still in the prompt")
+    if re.search(r"<[^<>]{2,300}>", text):
+        errors.append("a `<...>` placeholder is still in the prompt")
     return size, errors, warnings
 
 
@@ -266,7 +329,8 @@ def selftest():
         for sub in ("cost/scripts", "persist/scripts", "persist/board"):
             (fake_kit / sub).mkdir(parents=True)
         (fake_kit / "cost" / "SKILL.md").write_text("cost")
-        (fake_kit / "persist" / "SKILL.md").write_text("persist")
+        (fake_kit / "persist" / "SKILL.md").write_text(
+            "### The board\nboard\n## Next\n" + "\n".join(old for old, _ in NO_BOARD))
         (fake_kit / "persist" / "board" / "compose.yaml").write_text("board")
         out, count, _, _ = build(tmp / "kit", allow_dirty=True, agent_kit=fake_kit)
         assert (out / "skills" / "goalcup-run" / "SKILL.md").exists()
@@ -295,6 +359,22 @@ def selftest():
         actions, warnings = install(out, home)
         assert "already" in actions[-1] and len(read_json(home / "settings.json")["hooks"]["PreToolUse"]) == 2
         assert any("other" in w for w in warnings) and not any("defaultMode" in w for w in warnings)
+        for broken in ('{"permissions": {},}', "[]"):
+            (home / "settings.json").write_text(broken)
+            try:
+                install(out, home)
+                raise AssertionError("install over unreadable settings")
+            except SystemExit:
+                assert (home / "settings.json").read_text() == broken
+        (home / "settings.json").write_text("{}")
+        edited = out / "skills" / "goalcup-run" / "SKILL.md"
+        original = edited.read_text()
+        edited.write_text(original + "extra")
+        (out / "skills" / "new.md").write_text("x")
+        assert len(check_kit(out)[0]) == 2
+        edited.write_text(original)
+        (out / "skills" / "new.md").unlink()
+        assert check_kit(out)[0] == []
         (home / "skills" / "goalcup-run" / MARKER).unlink()
         try:
             install(out, home)
@@ -331,7 +411,19 @@ def selftest():
         assert check_prompt(good)[1:] == ([], [])
         _, errors, warnings = check_prompt("x" * 4001 + "\n/goal finish\n**bold** github_pat_" + "b" * 30)
         assert len(errors) == 3 and any("`*`" in w for w in warnings) and any("MIT" in w for w in warnings)
-        assert any("placeholder" in w for w in check_prompt(good + "Goal: <one-sentence product>")[2])
+        assert any("placeholder" in w for w in check_prompt(good + "Goal: <one-sentence product>")[1])
+        assert any("MIT" in w for w in check_prompt("Commit and push often. Keep GOALCUP.md current.")[2])
+        template = (SKILL_DIR / "references" / "prompt-template.md").read_text(encoding="utf-8")
+        block = re.search(r"```text\n(.*?)```", template, re.S)[1]
+        _, errors, warnings = check_prompt(re.sub(r"<[^<>]+>", "filled", block))
+        assert (errors, warnings) == ([], []), (errors, warnings)
+
+        real, _, _, _ = build(tmp / "real", allow_dirty=True)
+        text = (real / "skills" / "agent-kit" / "persist" / "SKILL.md").read_text(encoding="utf-8")
+        assert "podman" not in text and "Paperclip" not in text and "[`../cost`](../cost/SKILL.md)" in text
+        for page in (real / "skills").rglob("*.md"):
+            for link in LINK.finditer(page.read_text(encoding="utf-8")):
+                assert not link[2] or (page.parent / link[2]).exists(), (page, link[0])
     print("selftest ok")
     return 0
 

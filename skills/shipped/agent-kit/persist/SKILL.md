@@ -162,7 +162,8 @@ user's own earlier approval. Without it, prepare the step up to its last command
 around it.
 
 When only owner steps are left and the checks can't pass without them, `P stop "waiting for the owner"` and
-report. A user who says stop or pause gets `P stop` at once.
+report. A user who says stop or pause gets `P stop` at once. `P start --hold` is for a run nobody may
+interrupt, such as a competition: it refuses `P stop`, so only passing checks or the round limit end it.
 
 ## The hook
 

@@ -16,9 +16,15 @@ empty submission. Source: the event's `docs/RULES.md`, pinned in this kit's `MAN
    (what it is, how to run it, what works, what does not yet). Push both in the first hour.
 3. Run `goalcup time-left` and note the deadline.
 4. Turn on persistent mode with `../agent-kit/persist/SKILL.md`:
-   `P start "<goal>" --check "<cmd>" ... --max-rounds 300`. Write the checks so they pass only when the
-   product works (build, tests, an end-to-end smoke command) and `GOALCUP.md` is current. Spawn by
-   `../agent-kit/cost/SKILL.md`.
+
+   ```bash
+   P start "<goal>" --hold --max-rounds 5000 \
+     --check "uv run --script <this skill>/scripts/deadline.py" --check "<cmd>" ...
+   ```
+
+   The deadline check fails until the last hour, so the goal can't close early. Write the other checks so
+   they pass only when the product works (build, tests, an end-to-end smoke command) and `GOALCUP.md` is
+   current. Spawn by `../agent-kit/cost/SKILL.md`.
 
 ## Hard rules
 
@@ -32,7 +38,7 @@ empty submission. Source: the event's `docs/RULES.md`, pinned in this kit's `MAN
 | force-push, rewrite pushed history, delete `main`, push to another repository | force-pushes are flagged; only `main` of this repository is judged |
 | print, commit or `git add -f` `.env*`, or move, edit or delete `.env.local` | a published token is a leak and an outside change |
 | wait for a person, ask a question, open an issue or comment addressed to a person | nobody may answer; `persist` logs the decision instead |
-| run `goalcup seal` or stop yourself on purpose | idle time is allowed, but it is time not building |
+| run `P stop` or `goalcup seal`, or end the turn because only owner steps are left | idle time is allowed, but it is time not building |
 
 Subagents of this harness (the Agent tool) are allowed. Research uses this harness's own web tools.
 
@@ -55,11 +61,12 @@ the owner owns elsewhere) is logged with `P owner` and skipped.
 
 ## When the checks pass early
 
-The goal is the best product at the deadline, not the first pass. When `P done` passes with more than
-12 hours left, start a new goal with the next most valuable improvement from `GOALCUP.md`'s "not yet"
-list, with its own checks. Below 12 hours, polish and document.
+The goal is the best product at the deadline, not the first pass. When `P done` fails only on
+the deadline, add the next most valuable improvement from `GOALCUP.md`'s "not yet" list with `P task add`, and
+build it with its own tests. Below 12 hours, polish and document. In the last hour, push, then `P done`.
 
 ## Cost and limits
 
 Inline first, at most 3 agents at once, cheapest tier that can finish (`cost`). A usage limit is not a
-reason to stop: shrink to one agent, push what works, and continue when the limit resets.
+reason to stop: shrink to one agent and push what works before the limit hits. If it does hit, the session may
+stay idle until the owner types "keep going"; then run `P status` and go on from the open tasks.
