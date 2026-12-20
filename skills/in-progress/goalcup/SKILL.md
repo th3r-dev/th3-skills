@@ -54,7 +54,7 @@ what the agent reads must be in the disclosed copy.
    the hooks run through it. Keep the kit folder in place until judging ends.
 
    More th3-skills go in with `--with <shipped skill>` (repeatable), for example
-   `--with th3-skills --with plans --with software-engineer --with thai-mock-naming`. Each is copied
+   `--with th3-skills --with plans --with software-engineer --with global-rules`. Each is copied
    whole and listed on the manifest's `with:` line, so it is disclosed with the run. `build` refuses
    `agent-kit` (cost and persist are in already, the rest asks questions nobody answers), `security-team`
    (ARTEX is a second agent) and any skill only a person may call. `--no-comments-hook` (needs

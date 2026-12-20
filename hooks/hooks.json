@@ -1,5 +1,15 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -e \"${CLAUDE_PROJECT_DIR:-.}/.no-global-rules\" ] || cat \"${CLAUDE_PLUGIN_ROOT}/skills/shipped/global-rules/session.md\""
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
