@@ -44,10 +44,32 @@ Write `design/system.toon`, and the tokens as CSS variables. Screens use only th
 ```
 approved: user 2026-12-20, direction A in yellow and black
 css: public/tokens.css
-refs[3]{id,url,taken,sha256,decides}:
-  R1,https://example.com/work,2026-12-20,,header and grid
-  R2,https://example.org,2026-12-20,,two-tone headline
-  user,,2026-12-20,,colours
+category: portfolio, designer
+subjects[10]{kind,thing,fact}:
+  screen,the browser window,every project runs in one
+  tool,the keyboard,the work is typed
+  paper,the sketchbook,projects start there
+  room,the desk,one person works at it
+  machine,the bus destination roll,one project is a bus map
+  place,the ferry pier,one project is a ferry board
+  routine,reading the tide before leaving,one project is a tide table
+  weather,the monsoon flood line,the tide table is read most then
+  sound,the ticket punch,the bus map replaced paper tickets
+  person,the pier master calling names,the board took over that job
+picked: the bus destination roll
+first: the goods in a row with the subject running behind them
+banned[4]{layer,usual,instead,ref}:
+  look,white page with large photographs,flat colour plates on yellow,user
+  emblem,a laptop or a pencil,the sign and the boat from the projects themselves,R2
+  structure,"headline, card grid, about, contact",the projects first and the contact in the same view,R2
+  motion,cards fade in on scroll,pictures wind past and stop,R2
+searches[2]{words,where,kept}:
+  destination roller blind mechanism,web,R2
+  one long list with a fixed index,gallery,R1
+refs[3]{id,url,taken,sha256,from,decides}:
+  R1,https://example.com/work,2026-12-20,,gallery,header and grid
+  R2,https://example.org,2026-12-20,,subject,how the roll stops
+  user,,2026-12-20,,user,colours
 tokens[4]{name,value,role,ref}:
   bg,#ffd94d,page,user
   ink,#1a1503,text,user
@@ -72,6 +94,10 @@ uv run --script scripts/system.py design/system.toon public src    # from the pr
 uv run --script scripts/motion.py --check --out <dir> <home page>  # once it runs
 ```
 
+Write `category`, `subjects`, `banned`, `searches` and `refs` first and run `system.py design/system.toon --search`: nothing is built until
+it passes. `from` is `subject` (the real thing), `gallery` (a site of another trade), `peer` (a site of the same category, one at
+most) or `user` (the user named or picked it).
+
 `system.py` fails when nobody approved it, when a token, component or motion row has no reference, when load, hover, go or
 reduced has no motion row, when a pair is under its contrast, when the CSS disagrees with the file, or when a colour is
 written outside the tokens. `--used <earlier system.toon>` also fails a list of references taken over from another build. A tool
@@ -85,7 +111,8 @@ later is a change to this file, shown to the user, not a one-off in a screen.
 
 | Id | Finding | By |
 |---|---|---|
-| `no-approval`, `no-ref`, `no-motion`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
+| `no-approval`, `no-ref`, `no-motion`, `no-ban`, `own-pick`, `usual-search`, `usual-refs`, `used-refs`, `low-contrast`, `token-drift`, `raw-colour` | see step 4 | `system.py` |
 | `nav-texture` | The header has a picture, pattern or gradient behind its links | `glance.py` |
 | `odd-corner` | A button whose corners differ | `glance.py` |
+| `goods-hidden` | The first screen doesn't show what is sold or offered, or a visitor has to learn how the list works | critic |
 | `ref-ignored` | A header or button that looks unlike the reference it cites | critic, reference beside build |
