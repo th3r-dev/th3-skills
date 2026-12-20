@@ -151,6 +151,12 @@ def check_forms(meta):
             yield "own-pick", f"{part}: {meta.get(part) or 'nothing'} is not a drawn form"
 
 
+def check_draw(meta, subjects):
+    if meta.get("picked") == "user" and meta.get("approved", "").startswith("user"):
+        return []
+    return [*check_subjects(subjects), *check_picked(meta.get("picked"), subjects), *check_forms(meta)]
+
+
 def check_searches(words, rows):
     if not rows:
         yield "usual-search", "no searches listed"
@@ -183,8 +189,7 @@ def check_search(meta, tables):
     if meta.get("kind") == "tool":
         return []
     words = category_words(meta)
-    subjects = tables.get("subjects", [])
-    return [*check_banned(words, tables.get("banned", [])), *check_subjects(subjects), *check_picked(meta.get("picked"), subjects), *check_forms(meta),
+    return [*check_banned(words, tables.get("banned", [])), *check_draw(meta, tables.get("subjects", [])),
             *check_searches(words, tables.get("searches", [])),
             *check_origins(words, tables.get("refs", []))]
 
@@ -319,6 +324,7 @@ def selftest():
         assert len(list(check_motion([], {}, "tool"))) == 3 and list(check_motion([{"when": "go", "ref": "X"}], {}, None))[-1][1] == "go cites X"
         assert [k for k, _ in check_used(tables, tables)] == ["used-refs"] and not list(check_used(tables, {}))
         assert [k for k, _ in check_search({}, {})] == ["no-ban"] * 5 + ["own-pick"] * 4 + ["usual-search", "usual-refs"]
+        assert check_draw({"picked": "user", "approved": "user 2026-12-20, A"}, []) == [] and len(check_draw({"picked": "user", "approved": "assumed"}, [])) == 4
         shop = {"category": "bike, cycle", "picked": tables["subjects"][4]["thing"], **{part: forms[0] for part, forms in FORMS.items()}}
         assert list(check_subjects([{"kind": k, "thing": k} for k in ("a", "b", "c", "d", "tool", "paper", "waste", "e", "f", "g")]))[0][1].startswith("3 of")
         assert len(list(check_picked(tables["subjects"][3]["thing"], tables["subjects"]))) == 1 and len(list(check_subjects(tables["subjects"][1:]))) == 1

@@ -39,8 +39,11 @@ A search made of the obvious words returns the obvious sites, and the build copi
    --pick` strikes off the first four and draws one of the rest, and with it the form of the first screen and of the main
    list. Copy its three lines (`picked:`, `first:`, `list:`) as they are. After the first four, at most two rows may be the
    trade's own work (tool, machine, material, waste, paper): those draws all end in the same picture. Headline and button on
-   the left, then items in ruled rows, is the form every build falls back to, so it isn't in the draw. Draw again once, and only when the subject can't be tied to what the visitor came to do or
-   the form hides the main action; say so in the hand-over. The main action and the price stay easy to find in any form. `scripts/seed.py visual` then gives the finish: keep the axis that fits.
+   the left, then items in ruled rows, is the form every build falls back to, so it isn't in the draw. Draw again once, and
+   only when the subject can't be tied to what the visitor came to do or the form hides the main action; say so in the
+   hand-over. The main action and the price stay easy to find in any form. When the user already picked the idea and the
+   layout, write `picked: user`: chance never overrules them. `scripts/seed.py visual` then gives the finish: keep the axis
+   that fits.
 3. **Search the subject, not the category.** Ask how the picked thing looks, is laid out and moves, then the same for the
    two or three nearest to it on the list, never for one of the first four. For a bus map, a ferry board and a tide table: the roller blind of a bus sign, lift-the-flap books, the pulleys
    of a tide machine. Not "portfolio animation".
