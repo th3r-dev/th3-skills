@@ -42,6 +42,16 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"${CLAUDE_PLUGIN_ROOT}/skills/shipped/global-rules/prompt-brief/scripts/prompt_hook.py\""
+          }
+        ]
+      }
     ]
   }
 }

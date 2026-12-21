@@ -33,6 +33,7 @@ uv run --no-project python -m pytest -q
 - qa: then `uv run --no-project python answer-review/scripts/qa.py selfcheck`, `… excel-import/scripts/run_web.py selftest`, `… ticket-report/scripts/ticket_report.py --selftest`
 - devops: then `uv run --no-project python release-scope/scripts/release_scope.py --selftest`
 - thai-mock-naming (in `skills/shipped/global-rules/`): pytest only (`pytest==8.3.5`, the last pin that supports 3.8–3.13)
+- prompt-brief (in `skills/shipped/global-rules/`): no pytest; `uv run --no-project python scripts/prompt_hook.py --selftest`
 - containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
 - software-engineer: `uv run --no-project python -m pytest -q release-docs flow-coder`, then `… scripts/no_comments.py --selftest`
 - agent-kit: no pytest; `uv run --script cost/scripts/agent_guard.py --selftest`, `uv run --script prompt-cache/scripts/pcache.py --self-test`, `uv run --script persist/scripts/persist.py --selftest`
