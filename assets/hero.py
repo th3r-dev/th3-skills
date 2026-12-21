@@ -38,8 +38,6 @@ SKILLS = [
      ["a salary, monthly costs,", "a marketplace category"], ["4 packages, none at a loss,", "a listing, a post to sell it"]),
     ("agent-kit", "cheaper agent runs",
      ["every agent on the top tier,", "briefs that differ"], ["the cheapest tier that works,", "one cached prefix"]),
-    ("cross-agent-skills", "skills any agent can run",
-     ["a skill written for Claude,", "a Codex session"], ["a skill any agent runs,", "handoffs by label and PR"]),
     ("global-rules", "short reports, safe mock names",
      ["a long answer, a test user", "who looks like a real person"], ["the result first, sorted,", "and a name fake on sight"]),
     ("software-engineer", "devops, qa, containers, release",

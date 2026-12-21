@@ -8,7 +8,18 @@ The number says what an update does to you:
 - **Second number (x.3.x):** a new skill or a new behaviour.
 - **Third number (x.x.0):** a fix, or a small change.
 
-Versions before 5.3.0 didn't always follow this: 3.1.0, 5.0.3 and 5.1.0 also moved or renamed a skill.
+Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
+
+## 5.3.2
+
+- **agent-kit:** `cross-agent-skills` is now its `cross-agent` sub-skill. The rules did not change. The plugin has nine skills instead of ten.
+- **agent-kit:** a shorter description, so none of its trigger words are cut off.
+
+**Before you update**
+
+- With the full plugin there is nothing to do, except that `/th3-skills:cross-agent-skills` is gone. Use `/th3-skills:agent-kit`.
+- If you installed only that skill, `--skill cross-agent-skills` no longer works. Use `--skill agent-kit`.
+- This moves a skill, which would normally raise the first number. It is 5.3.2 because everything in it still ships with the plugin.
 
 ## 5.3.1
 

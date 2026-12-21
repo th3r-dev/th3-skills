@@ -68,12 +68,6 @@ ART = {
         f'<circle cx="60" cy="60" r="11" {_s(fill=Y)}/>'
         f'<circle cx="92" cy="60" r="16" {_s(fill=Y)}/>'
         f'<path d="M84 60l6 7l12-14" {_s(4)}/>'),
-    "cross-agent-skills": (
-        f'<rect x="46" y="46" width="28" height="28" rx="5" {_s(fill=Y)}/>'
-        f'<path d="M48 48L26 30M72 48L94 30M60 74V96" {_s(4)}/>'
-        f'<circle cx="20" cy="26" r="10" {_s(fill=Y)}/>'
-        f'<circle cx="100" cy="26" r="10" {_s(fill=Y)}/>'
-        f'<circle cx="60" cy="102" r="10" {_s(fill=Y)}/>'),
     "agent-kit": (
         f'<path d="M20 28V92Q20 104 60 104Q100 104 100 92V28" {_s()}/>'
         f'<path d="M20 50Q20 62 60 62Q100 62 100 50M20 72Q20 84 60 84Q100 84 100 72" {_s(4)}/>'
