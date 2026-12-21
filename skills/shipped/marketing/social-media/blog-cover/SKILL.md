@@ -1,6 +1,7 @@
 ---
 name: marketing-social-media-blog-cover
-description: Make the cover for a blog post or article (1200 x 630 OG card and 1920 x 1080) with design's banner-design engine, in Thai or English, and bench it for crop, contrast and phone width. Title-led: kicker, 2 or 3 title lines, a handwritten note, the author, and a motif that shows the post's subject. Thai uses Kanit, Anuphan and Mali. Use WHENEVER the user wants a blog cover, article cover, OG image, post thumbnail, hero image for a post, "ทำปกบทความ", "ปกบล็อก", "รูปปกโพสต์", or blog-post hands over a title.
+description: >-
+  Make the cover for a blog post or article (1200 x 630 OG card and 1920 x 1080) with design's banner-design engine, in Thai or English, and bench it for crop, contrast and phone width. Title-led: kicker, 2 or 3 title lines, a handwritten note, the author, and a motif that shows the post's subject. Thai uses Kanit, Anuphan and Mali. Use WHENEVER the user wants a blog cover, article cover, OG image, post thumbnail, hero image for a post, "ทำปกบทความ", "ปกบล็อก", "รูปปกโพสต์", or blog-post hands over a title.
 ---
 
 # Blog cover and post images

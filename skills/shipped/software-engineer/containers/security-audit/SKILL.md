@@ -1,6 +1,7 @@
 ---
 name: containers-security-audit
-description: Use this skill to audit a container for security: a Containerfile or Dockerfile review, an image CVE scan, an SBOM, secrets baked into layers, a container running as root, or the runtime flags of a running container. Triggers include "is this image secure", "scan this image", "container security audit", "trivy / grype report", "secrets in the image", "harden this container", "ตรวจ security ของ container". Runs a static audit of the build file (stdlib script), then trivy or grype on the built image, then a runtime check, and writes one findings table with a fix per row.
+description: >-
+  Use this skill to audit a container for security: a Containerfile or Dockerfile review, an image CVE scan, an SBOM, secrets baked into layers, a container running as root, or the runtime flags of a running container. Triggers include "is this image secure", "scan this image", "container security audit", "trivy / grype report", "secrets in the image", "harden this container", "ตรวจ security ของ container". Runs a static audit of the build file (stdlib script), then trivy or grype on the built image, then a runtime check, and writes one findings table with a fix per row.
 ---
 
 # Containers: security audit

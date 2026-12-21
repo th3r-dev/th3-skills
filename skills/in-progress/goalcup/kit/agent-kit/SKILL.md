@@ -1,6 +1,7 @@
 ---
 name: agent-kit
-description: Compact agent-kit for a /goal Cup run, two sub-skills only. (1) cost: route each agent to the cheapest model tier that can finish it, give it a checkable finish line, skip agents the task doesn't need; (2) persist: keep the session on its goal until the checks pass, research instead of asking, log every assumption. Use WHENEVER you are about to spawn subagents, forks or parallel agents, pick a model for an agent, or work on a goal without being asked anything ("keep going", "don't ask me", "persistent mode").
+description: >-
+  Compact agent-kit for a /goal Cup run, two sub-skills only. (1) cost: route each agent to the cheapest model tier that can finish it, give it a checkable finish line, skip agents the task doesn't need; (2) persist: keep the session on its goal until the checks pass, research instead of asking, log every assumption. Use WHENEVER you are about to spawn subagents, forks or parallel agents, pick a model for an agent, or work on a goal without being asked anything ("keep going", "don't ask me", "persistent mode").
 ---
 
 # agent-kit, compact for the /goal Cup

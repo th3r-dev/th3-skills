@@ -1,6 +1,7 @@
 ---
 name: plan-tick
-description: One pass of the project's lead loop: read the GitHub board, send PRs to the reviewer, send changes back to workers, claim ready issues, update the state file, report. Use for "/plan-tick", "/loop /plan-tick", "run the team", "next issue".
+description: >-
+  One pass of the project's lead loop: read the GitHub board, send PRs to the reviewer, send changes back to workers, claim ready issues, update the state file, report. Use for "/plan-tick", "/loop /plan-tick", "run the team", "next issue".
 ---
 
 # plan-tick
