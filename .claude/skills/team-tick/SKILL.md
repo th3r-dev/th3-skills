@@ -1,6 +1,6 @@
 ---
 name: team-tick
-description: One pass of th3-skills' lead loop: read the GitHub board, send PRs to the reviewer, send changes back to skill-dev, claim ready issues, report. Use for "/team-tick", "/loop /team-tick", "run the team", "next issue".
+description: One pass of th3-skills' lead loop. Reads the GitHub board, sends PRs to the reviewer, sends changes back to skill-dev, claims ready issues and reports. Use for "/team-tick", "/loop /team-tick", "run the team", "next issue".
 ---
 
 # team-tick
