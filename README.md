@@ -18,7 +18,8 @@ npx skills@latest add th3r-dev/th3-skills --skill plans
 
 ## Stay on a version
 
-Each version is on the [releases page](https://github.com/th3r-dev/th3-skills/releases) with its notes and one zip per skill.
+Each version is on the [releases page](https://github.com/th3r-dev/th3-skills/releases) with its notes, and one zip per skill from 5.3.0 on.
+The full history is in the [changelog](CHANGELOG.md).
 Name the tag to stay on it or go back to it:
 
 ```
