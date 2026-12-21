@@ -16,6 +16,16 @@ Skills for Claude Code, installable via [`npx skills`](https://dev.to/baltz/shar
 npx skills@latest add th3r-dev/th3-skills --skill plans
 ```
 
+## Stay on a version
+
+Each version is on the [releases page](https://github.com/th3r-dev/th3-skills/releases) with its notes and one zip per skill.
+Name the tag to stay on it or go back to it:
+
+```
+/plugin marketplace add th3r-dev/th3-skills@v5.3.0
+npx skills@latest add 'th3r-dev/th3-skills#v5.3.0' --skill plans
+```
+
 ## Skills
 
 - <img src="skills/shipped/th3-skills/assets/icon.svg" width="22" height="22" align="top" alt=""> [`th3-skills`](skills/shipped/th3-skills/SKILL.md) — the front door to the toolkit: reads the task and routes it to the skill that owns it — `plans` for a build, `design` for UI, `qa` / `devops` for test and infra, and so on. Auto-activates as the default way to start a job; it routes, the owning skill does the work.

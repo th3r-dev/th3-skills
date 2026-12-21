@@ -61,5 +61,5 @@ def run(names):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    names = sorted(w.stem for w in WF.glob("*.yml")) if "--all" in args else (args or touched())
+    names = sorted(w.stem for w in WF.glob("*.yml") if w.stem != "release") if "--all" in args else (args or touched())
     sys.exit(1 if run(names) else 0)

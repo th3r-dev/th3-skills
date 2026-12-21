@@ -21,6 +21,10 @@ jobs:
         run: uv run --no-build --locked --no-project python scripts/check_layout.py --selftest
       - name: Check
         run: uv run --no-build --locked --no-project python scripts/check_layout.py
+      - name: Release version and notes
+        run: |
+          uv run --no-build --locked --no-project python scripts/release.py --selftest
+          uv run --no-build --locked --no-project python scripts/release.py check
       - name: No comments in code
         run: |
           uv run --no-build --locked --no-project python skills/shipped/software-engineer/scripts/no_comments.py --selftest
