@@ -1,4 +1,4 @@
-"""UserPromptSubmit hook: ask the agent to turn a rough work request into a brief first.
+"""UserPromptSubmit hook: have the agent teach the exact words for a rough work request.
 
 Reads the hook payload on stdin and prints additionalContext. The script skips only what is never a
 work request; the agent judges the rest. It never blocks or edits the prompt, stores nothing, sends
@@ -25,15 +25,15 @@ SHORT_REPLY = re.compile(
 )
 BRIEF = re.compile(r"^\W*goal\b.*^\W*done when\b", re.IGNORECASE | re.MULTILINE | re.DOTALL)
 REMINDER = (
-    f"th3-skills prompt-brief: {SKILL}. Ignore this for a question, a reply or a clear request. "
-    "Otherwise read that file first, then follow it. "
-    "Asked to write a prompt: only write it. "
-    "Open request to design something new: no brief; the user's sentence plus facts. "
-    "Rough or vague request: show the brief before the first edit, work in the same turn, repeat the brief in the "
-    "final message. "
-    "Always end with \"Words to know\" (up to 3 exact terms, what each controls) and \"Say it next time\" (their "
-    "request using them). Ask first only when two readings would build different things. "
-    "Keep every \"not\", number and name. Add no features. The user's own instructions win."
+    "th3-skills prompt-brief. Ignore this note only for a question, a reply, or a request that names the exact place, "
+    "change and result. Any other request is rough (typos, feelings, missing parts, \"write a prompt\"). For those: "
+    f"1. Read {SKILL} before any other tool. "
+    "2. Do the work from the user's own words, with no brief for yourself. Ask first only if two readings would build "
+    "different things. "
+    "3. End your final message with \"Read as\" (one line), \"Words to know\" (up to 3 exact terms) and \"Say it next "
+    "time\" (their request using them). "
+    "\"Write a prompt\": the brief is the work. "
+    "Keep every \"not\", number and name. Add no features. The user's instructions win."
 )
 
 

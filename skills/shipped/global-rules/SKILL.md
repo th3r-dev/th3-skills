@@ -5,8 +5,8 @@ description: >-
   reports in the conversation: the result first, the rest sorted by importance, short plain sentences with no AI
   filler, English by default and Thai only when the user asks; built from caveman, humanizer and kien-thai. (2)
   thai-mock-naming: fake Thai people, companies and ID data that are fake on sight and one grep finds. (3)
-  prompt-brief: the translator between the user and the AI, turning a rough request ("looks slop", "button look
-  weird") into a brief in technical wording for this session, an agent, Codex, Cursor or an image AI. Use WHENEVER
+  prompt-brief: the translator between the user and the AI, teaching the exact words behind a rough request ("looks
+  slop", "button look weird") and writing full prompts for an agent, Codex, Cursor or an image AI. Use WHENEVER
   you report progress or a result, summarise or hand over work, or the user says "shorter", "too long", "compact",
   "sort it", "summarise", "report in Thai", "สรุปเป็นไทย", "ตอบเป็นไทย", "รายงานสั้น ๆ"; and before inventing any
   Thai name, company, national ID, phone or address for mock data, seed data, fixtures, demos or screenshots

@@ -4,7 +4,7 @@ The facts stay the same. What changes is how much the reader already knows.
 
 | Reader | Knows the chat | Give it |
 |---|---|---|
-| This session | yes | the brief in [`SKILL.md`](../SKILL.md#the-brief) |
+| This session | yes | no brief: [work from their words](../SKILL.md#work-from-their-words) |
 | An agent this session starts | no, unless it is a fork | the agent form |
 | Codex, Cursor, Gemini CLI or another coding AI | no | the stand-alone form, in one block to copy |
 | Midjourney, an image model, v0, Figma Make | no, and often not the project | the picture form or the screen form |
@@ -94,7 +94,7 @@ Leave out:   people, logos, steam swirls
 
 ## A screen-building AI (v0, Figma Make)
 
-Use the brief from [`SKILL.md`](../SKILL.md#the-brief) and add what it can't look up: the facts to show, the
+Use the brief from [`SKILL.md`](../SKILL.md#the-brief-for-another-ai) and add what it can't look up: the facts to show, the
 states it needs (empty, loading, error), the widths, and the colours and fonts as values. Sample people and companies are fake on
 sight; Thai ones follow [`thai-mock-naming`](../../thai-mock-naming/SKILL.md).
 
