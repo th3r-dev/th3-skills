@@ -19,7 +19,7 @@ Promoting or demoting a skill is a `git mv` between buckets plus: its workflow's
 ## Git
 
 - Branch `feat/<skill-slug>` or `fix/<slug>` off `dev`; PR into `dev`; `dev` → `main` is the release.
-- A release is a `release/X.Y.Z` branch off `dev` with a PR into `main`: raise the version in `plugin.json` and `marketplace.json`, and write the `## X.Y.Z` section in `CHANGELOG.md`. Major: a skill is removed or renamed, or a user must change something. Minor: a new skill or behaviour. Patch: a fix. `scripts/release.py check` runs in the `layout` workflow; merging into `main` runs `release.yml`, which tags `vX.Y.Z` and publishes the notes with one zip per shipped skill. Never move or reuse a tag.
+- A release is a `release/X.Y.Z` branch off `dev` with a PR into `main`: raise the version in `plugin.json` and `marketplace.json`, and write the `## X.Y.Z (YYYY-MM-DD): short title` section in `CHANGELOG.md`. Major: a skill is removed or renamed, or a user must change something. Minor: a new skill or behaviour. Patch: a fix. `scripts/release.py check` runs in the `layout` workflow; merging into `main` runs `release.yml`, which tags `vX.Y.Z` and publishes the notes with one zip per shipped skill. Never move or reuse a tag.
 - Commit subjects are plain imperative, optionally scoped (`qa: ...`, `fix(thai-mock-naming): ...`).
 
 ## Tests

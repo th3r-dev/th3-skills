@@ -37,6 +37,14 @@ def section(root, version):
     return found.group(1).strip() if found else ""
 
 
+def title(root, version):
+    """The words after the colon in '## <version> (<date>): <title>'."""
+    path = root / CHANGELOG
+    text = path.read_text() if path.exists() else ""
+    found = re.search(rf"^## {re.escape(version)} \(\d{{4}}-\d\d-\d\d\): (\S.*)$", text, re.MULTILINE)
+    return found.group(1).strip() if found else ""
+
+
 def check(root):
     version = read_version(root)
     errors = []
@@ -47,11 +55,13 @@ def check(root):
             errors.append(f"{MARKETPLACE} has {plugin['version']}, {PLUGIN} has {version}")
     if not section(root, version):
         errors.append(f"{CHANGELOG} has no text under '## {version}'")
+    if not title(root, version):
+        errors.append(f"{CHANGELOG} heading must read '## {version} (YYYY-MM-DD): short title'")
     return errors
 
 
 def build(root):
-    """Write dist/: a zip per shipped skill from the committed files, checksums, notes and the tag name."""
+    """Write dist/: a zip per shipped skill from the committed files, checksums, notes, the tag name and the title."""
     dist = root / "dist"
     if dist.exists():
         sys.exit("dist/ already exists; move it away first")
@@ -78,6 +88,7 @@ def build(root):
     (dist / "SHA256SUMS").write_text("".join(sums))
     version = read_version(root)
     (dist / "tag").write_text(f"v{version}\n")
+    (dist / "title").write_text(f"v{version}: {title(root, version)}\n")
     (dist / "notes.md").write_text(f"""{section(root, version)}
 
 ## Install this version
@@ -105,7 +116,7 @@ def selftest():
         (root / ".claude-plugin").mkdir()
         (root / PLUGIN).write_text(json.dumps({"version": "1.10.0", "skills": ["./skills/shipped/alpha"]}))
         (root / MARKETPLACE).write_text(json.dumps({"plugins": [{"version": "1.10.0"}]}))
-        (root / CHANGELOG).write_text("# Changelog\n\n## 1.10.0 (today)\n\n- new\n\n## 1.1.0\n\n- old\n")
+        (root / CHANGELOG).write_text("# Changelog\n\n## 1.10.0 (2026-01-02): new things\n\n- new\n\n## 1.1.0\n\n- old\n")
         git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         subprocess.run([*git, "add", "-A"], cwd=root, check=True)
@@ -114,16 +125,17 @@ def selftest():
         assert check(root) == []
         assert section(root, "1.10.0") == "- new"
         assert section(root, "1.1.0") == "- old"
-        assert build(root) == ["SHA256SUMS", "alpha.zip", "notes.md", "tag"]
+        assert build(root) == ["SHA256SUMS", "alpha.zip", "notes.md", "tag", "title"]
         with zipfile.ZipFile(root / "dist/alpha.zip") as zipped:
             assert zipped.namelist() == ["alpha/SKILL.md"]
             assert zipped.read("alpha/SKILL.md") == b"# alpha\n"
         notes = (root / "dist/notes.md").read_text()
         assert "- new" in notes and "- old" not in notes
         assert (root / "dist/tag").read_text() == "v1.10.0\n"
+        assert (root / "dist/title").read_text() == "v1.10.0: new things\n"
         (root / MARKETPLACE).write_text(json.dumps({"plugins": [{"version": "1.9.0"}]}))
         (root / CHANGELOG).write_text("# Changelog\n\n## 1.10.0\n\n## 1.1.0\n\n- old\n")
-        assert len(check(root)) == 2, check(root)
+        assert len(check(root)) == 3, check(root)
     print("selftest ok")
 
 

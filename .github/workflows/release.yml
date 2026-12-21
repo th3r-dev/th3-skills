@@ -39,5 +39,5 @@ jobs:
           if grep -qxF "$tag" <<< "$released"; then
             echo "::notice::$tag is already released. Raise the version to publish a new one."
           else
-            gh release create "$tag" dist/*.zip dist/SHA256SUMS --title "$tag" --notes-file dist/notes.md --target "$commit"
+            gh release create "$tag" dist/*.zip dist/SHA256SUMS --title "$(cat dist/title)" --notes-file dist/notes.md --target "$commit"
           fi
