@@ -1,6 +1,7 @@
 ---
 name: containers-images
-description: Use this skill to write, review or shrink a container image: a Containerfile or Dockerfile, a multi-stage build, a base-image choice, layer caching, image size, tags and digests, or "how should I containerize this app". Triggers include "write a Dockerfile", "containerize", "image too big", "slow docker build", "which base image", "multi-stage", "สร้าง image". Works from references/best-practices.md and a reference Containerfile per stack; lint with hadolint and audit with the security-audit sub-skill before calling it done.
+description: >-
+  Use this skill to write, review or shrink a container image: a Containerfile or Dockerfile, a multi-stage build, a base-image choice, layer caching, image size, tags and digests, or "how should I containerize this app". Triggers include "write a Dockerfile", "containerize", "image too big", "slow docker build", "which base image", "multi-stage", "สร้าง image". Works from references/best-practices.md and a reference Containerfile per stack; lint with hadolint and audit with the security-audit sub-skill before calling it done.
 ---
 
 # Containers: images

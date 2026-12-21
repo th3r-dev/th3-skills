@@ -10,7 +10,15 @@ The number says what an update does to you:
 
 Versions before 5.3.0 didn't always follow this: 3.1.0, 5.0.3 and 5.1.0 also moved or renamed a skill.
 
-## 5.3.0
+## 5.3.1
+
+- **design, marketing, software-engineer:** five sub-skills had a description that strict tools could not read, so those tools could skip them. `design/core`, `marketing/listing`, `marketing/social-media/blog-cover`, `containers/images` and `containers/security-audit` now load everywhere. Their wording did not change.
+- **plans:** the same fix in its `plan-tick` command template. If you copied that template into a project, copy it again.
+- A check on every pull request stops this from coming back.
+
+Nothing else to do when you update from 5.3.0.
+
+## 5.3.0 (2026-12-21)
 
 **New**
 

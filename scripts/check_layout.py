@@ -4,7 +4,8 @@
 - skills/shipped/<name>/SKILL.md is exactly the plugin.json "skills" list, and each is linked in README.md;
 - skills/{in-progress,personal,deprecated}/ never appear in plugin.json or README.md;
 - no tracked text file still names a flat skills/<name> path;
-- every relative markdown link under skills/ resolves.
+- every relative markdown link under skills/ resolves;
+- no frontmatter value holds an unquoted ': ', which strict YAML readers such as npx skills reject.
 """
 import json
 import re
@@ -16,6 +17,8 @@ from urllib.parse import unquote
 
 BUCKETS = ("shipped", "in-progress", "personal", "deprecated")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+FRONTMATTER = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
+UNQUOTED = re.compile(r"^([\w-]+):[ \t]+(?![\"'|>\[{])(.*)$", re.M)
 TEXT = {".md", ".py", ".yml", ".yaml", ".json", ".sh", ".toml", ".mjs", ".js", ""}
 MANIFEST = ".claude-plugin/plugin.json"
 README = "README.md"
@@ -56,6 +59,13 @@ def _broken_links(f, text):
             yield f"{f.name}: broken link {target}"
 
 
+def _frontmatter_errs(text):
+    found = FRONTMATTER.match(text)
+    for key, value in UNQUOTED.findall(found.group(1)) if found else ():
+        if re.search(r":(?:\s|$)", value):
+            yield f"{key} needs '>-' or quotes, it holds ': '"
+
+
 def _file_errs(root):
     all_skills = {p.parent.name for b in BUCKETS for p in (root / "skills" / b).glob("*/SKILL.md")}
     flat = re.compile(r"(?<![\w.\-/])skills/(" + "|".join(map(re.escape, sorted(all_skills))) + r")(?=/)") if all_skills else None
@@ -70,6 +80,9 @@ def _file_errs(root):
         if flat:
             for m in flat.finditer(text):
                 yield f"{rel}: flat path skills/{m.group(1)}/ (missing bucket)"
+        if f.suffix == ".md":
+            for err in _frontmatter_errs(text):
+                yield f"{rel}: frontmatter {err}"
         if f.suffix == ".md" and rel.parts[0] == "skills" and "template" not in f.name.lower():
             for err in _broken_links(f, text):
                 yield f"{rel.parent}/{err}"
@@ -95,12 +108,14 @@ def selftest():
         assert check(r) == [], check(r)
         (r / "README.md").write_text("[alpha](skills/shipped/alpha/SKILL.md) [beta](skills/in-progress/beta/SKILL.md) skills/alpha/x\n")
         (r / "skills/shipped/alpha/a v1.0.pdf").write_text("")
-        (r / "skills/shipped/alpha/SKILL.md").write_text("[gone](missing.md) `[code](ignored.md)` [pdf](a%20v1.0.pdf)\n")
+        (r / "skills/shipped/alpha/SKILL.md").write_text("---\nname: alpha\ndescription: one: two\n---\n[gone](missing.md) `[code](ignored.md)` [pdf](a%20v1.0.pdf)\n")
         (r / ".claude-plugin/plugin.json").write_text(json.dumps({"skills": ["./skills/in-progress/beta"]}))
         errs = "\n".join(check(r))
         for want in ("README.md links into skills/in-progress/", "flat path skills/alpha/", "broken link missing.md",
-                     "plugin.json skills", "non-shipped path"):
+                     "plugin.json skills", "non-shipped path", "SKILL.md: frontmatter description needs"):
             assert want in errs, (want, errs)
+        assert not list(_frontmatter_errs("---\nname: a\ndescription: >-\n  one: two\n---\n"))
+        assert not list(_frontmatter_errs('---\ndescription: "one: two"\nurl: https://a.b\n---\n'))
         assert "ignored.md" not in errs and "a%20v1.0.pdf" not in errs
     print("selftest ok")
 

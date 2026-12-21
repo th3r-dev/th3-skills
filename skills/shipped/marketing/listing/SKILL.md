@@ -1,6 +1,7 @@
 ---
 name: marketing-listing
-description: Write a marketplace service listing field by field in the platform's own layout (Fastwork: media, service name, description up to 2,000 characters, price and unit, tags, link to post, then each package's name, description up to 5,000 and price with unit), make its images with design's banner-design (service, work steps with a worked example, a work-sample template that shows Coming soon until there is real work), and check it with offer.py check. Use WHENEVER the user wants to "ลงขายงาน", "เขียนหน้า service", "ทำแพ็กเกจบน Fastwork", "เขียนรายละเอียดแพ็กเกจ", "รูปปกงาน", "service listing", "gig description", "package description", or pastes a screenshot of a listing form.
+description: >-
+  Write a marketplace service listing field by field in the platform's own layout (Fastwork: media, service name, description up to 2,000 characters, price and unit, tags, link to post, then each package's name, description up to 5,000 and price with unit), make its images with design's banner-design (service, work steps with a worked example, a work-sample template that shows Coming soon until there is real work), and check it with offer.py check. Use WHENEVER the user wants to "ลงขายงาน", "เขียนหน้า service", "ทำแพ็กเกจบน Fastwork", "เขียนรายละเอียดแพ็กเกจ", "รูปปกงาน", "service listing", "gig description", "package description", or pastes a screenshot of a listing form.
 ---
 
 # Listing
