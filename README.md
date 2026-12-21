@@ -20,12 +20,15 @@ npx skills@latest add th3r-dev/th3-skills --skill plans
 
 Each version is on the [releases page](https://github.com/th3r-dev/th3-skills/releases) with its notes, and one zip per skill from 5.3.0 on.
 The full history is in the [changelog](CHANGELOG.md).
-Name the tag to stay on it or go back to it:
+Name the tag to stay on it or go back to it. The first line is only for when you already have the plugin:
 
 ```
-/plugin marketplace add th3r-dev/th3-skills@v5.3.0
-npx skills@latest add 'th3r-dev/th3-skills#v5.3.0' --skill plans
+/plugin marketplace remove th3-skills
+/plugin marketplace add th3r-dev/th3-skills@v5.3.1
+/plugin install th3-skills@th3-skills
 ```
+
+To get new versions again, do the same without `@v5.3.1`. One skill: `npx skills@latest add 'th3r-dev/th3-skills#v5.3.1' --skill plans`
 
 ## Skills
 

@@ -14,6 +14,7 @@ Versions before 5.3.0 didn't always follow this: 3.1.0, 5.0.3 and 5.1.0 also mov
 
 - **design, marketing, software-engineer:** five sub-skills had a description that strict tools could not read, so those tools could skip them. `design/core`, `marketing/listing`, `marketing/social-media/blog-cover`, `containers/images` and `containers/security-audit` now load everywhere. Their wording did not change.
 - **plans:** the same fix in its `plan-tick` command template. If you copied that template into a project, copy it again.
+- **Release notes:** the steps to change version now work when you already have the plugin. Before, they left you on the version you had.
 - A check on every pull request stops this from coming back.
 
 Nothing else to do when you update from 5.3.0.
@@ -23,7 +24,7 @@ Nothing else to do when you update from 5.3.0.
 **New**
 
 - **global-rules:** `prompt-brief`, a translator between you and the AI. It works from a rough request in your own words, then teaches up to three exact terms and a better sentence to use next time. It writes a full brief only for another AI. #161
-- **Releases:** every version now has a tag, notes and one zip per shipped skill, so you can stay on a version or go back to one. #162
+- **Releases:** every version now has a tag and notes, and from 5.3.0 on one zip per shipped skill, so you can stay on a version or go back to one. #162
 
 **Before you update**
 

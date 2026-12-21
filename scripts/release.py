@@ -82,6 +82,8 @@ def build(root):
 
 ## Install this version
 
+Already have the plugin? Run `/plugin marketplace remove th3-skills` first, or it stays on the version you have.
+
 ```
 /plugin marketplace add th3r-dev/th3-skills@v{version}
 /plugin install th3-skills@th3-skills
