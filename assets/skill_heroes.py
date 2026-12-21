@@ -40,12 +40,6 @@ SKILLS = {
         [("Team", "agent-kit sets up routing and board"), ("Clean", "design plus a councilled SRS"),
          ("Build", "qa and devops, cheap and self-checked"), ("Ship", "ticket, report, PR into dev")],
         ["a tested PR, built to a spec", "a council pressure-tested"]),
-    "cross-agent-skills": (
-        ["Skills any agent can run,", "not just Claude."],
-        ["Codex, Cursor, Gemini or an MCP client,", "with reliable handoffs between them."],
-        [("Read", "what a non-Claude agent skips"), ("Fix", "the tool a skill assumes"),
-         ("Hand off", "a label and a PR, not chat"), ("Check", "the other agent can run it")],
-        ["a skill that works on any agent,", "and a clean handoff protocol"]),
     "design": (
         ["Design from references,", "scored by a critic."],
         ["Four sub-skills: core, flow,", "banner-design, ref-library."],

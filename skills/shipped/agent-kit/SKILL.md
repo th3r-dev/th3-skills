@@ -1,23 +1,19 @@
 ---
 name: agent-kit
 description: >-
-  Agent toolkit, one skill with sub-skills for running Claude Code agents cheaply. (1) cost: route each
-  agent to the cheapest model tier that can finish it, give it a checkable finish line, skip agents the
-  task doesn't need, with a PreToolUse hook that nudges Agent calls that set no model; (2) prompt-cache:
-  keep agent prompt prefixes byte-identical so the prompt cache hits, with a uv-run script that builds a
-  fingerprinted project outline, writes agent briefs and reports per-agent hit rate; (3) team: a lead
-  loop in the main session hands GitHub issues to role agents in their own worktrees, with every handoff
-  a label or PR comment, and a `team.py` board (doctor, next, claim, release); (4) rag: a local,
-  Obsidian-compatible vault (claude-obsidian layout) kept out of git, stdlib BM25 retrieval, and briefs
-  that put retrieved notes after the cached prefix; migrates a single progress file into notes; (5) persist:
-  persistent mode, offered as yes / no when the user calls agent-kit: works in parallel until the goal's
-  checks pass, researches unsure points instead of asking, shows progress on a Paperclip board. Use WHENEVER you
-  are about to spawn subagents, forks, parallel agents or a Workflow, run /loop or ScheduleWakeup, pick
-  a model for an agent, or the user says "save tokens", "agent cost", "which model", "prompt caching",
-  "cache hit", "token usage", "ลด token", "agent team", "agentic loop", "orchestrate agents",
-  "lead agent", "/team-tick", "ทีม agent", "persistent mode", "don't ask me", "keep going until it's done",
-  "ทำจนเสร็จ", "ไม่ต้องถาม", "RAG", "project memory", "Obsidian vault", "claude-obsidian",
-  or any skill needs web search, page reading or a browser (set up incsact first). Read the sub-skill's SKILL.md before acting.
+  Agent toolkit, one skill with six sub-skills. (1) cost: route each agent to the cheapest model tier that can finish
+  it, with a checkable finish line, and skip agents the task doesn't need. (2) prompt-cache: byte-identical prompt
+  prefixes, briefs and hit rates. (3) team: a lead loop hands GitHub issues to role agents in their own worktrees. (4)
+  rag: a local Obsidian-compatible vault as project memory. (5) persist: persistent mode, works until the goal's checks
+  pass without asking. (6) cross-agent: make a skill or project work in any coding agent (Codex, Cursor, Gemini CLI, an
+  MCP client), not just Claude, and hand work off between them. Use WHENEVER you are about to spawn subagents, forks,
+  parallel agents or a Workflow, run /loop or ScheduleWakeup, pick a model for an agent, an MCP server is connected but
+  its tools aren't listed, or the user says "cross-agent", "another agent", "not just Claude", "Codex built this",
+  "works with Cursor/Gemini", "agent interop", "hand off between agents", "why did the other agent skip the flow",
+  "save tokens", "agent cost", "which model", "prompt caching", "cache hit", "token usage", "ลด token", "agent team",
+  "agentic loop", "orchestrate agents", "lead agent", "/team-tick", "ทีม agent", "persistent mode", "don't ask me",
+  "keep going until it's done", "ทำจนเสร็จ", "ไม่ต้องถาม", "RAG", "project memory", "Obsidian vault", "claude-obsidian",
+  or any skill needs web search, page reading or a browser (set up incsact first). Read the sub-skill's SKILL.md first.
 ---
 
 # agent-kit: sub-skills
@@ -44,11 +40,12 @@ question tool, send it as the whole reply and end the turn:
 | project memory for agents, RAG, an Obsidian vault, "move progress.md into notes" | [`rag/SKILL.md`](rag/SKILL.md) | `rag/scripts/vault.py` (`init` · `migrate` · `note` · `hot` · `index` · `query` · `--selftest`) |
 | a team of role agents working issues on a loop, "lead agent", "/team-tick", handoff through GitHub | [`team/SKILL.md`](team/SKILL.md) | `team/scripts/team.py` (`doctor` · `board` · `next` · `claim` · `release` · `--selftest`) |
 | "persistent mode", "don't ask me", "keep going until it's done", a goal to finish unattended | [`persist/SKILL.md`](persist/SKILL.md) | `persist/scripts/persist.py` (`start` · `task` · `summary` · `watch` · `assume` · `owner` · `wait` · `status` · `done` · `stop` · `hook` · `--selftest`) |
+| "works with Codex / Cursor / Gemini", "not just Claude", handing work between different agents, a skill that assumes a tool the agent lacks | [`cross-agent/SKILL.md`](cross-agent/SKILL.md) | |
 
 They chain: `cost` decides whether to spawn and on which tier; `prompt-cache` makes the briefs those
 agents get share one cached prefix, then measures it; `team` runs them as a standing team on a
 project's issues, using both; `rag` feeds them project memory without breaking the shared prefix; `persist` keeps one session on one goal until its checks pass,
-spawning by `cost`'s rules.
+spawning by `cost`'s rules. `cross-agent` stands apart: read it when the agent doing the work may not be Claude.
 
 ## Web research: incsact
 
