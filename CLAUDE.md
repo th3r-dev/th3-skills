@@ -66,3 +66,9 @@ English unless the user asks for Thai. The plugin's SessionStart hook prints the
 - Mock/sample data uses the thai-mock-naming markers (ทดสอบ นามสมมุติ), never real-looking common Thai names. The linter is `skills/shipped/global-rules/thai-mock-naming/scripts/check_mock_names.py`; a PostToolUse hook runs it on edited files. Files that must contain the blocklist go in that skill's `.mocknamesignore`.
 - A new skill starts in `skills/in-progress/` with its own workflow if it has tests; it gets a README entry and a `plugin.json` line when it moves to `shipped/`. `/new-skill <name>` scaffolds this.
 - Every skill has an icon and a hero: add its drawing to `assets/icons.py` (it refuses to build while a skill lacks one) and its steps to `assets/skill_heroes.py` (plus the index in `assets/hero.py`), then run them with `uv run assets/…` (each script declares its dependencies in a PEP 723 header) and check with `uv run assets/check_heroes.py`.
+
+## Shell command style (reduces permission prompts)
+- Writing files via CLI is fine (heredoc, cp, tee, tool --out). Write the target as a literal absolute path inside the working directories, never a shell variable.
+- One Bash call per task; don't chain many steps with `;` or `&&`.
+- POSIX sh syntax only; no zsh-only constructs (`typeset -A`, `${(kv)...}`, `for k v in`).
+- Background jobs (`&` + `wait`) only when the speedup matters; prefer a plain loop.
