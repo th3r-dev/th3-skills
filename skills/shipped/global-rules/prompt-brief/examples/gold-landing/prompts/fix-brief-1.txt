@@ -1,0 +1,32 @@
+Project:    Sample Gold, a fictional shop selling cast gold bars. One static file, index.html
+            (inline CSS and JS, no build). Open it in a browser. Facts are in FACTS.md.
+Goal:       Page looks designed for this shop, not AI-generated. Gold is the first thing a buyer
+            notices, and Reserve buttons look right.
+Now:        - Gold doesn't pop: bars are small flat SVG drawings on pale #f8f4f3 (1 g bar is 60 px
+              wide on desktop, 29 px on phone). Large red #8c1220 areas outweigh them.
+            - Buttons look weird: four identical yellow #f4c342 blocks on red, almost the same colour
+              as the bars, so they compete with the gold.
+            - Looks slop: three equal "how to" columns with red top lines, then more
+              heading-plus-paragraph sections, all at a similar visual weight.
+Change:     Rework the visual design in index.html. Look at the rendered page first and fix what you
+            see, not only this list.
+            - Gold: make it the strongest element, with believable metal (light, shadow, cast
+              texture) and a background that contrasts with it.
+            - Buttons: clearly pressable, consistent in size and alignment, not confusable with the
+              bars. Include hover, focus and pressed states.
+            - Slop: replace the generic patterns above with choices that come from cast gold bars.
+            Layout and style are open.
+Keep:       - Every price, weight, date and fact as in FACTS.md. Invent no claims, reviews or stats.
+            - Fictional-shop and demo notices.
+            - Reserve dialog behaviour, keyboard use and screen-reader labels.
+            - Bars in true proportion to each other, or correct the sentence that says they are.
+            - One self-contained file, no external requests.
+Avoid:      Purple gradients, glass cards, emoji icons, glitter, gold gradient text, yellow spread
+            over everything.
+Done when:  - Screenshots at 390, 820 and 1440 px show gold as the focal point on the first screen.
+            - No sideways scroll at those widths.
+            - Text contrast is at least 4.5:1; buttons are at least 44 px high.
+            - All four Reserve buttons open the dialog with the right bar and price; confirm, Cancel
+              and Esc work; no console errors.
+            - All prices match FACTS.md.
+If blocked: Say what you couldn't check. Don't report it as passed.

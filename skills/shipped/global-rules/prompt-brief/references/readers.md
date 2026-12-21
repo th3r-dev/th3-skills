@@ -9,7 +9,8 @@ The facts stay the same. What changes is how much the reader already knows.
 | Codex, Cursor, Gemini CLI or another coding AI | no | the stand-alone form, in one block to copy |
 | Midjourney, an image model, v0, Figma Make | no, and often not the project | the picture form or the screen form |
 
-When the reader isn't named, it is this session.
+When the reader isn't named, it is this session. An open request to design something new skips these forms:
+[pass it through](../SKILL.md#open-design-pass-it-through).
 
 ## An agent this session starts
 
@@ -35,7 +36,8 @@ Done when:  `npm test -- orders` passes with a new test that reloads the page
 
 ## Another coding AI
 
-It can't see this chat, so "the button we talked about" means nothing to it. Paths start at the repo root. Say what
+Standing alone means the facts are all there. It doesn't mean designing the result for the builder: layout stays open
+unless the user chose it. It can't see this chat, so "the button we talked about" means nothing to it. Paths start at the repo root. Say what
 was tried before, if anything was.
 
 ```text
@@ -92,8 +94,8 @@ Leave out:   people, logos, steam swirls
 
 ## A screen-building AI (v0, Figma Make)
 
-Use the brief from [`SKILL.md`](../SKILL.md#the-brief) and add what it can't look up: the content on the screen, every
-state (empty, loading, error), the widths, and the colours and fonts as values. Sample people and companies are fake on
+Use the brief from [`SKILL.md`](../SKILL.md#the-brief) and add what it can't look up: the facts to show, the
+states it needs (empty, loading, error), the widths, and the colours and fonts as values. Sample people and companies are fake on
 sight; Thai ones follow [`thai-mock-naming`](../../thai-mock-naming/SKILL.md).
 
 ## Before it leaves this machine

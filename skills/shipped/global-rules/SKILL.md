@@ -32,6 +32,20 @@ copy `session.md` and the prompt-brief block into `AGENTS.md`, `.cursor/rules` o
 The user's own instructions win over everything here: their `CLAUDE.md`, a style mode they switched on
 (caveman, for one), or what they ask for in the conversation.
 
+## Benchmark evidence
+
+A benchmark or a comparison is finished when a user of the skill can see the proof, in the skill's docs or in the PR:
+
+1. **What was tried:** the exact prompt or input, the model, how many runs of each side.
+2. **The pictures:** the outputs side by side, embedded in the page, not only a path or a score.
+3. **The scores,** with who gave them and whether they knew which was which.
+4. **The losses.** A round the skill lost stays in, with what changed because of it.
+5. **What it means for the user,** in a sentence or two, and what the test can't show (few runs, one subject).
+6. **How to run it again.**
+
+Write it for someone who uses the skill, not for its developer. No private data and no real client in a public repo.
+[`prompt-brief`'s benchmark](prompt-brief/examples/gold-landing/README.md) is the pattern.
+
 ## What it doesn't cover
 
 - **Code**: the [software-engineer rules](../software-engineer/SKILL.md#rules-every-sub-skill-keeps).

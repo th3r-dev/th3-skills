@@ -25,13 +25,14 @@ SHORT_REPLY = re.compile(
 )
 BRIEF = re.compile(r"^\W*goal\b.*^\W*done when\b", re.IGNORECASE | re.MULTILINE | re.DOTALL)
 REMINDER = (
-    "th3-skills prompt-brief. Is this message a request for work in rough or vague words? If not (a question, "
-    "a reply, an already clear request), ignore this note. If it is: "
-    f"1. Read {SKILL}. "
-    "2. Before the first edit, send the user a visible message with the brief: Goal, Change, Keep, Look, Avoid, "
-    "Done when, Assumed, then \"Words to know\" (up to 3 terms in plain English). "
-    "3. Do the work in the same turn; ask first only when two readings would build different things. "
-    "4. Your final message must contain that brief too, under the result: text sent between tool calls may be hidden. "
+    f"th3-skills prompt-brief: {SKILL}. Ignore this for a question, a reply or a clear request. "
+    "Otherwise read that file first, then follow it. "
+    "Asked to write a prompt: only write it. "
+    "Open request to design something new: no brief; the user's sentence plus facts. "
+    "Rough or vague request: show the brief before the first edit, work in the same turn, repeat the brief in the "
+    "final message. "
+    "Always end with \"Words to know\" (up to 3 exact terms, what each controls) and \"Say it next time\" (their "
+    "request using them). Ask first only when two readings would build different things. "
     "Keep every \"not\", number and name. Add no features. The user's own instructions win."
 )
 

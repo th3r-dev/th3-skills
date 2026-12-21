@@ -26,6 +26,24 @@ diagnosis. The rules behind each fault are in the design skill, linked at the en
 | colours don't match | too many hues, colour with no meaning | colour roles | "one accent for the main action; other colours only for a state" | each colour has one job |
 | pages don't match | each page has its own buttons, type and spacing | design system, tokens | "use the project's components and tokens; list the gaps" | one shared box of parts for every page |
 
+## Words that steer a new design
+
+Offer these; don't add them to a prompt unasked. Take the ones that come from the subject, and prefer a word the subject
+owns (a certificate has guilloche, a bar has a hallmark) to a general one.
+
+| To control | Say | What it does |
+|---|---|---|
+| where things sit | asymmetric layout | uneven sides on purpose, so the eye moves |
+| | editorial layout | big headline, columns and pictures, like a magazine |
+| | specimen sheet | one object shown large, with labels around it |
+| how numbers read | tabular figures | every digit the same width, so prices line up |
+| how letters feel | humanist, grotesque, slab serif | written by hand; plain and mechanical; heavy and stamped |
+| the picture | macro, cutaway, cast to scale | very close; opened up; true sizes side by side |
+| light | raking light, chiaroscuro | low side light that shows texture; strong light against dark |
+| surface | letterpress, risograph, guilloche | pressed ink; grainy flat inks; the fine woven lines on banknotes |
+| colour | duotone, spot colour | two inks only; one loud colour on a quiet page |
+| movement | staggered reveal, scrubbed by scroll | parts arrive one by one; motion follows the scroll |
+
 A word that isn't here: ask what the person would see if it were fixed, and write that.
 
 ## Where the rules live

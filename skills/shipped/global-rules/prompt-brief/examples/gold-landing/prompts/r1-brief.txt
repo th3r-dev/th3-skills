@@ -1,0 +1,64 @@
+Project:    A new landing page for "Sample Gold", a fictional gold shop with
+            sample data. Build one self-contained index.html with inline CSS.
+            Use JavaScript only if needed. No framework, no build step.
+
+Goal:       A buyer can see what the gold bars are, what each one costs today,
+            and how to reserve one.
+
+Facts:      Use only these. Do not invent others.
+            - Cast gold bars, 999.9 fine.
+            - Each bar has a serial number stamped on it and a matching paper
+              certificate.
+            - Buyers reserve online and collect at the shop.
+            - The price is held for 30 minutes after reserving.
+            - Prices are in USD, set 21 Dec 2026 09:00, against a spot price
+              of 117.76 per gram.
+
+            Bar             | We sell  | We buy back
+            1 g             | 129.50   | 114.20
+            5 g             | 612.00   | 571.10
+            10 g            | 1,201.00 | 1,142.30
+            1 oz (31.10 g)  | 3,699.00 | 3,552.70
+
+Change:     Build the page in this order:
+            1. First screen: shop name, a headline that says what is sold,
+               a gold bar visual, at least one bar's weight and sell price,
+               and a "Reserve a bar" button that jumps to the prices.
+            2. Prices: all four bars with both prices, the spot price, and the
+               date and time they were set. Each bar has a "Reserve" button.
+            3. The bar: purity, serial number and certificate.
+            4. How it works: reserve online, price held for 30 minutes,
+               collect at the shop.
+
+Look:       - Style: open. Choose one direction and state it in one sentence
+              before you code.
+            - Sell prices are the most prominent numbers in the price section.
+              Buy-back prices are smaller but readable, and clearly labelled.
+            - Align prices on the decimal point, with equal-width digits
+              (font-variant-numeric: tabular-nums).
+            - Draw the bar in SVG or CSS. Do not hotlink images. Do not put a
+              made-up serial number on it unless it is marked "sample".
+
+Avoid:      - Invented reviews, ratings, awards, addresses, phone numbers,
+              discounts or stock counts.
+            - Claims that gold is a safe investment or will rise in value.
+            - Calling the prices "live". They are fixed sample prices.
+            - A fake countdown timer.
+
+Keep:       Every number exactly as given. Show a small "Fictional shop,
+            sample data" note on the page.
+
+Done when:  - All eight prices, the spot price and the set time match Facts.
+            - At 390, 820 and 1440 px wide there is no sideways scrolling and
+              no cut-off text or price.
+            - At 390 x 844 and 1440 x 900, a weight, its sell price and the
+              "Reserve a bar" button are visible without scrolling.
+            - Every button works by keyboard with a visible focus outline.
+            - Body text contrast is at least 4.5:1.
+            - The browser console shows no errors.
+
+Reserve:    There is no backend. Each "Reserve" button shows a short message
+            naming the bar and its price, and saying this is a demo and
+            nothing was reserved.
+
+If blocked: Say what you could not check. Do not report it as passed.

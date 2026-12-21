@@ -1,0 +1,63 @@
+# Task
+Design and build a one-page landing page that presents one gold product and its price. A visitor should understand what it is, what it costs today and why it costs that within 10 seconds.
+
+# Product facts
+- Brand: [name]
+- Product: [e.g. gold bar / necklace / ring]
+- Weight: [grams]
+- Purity: [e.g. 99.99% / 96.5% / 18K]
+- Dimensions: [size]
+- Gold price per gram at this purity: [amount]
+- Making fee or premium: [amount]
+- Tax: [amount, or "none"]
+- Currency: [THB / USD / other]
+- Buy-back terms: [terms]
+- Delivery and returns: [terms]
+- Main action: [Buy now / Reserve / Contact us] → [link]
+- Photos: [file paths]
+- Page language: [English / Thai / both]
+
+If a fact is blank, use a sample value, label it "Sample" on the page, and list it in your final message. Never invent reviews, certificates, awards, customer numbers or investment returns.
+
+# Page sections, in order
+1. **Hero:** large product image, name, weight, purity, total price, "price updated" date and time, and the main action. All of these must be visible without scrolling at 1440×900. On mobile, the name, price and action must be visible on the first screen.
+2. **Price breakdown:** gold value + making fee + tax = total. Gold value = weight × price per gram. The rows must add up exactly to the hero price.
+3. **Product details:** close-up images and a short spec list.
+4. **Trust:** purity proof, buy-back terms, delivery and returns. Use only the facts supplied.
+5. **Questions:** 4 short answers about price changes, purity, buy-back and delivery.
+6. **Closing:** price and main action again, then a simple footer.
+
+# Price behavior
+- Keep all product and price data in one config file. Calculate the total from it; never hard-code the total.
+- Format money with `Intl.NumberFormat` and use tabular numerals.
+- Do not show a "live" label, ticker or price chart unless a real data source is connected.
+- Structure the code so a price API can replace the config later. If that API fails, show the last known price with its timestamp.
+
+# Visual direction
+- Feel: a precise assay document meets a quiet jewelry display. Calm, exact, confident.
+- The product is the only strongly gold object on the page. Do not use gold for body text or large backgrounds.
+- Background: cool pale stone grey. Text: deep green-black. Accent for the action: deep green.
+- Type: one characterful serif for the product name and one clean sans for everything else. Both must support the page language.
+- Make the price nearly as prominent as the product name.
+- Signature detail: thin measurement lines around the product, showing its real dimensions and weight like a technical drawing.
+- Layout: asymmetric, generous space, thin dividers. Vary the section layouts.
+- Motion: one slow light sweep across the product on load. Turn it off for `prefers-reduced-motion`.
+
+# Avoid
+- Black-and-gold luxury clichés, gold gradient text, glitter, coins raining, glass effects
+- Rows of identical icon cards, pill badges everywhere, emoji as icons
+- Countdown timers, false scarcity, or claims such as "guaranteed profit"
+- Filler copy such as "timeless elegance" or "elevate your lifestyle"
+
+# Build
+- Use the existing project's stack if there is one. Otherwise use plain HTML, CSS and JavaScript with no build step.
+- Use semantic HTML, visible keyboard focus, useful alt text and WCAG AA contrast.
+- Work from 360px to 1440px wide with no horizontal scrolling.
+- If no photos are supplied, create a careful SVG illustration of the product and label it as a placeholder.
+- Set image dimensions to prevent layout shift, and lazy-load images below the hero.
+
+# Done when
+- Open the page at 360, 768 and 1440px, inspect screenshots, and fix visible problems.
+- Confirm the price breakdown equals the total and updates when the config changes.
+- Confirm the main action works by mouse and keyboard, with no console errors.
+- Finish with: files created, how to run it, what you checked, and every sample value I must replace.
