@@ -1,0 +1,40 @@
+Project:    Sample Gold, a fictional gold shop with sample data. The project has no code yet.
+            Build one static page that opens in a browser with no build step.
+
+Goal:       A visitor who may buy a gold bar understands what is sold, what each bar costs
+            today, and how to get one.
+
+Change:     Design and build a landing page that presents the gold bars and their prices.
+            The main action is reserving a bar.
+
+Facts:      Use only these. Don't invent others.
+            - Cast gold bars, 999.9 fine.
+            - Each bar has a serial number stamped on it and a matching paper certificate.
+            - A buyer reserves a bar online and collects it at the shop.
+            - The price is held for 30 minutes.
+            - Prices are in USD, set 21 Dec 2026 09:00, against a spot price of 117.76 per gram.
+
+              Bar             We sell     We buy back
+              1 g             129.50      114.20
+              5 g             612.00      571.10
+              10 g            1,201.00    1,142.30
+              1 oz (31.10 g)  3,699.00    3,552.70
+
+Look:       Style, layout and section order are yours to decide. Base them on this product and
+            its prices, and state your direction in two sentences before you code.
+            Prices are easy to compare: digits line up, and "we sell" can't be mistaken for
+            "we buy back".
+
+Avoid:      - Made-up reviews, ratings, customer counts, awards, addresses or phone numbers.
+            - Promises about profit or future gold prices.
+            - Calling the prices "live". They are fixed at the time above.
+
+Done when:  - All 8 prices, the currency and the date and time match the facts exactly.
+            - A selling price is visible without scrolling at 390x844 and 1440x900.
+            - No sideways scrolling at 390, 820 and 1440 px wide.
+            - Body text has a contrast of at least 4.5:1, and every control works by keyboard
+              with a visible focus outline.
+            - The page says the shop and its data are samples.
+            - The reserve action responds when used, and says it is a demo that holds no real bar.
+
+If blocked: Say what you couldn't check. Don't report it as passed.

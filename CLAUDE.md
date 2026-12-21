@@ -19,6 +19,7 @@ Promoting or demoting a skill is a `git mv` between buckets plus: its workflow's
 ## Git
 
 - Branch `feat/<skill-slug>` or `fix/<slug>` off `dev`; PR into `dev`; `dev` → `main` is the release.
+- A release is a `release/X.Y.Z` branch off `dev` with a PR into `main`: raise the version in `plugin.json` and `marketplace.json`, and write the `## X.Y.Z` section in `CHANGELOG.md`. Major: a skill is removed or renamed, or a user must change something. Minor: a new skill or behaviour. Patch: a fix. `scripts/release.py check` runs in the `layout` workflow; merging into `main` runs `release.yml`, which tags `vX.Y.Z` and publishes the notes with one zip per shipped skill. Never move or reuse a tag.
 - Commit subjects are plain imperative, optionally scoped (`qa: ...`, `fix(thai-mock-naming): ...`).
 
 ## Tests
@@ -33,6 +34,7 @@ uv run --no-project python -m pytest -q
 - qa: then `uv run --no-project python answer-review/scripts/qa.py selfcheck`, `… excel-import/scripts/run_web.py selftest`, `… ticket-report/scripts/ticket_report.py --selftest`
 - devops: then `uv run --no-project python release-scope/scripts/release_scope.py --selftest`
 - thai-mock-naming (in `skills/shipped/global-rules/`): pytest only (`pytest==8.3.5`, the last pin that supports 3.8–3.13)
+- prompt-brief (in `skills/shipped/global-rules/`): no pytest; `uv run --no-project python scripts/prompt_hook.py --selftest`
 - containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
 - software-engineer: `uv run --no-project python -m pytest -q release-docs flow-coder`, then `… scripts/no_comments.py --selftest`
 - agent-kit: no pytest; `uv run --script cost/scripts/agent_guard.py --selftest`, `uv run --script prompt-cache/scripts/pcache.py --self-test`, `uv run --script persist/scripts/persist.py --selftest`

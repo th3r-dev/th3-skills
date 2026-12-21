@@ -1,0 +1,45 @@
+Project:    A new landing page for Sample Gold, a fictional shop. All data is sample data.
+            There is no existing code. Build one self-contained HTML file, index.html,
+            that opens in a browser with no build step.
+
+Goal:       A buyer sees what the gold bar is, what it costs today, and how to reserve one.
+
+Change:     Design and build the page. The layout, section order and components are yours
+            to decide.
+
+Facts:      Use only these. Don't invent others.
+            - Product: cast gold bars, 999.9 fine.
+            - Each bar has a serial number stamped on it and a matching paper certificate.
+            - Prices are in USD, set 21 Dec 2026 09:00, against a spot price of 117.76 per gram.
+
+              Bar             We sell     We buy back
+              1 g               129.50         114.20
+              5 g               612.00         571.10
+              10 g            1,201.00       1,142.30
+              1 oz (31.10 g)  3,699.00       3,552.70
+
+            - A buyer reserves a bar online and collects it at the shop.
+            - The price is held for 30 minutes.
+
+Look:       Style: open. Take one visual idea from a real fact above, and tell me which one.
+            The product and its price are what the eye reaches first.
+            Reserving is the one main action, and it looks pressable.
+            Digits line up wherever prices are compared.
+            If you have no product photo, draw the bar. Don't leave an empty image box.
+
+Avoid:      - Black background with gold gradient text, glass cards, rows of identical icon
+              cards, emoji as icons.
+            - Invented reviews, ratings, customer counts, awards, addresses or phone numbers.
+            - Any promise that gold will rise in value.
+            - Calling the prices "live". They are fixed at the time shown.
+
+Done when:  - All 8 prices match the table exactly, with the currency and the time they were set.
+            - Sell and buy-back prices can't be mistaken for each other.
+            - At 390 px wide, the product, a price and the reserve action show without scrolling.
+            - There is no sideways scroll at 390, 820 and 1440 px.
+            - Body text is at least 16 px, with contrast of at least 4.5:1.
+            - The reserve action works by keyboard, and shows the chosen bar, its price and
+              the 30-minute hold. It is a demo: it sends nothing, and the page says so.
+            - The page says the shop and prices are samples.
+
+If blocked: Say what you couldn't check. Don't report it as passed.

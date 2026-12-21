@@ -47,6 +47,7 @@ uv run --no-project python scripts/onboard.py
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
 | Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
 | Fake-but-realistic Thai test data | [`thai-mock-naming`](../global-rules/thai-mock-naming/SKILL.md) |
+| "Rewrite my prompt", a prompt for Codex / Cursor / an image AI, a request too vague to route | [`prompt-brief`](../global-rules/prompt-brief/SKILL.md) |
 | A shorter or sorted report, a summary of the work, a Thai version of one | [`report-style`](../global-rules/report-style/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`cross-agent-skills`](../cross-agent-skills/SKILL.md) |
 

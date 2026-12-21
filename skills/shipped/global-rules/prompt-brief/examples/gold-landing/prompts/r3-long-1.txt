@@ -1,0 +1,63 @@
+Design and build a landing page that presents a gold product and its price.
+
+FILL IN (use the default if left blank)
+- Brand name: [default: "AURUM", a placeholder]
+- Product: [default: 9999 fine gold bar in 1 g, 5 g, 10 g, 50 g and 100 g]
+- Currency: [default: USD]
+- Main action: [default: "Reserve this bar", which opens a short contact form]
+
+GOAL
+A visitor should know three things within 5 seconds: what the product is, what it costs now, and how to buy it. The page should feel precise and trustworthy, like a good assay certificate.
+
+TECH
+- One self-contained index.html with inline CSS and vanilla JavaScript.
+- No framework or build step. Web fonts are allowed, with system fallbacks.
+- It must work when opened directly from disk.
+
+SECTIONS, IN ORDER
+1. Header: brand name, 3 anchor links, main action.
+2. Hero: large product visual, product name, purity, weight selector, total price and main action. The price is the largest text after the product name. On a 390 x 844 phone, the product, price and main action must all be visible without scrolling.
+3. Price breakdown: gold value, premium and total for the selected weight. Show price per gram and "last updated" time.
+4. Price history: an SVG line chart with 7 day, 30 day and 1 year ranges. Show the value on hover, touch and keyboard focus.
+5. Product details: purity, dimensions, serial number, packaging, certificate.
+6. Buying and selling back: delivery, storage and buyback terms, in short plain text.
+7. FAQ: 4 questions, then a final call to action and footer.
+
+PRICE LOGIC
+- Keep all price data in one PRICE_CONFIG object at the top of the script: spot price per troy ounce, purity, premium % for each weight, currency, updated time.
+- Gold value = spot / 31.1034768 x grams x purity.
+- Total = gold value + premium.
+- Changing the weight updates every price on the page at once.
+- Format money with Intl.NumberFormat and use tabular numerals.
+- Isolate data loading in one getPrice() function so a real API can replace it later. Include loading, error and stale-price states.
+- Use sample data and label it visibly "Sample price". Never present it as live.
+
+VISUAL DIRECTION
+- Let the gold product be the only gold object on the page. Use gold elsewhere only for the selected weight and the chart line.
+- Background: cool pale stone grey. Text: near-black green. Main button: deep green with white text.
+- Type: a characterful serif for the product name and a clean sans for everything else. Use at most 2 families.
+- Draw the bar in SVG or CSS: believable bevels, soft directional light, stamped weight and purity. The stamp and bar size change with the selected weight.
+- Layout: asymmetric hero, generous space, thin rules and aligned figures.
+- Motion: one slow light sweep across the bar on load, and a brief price transition on weight change. Turn both off for prefers-reduced-motion.
+
+AVOID
+- Black-and-gold luxury styling, gold gradient text, glitter, glassmorphism.
+- Rows of identical icon cards, emoji icons, stock photo links.
+- Invented reviews, awards, customer counts, certifications or partners.
+- Countdown timers, false scarcity, or promises of profit.
+- Lorem ipsum. Write real, short copy, and mark unknown business facts as [placeholder].
+
+QUALITY
+- Responsive at 390, 768 and 1440 px, with no horizontal scroll.
+- Semantic HTML, visible focus, full keyboard use, WCAG AA contrast.
+- The weight selector is a real radio group. Announce price changes with aria-live="polite".
+- Touch targets are at least 44 px. Form fields have labels and clear error messages.
+- Show price rises and falls with a sign or arrow as well as colour.
+
+DONE WHEN
+- Every weight shows the correct total, and the breakdown adds up to it.
+- All chart ranges, links, the form and the FAQ work.
+- There are no console errors.
+- You have checked all three screen widths, or stated plainly what you could not check.
+
+Build the complete page now without asking questions. Finish with a short list of your assumptions and every placeholder I must replace.

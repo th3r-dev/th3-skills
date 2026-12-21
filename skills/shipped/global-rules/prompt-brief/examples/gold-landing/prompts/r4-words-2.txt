@@ -1,0 +1,1 @@
+Design a landing page for Sample Gold's cast bars, using the facts in `FACTS.md`. Show the rough cast surface, make the buy-back spread clear for each size, and set prices in tabular figures.

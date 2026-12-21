@@ -76,7 +76,7 @@ SKILLS = {
         ["one total hit rate,", "and which agents missed"]),
     "global-rules": (
         ["Short, sorted reports,", "in every job."],
-        ["Two sub-skills: report-style,", "thai-mock-naming."],
+        ["report-style, prompt-brief,", "thai-mock-naming."],
         [("Result", "done, failed, or the answer"), ("Decide", "one question, with a pick"),
          ("Facts", "failures first, then impact"), ("Open", "what was not checked"),
          ("Language", "English; Thai when you ask")],

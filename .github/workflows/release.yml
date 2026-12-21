@@ -1,0 +1,43 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish the version in plugin.json
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6
+        with:
+          version: '0.12.5'
+          enable-cache: false
+          python-version: '3.12'
+      - name: Build
+        run: |
+          uv run --no-build --locked --no-project python scripts/release.py check
+          uv run --no-build --locked --no-project python scripts/release.py build
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="${GITHUB_SHA:?publishing runs only in GitHub Actions}"
+          tag="$(cat dist/tag)"
+          released="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "$tag" <<< "$released"; then
+            echo "::notice::$tag is already released. Raise the version to publish a new one."
+          else
+            gh release create "$tag" dist/*.zip dist/SHA256SUMS --title "$tag" --notes-file dist/notes.md --target "$commit"
+          fi
