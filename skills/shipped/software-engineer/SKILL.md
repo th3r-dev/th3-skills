@@ -45,7 +45,7 @@ document, `documentation-doc-style` renders it.
   the PR or the SKILL.md. Only what a tool needs stays: shebang, encoding line, the PEP 723 `# /// script`
   block, lint and type pragmas (`noqa`, `type:`, `pragma:`, `eslint-disable`, `shellcheck`). Docstrings
   are documentation, not comments. Check with [`scripts/no_comments.py`](scripts/no_comments.py); the plugin
-  runs it as a PostToolUse hook on every Write/Edit, subagents included (a `.allow-comments` file in
+  runs it as a PostToolUse hook on every Write/Edit and on the lines a Bash command adds, subagents included (a `.allow-comments` file in
   the project root turns it off). An Agent brief for code work states the rule: the agent never reads this file.
   In a repo whose convention keeps a kind of comment (ticket keys), that convention wins: `--allow <regex>`.
 - **Python runs through uv**: `uv run --no-project python <script>`, or `uv run --script` for a PEP 723

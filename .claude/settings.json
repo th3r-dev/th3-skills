@@ -15,6 +15,16 @@
             "statusMessage": "Checking for code comments..."
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/skills/shipped/software-engineer/scripts/no_comments.py\" --hook",
+            "statusMessage": "Checking for code comments..."
+          }
+        ]
       }
     ],
     "PreToolUse": [

@@ -46,7 +46,7 @@ Each skill has its own path-filtered workflow in `.github/workflows/<skill>.yml`
 ## Code rules
 
 - **No comments in code**, in every skill and repo script (.py, .js/.mjs/.ts, .lua/.luau, .sh). Names and structure carry the meaning; the why goes in the commit message, the PR or the SKILL.md. Kept only where a tool reads them: shebang, the PEP 723 `# /// script` block, lint and type pragmas (`noqa`, `type: ignore`, `eslint-disable`, `--!strict`, `shellcheck`), license notices. Docstrings stay.
-- Enforced three ways: a PostToolUse hook on Write|Edit, the `layout` workflow, and `uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py` locally (`--fix` strips them).
+- Enforced three ways: a PostToolUse hook on Write|Edit|Bash (after Bash, only the lines the command added), the `layout` workflow, and `uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.py` locally (`--fix` strips them).
 - Python is always run through uv (`uv run --no-project python …` or `uv run --script …`), in docs and SKILL.md commands too, never a bare `python`.
 
 ## Agents
