@@ -4,11 +4,23 @@ Every version of the th3-skills plugin, newest first. Each one is also on the [r
 
 The number says what an update does to you:
 
-- **First number (5.x.x):** something was removed, renamed or moved. Read the notes before you update.
+- **First number (6.x.x):** something was removed, renamed or moved. Read the notes before you update.
 - **Second number (x.3.x):** a new skill or a new behaviour.
 - **Third number (x.x.0):** a fix, or a small change.
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
+
+## 6.0.0 (2026-12-23): Thai and English writing moves to tubsub
+
+- **global-rules:** `thai-mock-naming` is gone from this plugin. It now lives in [tubsub](https://github.com/th3r-dev/tubsub), next to the skill that writes Thai and English work text. The rules did not change.
+- **Every skill that writes prose** (documentation, mom-report, marketing, social-media, qa, devops, release-docs, design, security-team) now uses `tubsub` for Thai and English. They used to point at `kien-thai` and `humanizer`. tubsub keeps work terms as the team says them (`ticket`, never `ตั๋ว`) and has a checker. Long Thai blog posts can still add `kien-thai`.
+- **Repo hooks:** the mock-name check on every edit and the `thai-mock-names` pre-commit hook are removed here. tubsub ships both hooks.
+
+**Before you update**
+
+- Install tubsub: `/plugin marketplace add th3r-dev/tubsub`, then `/plugin install tubsub@tubsub`. Without it, the prose rules above fall back to the agent's memory.
+- If you installed only that skill, `--skill thai-mock-naming` from th3-skills no longer works. Use `npx skills add th3r-dev/tubsub --skill thai-mock-naming`.
+- If a project uses the `thai-mock-names` pre-commit hook, point its `repo:` at `https://github.com/th3r-dev/tubsub`.
 
 ## 5.3.2 (2026-12-21): cross-agent-skills moves into agent-kit
 
