@@ -86,6 +86,8 @@ Build exactly the flowchart. Rules on top of the [group rules](../SKILL.md#rules
 - **Tables over branches.** When cases differ only by data, put the cases in one mapping or one spec list and
   run one loop or one dispatch over it (`HANDLERS[kind](row)`), instead of an `if/elif` per case. A new case
   is then a new row, not new code.
+- **One more item is a data change.** For every list the feature has (maps, clients, file types, roles), add one
+  more item as a case: if code has to change, that list is still hardcoded.
 - **Dynamic programming where subproblems overlap.** Optimal order, minimum cost, counting paths, splitting
   or packing problems: write the recurrence in `flow.md` first, then `functools.cache` on the recursive form
   or a bottom-up table. Never enumerate every combination when a recurrence exists.
@@ -107,6 +109,8 @@ uv run --no-project python skills/shipped/software-engineer/scripts/no_comments.
 (`> 150`, `< 0.25`; 0, 1, 2 and 0.5 pass) and exits 1 on any. Test and spec files skip the threshold rule
 (`assert r.status_code == 302` is the expected value); secrets, URLs and IPs in them are still reported. On existing code, scan with `--diff` so only
 the lines you added count.
+The scan can't see a branch per item, a color table or a typed-in limit, so exit 0 is not proof on its own: read the
+changed code against the data table too.
 A literal that really belongs in code (a public API's fixed base URL, say) is passed with `--allow <regex>`
 and listed in `flow.md`'s data table as a constant, so the reason is written down.
 
