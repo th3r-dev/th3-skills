@@ -6,7 +6,7 @@
   ],
   "brand": {
     "name": "th3-skills",
-    "mark": "../../../../../.claude-plugin/icon.svg",
+    "mark": "../../../../../../.claude-plugin/icon.svg",
     "promise": [
       "Claude Code skills",
       "that each do",
@@ -42,8 +42,8 @@
       ],
       "items": [
         {
-          "name": "poc-spec-driven-builder",
-          "icon": "../../../../poc-spec-driven-builder/assets/icon.svg"
+          "name": "plans",
+          "icon": "../../../../plans/assets/icon.svg"
         },
         {
           "name": "agent-kit",
@@ -55,21 +55,17 @@
       "num": "03",
       "verb": "Test",
       "line": [
-        "evidence, mock",
-        "data, CVE reach"
+        "evidence and",
+        "CVE reach"
       ],
       "items": [
         {
           "name": "qa",
-          "icon": "../../../../qa/assets/icon.svg"
-        },
-        {
-          "name": "thai-mock-naming",
-          "icon": "../../../../thai-mock-naming/assets/icon.svg"
+          "icon": "../../../../software-engineer/qa/assets/icon.svg"
         },
         {
           "name": "dependency-vuln-explainer",
-          "icon": "../../../../dependency-vuln-explainer/assets/icon.svg"
+          "icon": "../../../../software-engineer/dependency-vuln-explainer/assets/icon.svg"
         }
       ]
     },
@@ -83,11 +79,11 @@
       "items": [
         {
           "name": "devops",
-          "icon": "../../../../devops/assets/icon.svg"
+          "icon": "../../../../software-engineer/devops/assets/icon.svg"
         },
         {
           "name": "containers",
-          "icon": "../../../../containers/assets/icon.svg"
+          "icon": "../../../../software-engineer/containers/assets/icon.svg"
         },
         {
           "name": "documentation",

@@ -20,7 +20,7 @@ Promoting or demoting a skill is a `git mv` between buckets plus: its workflow's
 
 - Branch `feat/<skill-slug>` or `fix/<slug>` off `dev`; PR into `dev`; `dev` → `main` is the release.
 - A release is a `release/X.Y.Z` branch off `dev` with a PR into `main`: raise the version in `plugin.json` and `marketplace.json`, and write the `## X.Y.Z (YYYY-MM-DD): short title` section in `CHANGELOG.md`. Major: a skill is removed or renamed, or a user must change something. Minor: a new skill or behaviour. Patch: a fix. `scripts/release.py check` runs in the `layout` workflow; merging into `main` runs `release.yml`, which tags `vX.Y.Z` and publishes the notes with one zip per shipped skill. Never move or reuse a tag.
-- Commit subjects are plain imperative, optionally scoped (`qa: ...`, `fix(thai-mock-naming): ...`).
+- Commit subjects are plain imperative, optionally scoped (`qa: ...`, `fix(prompt-brief): ...`).
 
 ## Tests
 
@@ -33,7 +33,6 @@ uv run --no-project python -m pytest -q
 
 - qa: then `uv run --no-project python answer-review/scripts/qa.py selfcheck`, `… excel-import/scripts/run_web.py selftest`, `… ticket-report/scripts/ticket_report.py --selftest`
 - devops: then `uv run --no-project python release-scope/scripts/release_scope.py --selftest`
-- thai-mock-naming (in `skills/shipped/global-rules/`): pytest only (`pytest==8.3.5`, the last pin that supports 3.8–3.13)
 - prompt-brief (in `skills/shipped/global-rules/`): no pytest; `uv run --no-project python scripts/prompt_hook.py --selftest`
 - containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
 - software-engineer: `uv run --no-project python -m pytest -q release-docs flow-coder`, then `… scripts/no_comments.py --selftest`
@@ -41,7 +40,7 @@ uv run --no-project python -m pytest -q
 - goalcup (in-progress): `uv run --script scripts/kit.py --selftest`, `uv run --script kit/goalcup-run/scripts/deadline.py --selftest`
 - event-setup (in-progress): `uv run --script scripts/event.py --selftest`
 
-Each skill has its own path-filtered workflow in `.github/workflows/<skill>.yml`, set up with `astral-sh/setup-uv` (uv supplies every matrix Python itself, so the runner's OS doesn't limit the versions). devops/qa/containers run Python 3.10–3.13; thai-mock-naming runs 3.8–3.13, so keep its code 3.8-compatible. CI installs pinned versions with `uv pip install --no-build` (wheels only, SonarCloud rules) — pin only versions that have wheels for every matrix Python, and quote the install line in YAML.
+Each skill has its own path-filtered workflow in `.github/workflows/<skill>.yml`, set up with `astral-sh/setup-uv` (uv supplies every matrix Python itself, so the runner's OS doesn't limit the versions). devops/qa/containers run Python 3.10–3.13. CI installs pinned versions with `uv pip install --no-build` (wheels only, SonarCloud rules) — pin only versions that have wheels for every matrix Python, and quote the install line in YAML.
 
 ## Code rules
 
@@ -63,7 +62,7 @@ English unless the user asks for Thai. The plugin's SessionStart hook prints the
 - SKILL.md frontmatter is `name` and `description` only, plus `disable-model-invocation: true` on a skill that must run only when the user calls it (security-team, goalcup). Descriptions are trigger-heavy ("Use WHENEVER ..."). Sub-skills are prefixed (`qa-excel-import`).
 - Scripts are stdlib-only Python unless the skill's CI already pins a dependency. Give them `--dry-run` / `--selftest` / `--help` where they change state or are testable.
 - devops and qa were generalised from a client project: no real hosts, IPs, company names or client data in any skill.
-- Mock/sample data uses the thai-mock-naming markers (ทดสอบ นามสมมุติ), never real-looking common Thai names. The linter is `skills/shipped/global-rules/thai-mock-naming/scripts/check_mock_names.py`; a PostToolUse hook runs it on edited files. Files that must contain the blocklist go in that skill's `.mocknamesignore`.
+- Mock/sample data uses the marker names (ทดสอบ นามสมมุติ) of thai-mock-naming in tubsub (https://github.com/th3r-dev/tubsub), never real-looking common Thai names.
 - A new skill starts in `skills/in-progress/` with its own workflow if it has tests; it gets a README entry and a `plugin.json` line when it moves to `shipped/`. `/new-skill <name>` scaffolds this.
 - Every skill has an icon and a hero: add its drawing to `assets/icons.py` (it refuses to build while a skill lacks one) and its steps to `assets/skill_heroes.py` (plus the index in `assets/hero.py`), then run them with `uv run assets/…` (each script declares its dependencies in a PEP 723 header) and check with `uv run assets/check_heroes.py`.
 

@@ -1,6 +1,6 @@
 # th3-skills social preview
 
-The repo's GitHub social preview (1280 × 640): the ten skills as four jobs (Design, Build, Test,
+The repo's GitHub social preview (1280 × 640): the skills as four jobs (Design, Build, Test,
 Ship), every layout from [layouts.md](../../references/layouts.md) in the three preset styles.
 
 <img src="columns-flat-1280x640.png" width="100%" alt="th3-skills banner, columns layout, flat style: ink brand panel left, four columns Design, Build, Test, Ship with the skills under each, Install bar bottom right">

@@ -64,7 +64,7 @@ MOM needs on top of it.
   guessed name.
 - Minutes, not a transcript. Write one or two sentences per item and record the decision rather than the
   discussion.
-- Mock names in examples and tests follow `thai-mock-naming` (`คุณทดสอบ นามสมมุติ`).
+- Mock names in examples and tests follow [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub).
 
 ## Revisions
 

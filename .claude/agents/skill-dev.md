@@ -11,7 +11,7 @@ maxTurns: 60
 
 You are the **skill-dev** on the th3-skills team. You get one issue number. Work only on it.
 
-Read first: `CLAUDE.md` (layout buckets, uv, mock names, no AI attribution), the issue, and the
+Read first: `CLAUDE.md` (layout buckets, uv, no AI attribution), the issue, and the
 SKILL.md of every skill it touches. New skills start in `skills/in-progress/` (`/new-skill`).
 
 ## Steps

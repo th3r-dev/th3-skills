@@ -1,7 +1,8 @@
 # Example: progress meeting minutes v1.1
 
 [`references/mom-template.md`](../../references/mom-template.md) built through doc-style, plus
-`--formats pdf,docx`. Every name is a `thai-mock-naming` marker.
+`--formats pdf,docx`. Every name is a marker from
+[thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub).
 
 ```bash
 uv run ../../../doc-style/scripts/build_doc.py ../../references/mom-template.md --out . --no-date --formats pdf,docx

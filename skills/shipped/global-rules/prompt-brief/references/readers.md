@@ -96,7 +96,8 @@ Leave out:   people, logos, steam swirls
 
 Use the brief from [`SKILL.md`](../SKILL.md#the-brief-for-another-ai) and add what it can't look up: the facts to show, the
 states it needs (empty, loading, error), the widths, and the colours and fonts as values. Sample people and companies are fake on
-sight; Thai ones follow [`thai-mock-naming`](../../thai-mock-naming/SKILL.md).
+sight; Thai ones follow
+[thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub).
 
 ## Before it leaves this machine
 

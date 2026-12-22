@@ -55,7 +55,7 @@ The table has merged cells that a pipe table cannot draw, so `scripts/manday.py`
 - No `**` bold in the JSON text. The layout supplies the weight.
 - Every part is the user's to change: column labels, the title, the header fields, the activity names.
   Their edits go into the JSON (or the generated Markdown, for wording) and survive the next build.
-- Mock names in examples follow `thai-mock-naming` (`ทดสอบ นามสมมุติ`).
+- Mock names in examples follow [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub).
 
 ## Revisions
 

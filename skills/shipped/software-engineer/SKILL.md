@@ -60,7 +60,7 @@ document, `documentation-doc-style` renders it.
 - **Reuse before building**: one renderer (documentation's `build_doc.py`), one script per job, stdlib
   unless the group's CI already pins a dependency.
 - No real hosts, company names, people or client data in a template or example. Mock names use the
-  thai-mock-naming markers.
+  markers of [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub).
 
 ## Tests
 
