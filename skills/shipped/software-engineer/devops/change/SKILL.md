@@ -81,7 +81,7 @@ it and call it a symptom.
 
 ## 4. Language in the report
 
-The team's language (Thai through the `kien-thai` rules, or English). Terms people say in English stay
+The team's language (Thai through the `tubsub` rules, or English). Terms people say in English stay
 English (`pod`, `route`, `health check`, `rollback`, `config`, `reload`). Command output is pasted as
 it came, untrimmed. Times are the target machine's UTC.
 

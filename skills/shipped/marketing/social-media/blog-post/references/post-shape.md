@@ -22,7 +22,7 @@ Commands go in code blocks; the bench skips code when it checks dashes and numbe
 
 ## Thai
 
-- Load `kien-thai` before drafting. A personal blog uses ผม or ดิฉัน (ask if unknown) and ครับ / ค่ะ
+- Load `tubsub` before drafting (and `kien-thai`, if installed, for long Thai posts). A personal blog uses ผม or ดิฉัน (ask if unknown) and ครับ / ค่ะ
   only at the opening and the sign-off.
 - Spaces carry sentence boundaries inside a paragraph; no mid-paragraph periods.
 - Technical words stay in English when that is how Thai developers say them (spec, bench, script,
@@ -32,11 +32,11 @@ Commands go in code blocks; the bench skips code when it checks dashes and numbe
 
 ## English
 
-- Plain sentences, no em dashes, no "not X but Y" staging (the humanizer rules).
+- Plain sentences, no em dashes, no "not X but Y" staging (the tubsub rules).
 - Second person for the reader, first person only for the author's own work.
 
 ## After drafting
 
-1. kien-thai audit (Thai) and humanizer pass (both languages).
+1. tubsub pass and checker (both languages), plus a kien-thai audit for Thai when it is installed.
 2. `bench_post.py` with the case; fix every FAIL.
 3. Read the post once at phone width; long Thai lines should still break at spaces.

@@ -75,12 +75,11 @@ The usual failure is a document that looks right and describes the system wrongl
 - **Dates.** Thai readers get Buddhist-era `dd/mm/yyyy+543` (`13/10/2569`). Follow whatever an existing
   document already uses.
 - **Thai prose.** Headings and fixed labels stay Thai as in the skeleton. Field names, types, commands and
-  JSON stay as they are. For paragraphs of Thai, use a Thai-writing skill such as `kien-thai` if one is
+  JSON stay as they are. For paragraphs of Thai, use [tubsub](https://github.com/th3r-dev/tubsub) if it is
   installed. Keep technical terms that practitioners say in English (`deploy`, `schema`, `endpoint`).
-- **English prose goes through `humanizer`.** Before building, run every English paragraph (summaries,
-  explanations, FAQ answers, changelog entries) through the `humanizer` skill if it is installed. It strips
-  AI tells without changing facts. Skip tables, code, field names and fixed labels. Thai stays with
-  `kien-thai`.
+- **English prose goes through `tubsub` too.** Before building, run every English paragraph (summaries,
+  explanations, FAQ answers, changelog entries) through the `tubsub` rules and its checker if it is installed.
+  It strips AI tells without changing facts. Skip tables, code, field names and fixed labels.
 - **Each `#` and `##` heading starts a new page** in the PDF and the DOCX. A `##` placed directly under
   its `#` stays on that page. The title block is a cover page, centered both ways. Front matter
   `cover: false` puts it at the top of page 1 instead, for short forms such as minutes and timesheets. Use `###` for anything

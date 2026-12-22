@@ -71,7 +71,7 @@ and rollback belong in the change record (`devops-change`).
   other goes under "waiting on a merge or partly shipped" and in "tell the customer" as not fixed yet.
 - **Deploy blockers do not go in the report.** What is not merged, what fails and who unblocks it go to the
   release owner in conversation, each with a proposal.
-- Thai prose goes through a Thai-writing skill such as `kien-thai` if one is installed; keep technical terms
+- Thai prose goes through [tubsub](https://github.com/th3r-dev/tubsub) if it is installed; keep technical terms
   practitioners say in English (`deploy`, `release`, `ticket`, `branch`).
 - **Never hand-edit the PDF.** Fix the Markdown and rebuild.
 

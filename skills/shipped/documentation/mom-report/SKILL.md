@@ -5,7 +5,7 @@ description: >-
   raw notes, a transcript or a recording becomes a PDF (DOCX on request, versioned only when asked) built by
   doc-style's builder. Pulls the transcript and the exact wording from NotebookLM with the `nlm` CLI when a
   notebook exists, checks every name, number and quote against it, writes plain prose with no bold, and
-  runs it through humanizer / kien-thai. Use WHENEVER the user wants minutes or a meeting report: "ทำ MOM",
+  runs it through tubsub. Use WHENEVER the user wants minutes or a meeting report: "ทำ MOM",
   "สรุปการประชุม", "รายงานการประชุม", "minutes of meeting", "meeting summary to PDF", "MOM from NotebookLM",
   "สรุปจากเสียงประชุม", "แก้ MOM ฉบับก่อน", or hands over a rough write-up to reformat as minutes.
 ---
@@ -37,8 +37,8 @@ MOM needs on top of it.
    user's notes or the transcript spells it. AI summaries routinely get Thai names and system names
    wrong. A quote goes in only if it appears in the transcript, and it is copied word for word. Numbers,
    dates and counts match the source. List the names you are unsure of and ask.
-6. **Humanize.** English paragraphs go through `humanizer`, Thai paragraphs through `kien-thai`, when
-   those skills are installed. Facts, names, tables and quotes are not rewritten.
+6. **Humanize.** English and Thai paragraphs go through `tubsub` when it is
+   installed. Facts, names, tables and quotes are not rewritten.
 7. **Build**, PDF by default:
 
    ```bash
