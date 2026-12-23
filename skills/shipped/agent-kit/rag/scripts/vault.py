@@ -82,13 +82,32 @@ def read_frontmatter(text):
 
 
 
+MARKER = {"legacy_raw": ".raw", "role": "vault", "schema": "claude-obsidian.workspace.v1",
+          "source_inbox": "inbox", "vault": "."}
+LEGACY_MARKER = {"version": 1, "mode": "generic"}
+
+
+MARKER_FILE = ".claude-obsidian.json"
+GITKEEP = ".gitkeep"
+
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 def cmd_init(a):
     v = a.vault
-    write(os.path.join(v, ".claude-obsidian.json"), json.dumps({"version": 1, "mode": "generic"}, indent=2) + "\n", False)
+    marker_path = os.path.join(v, MARKER_FILE)
+    write(marker_path, json.dumps(MARKER, indent=2) + "\n", read_json(marker_path) == LEGACY_MARKER)
+    write(os.path.join(v, ".raw", GITKEEP), "", False)
     write(os.path.join(v, ".obsidian", "app.json"), "{}\n", False)
-    write(os.path.join(v, "inbox", ".gitkeep"), "", False)
+    write(os.path.join(v, "inbox", GITKEEP), "", False)
     for t in TYPES:
-        write(os.path.join(v, "wiki", f"{t}s", ".gitkeep"), "", False)
+        write(os.path.join(v, "wiki", f"{t}s", GITKEEP), "", False)
     stub = {
         "hot.md": "# Hot\n\nWhat is happening right now. Replaced by the lead each pass (`vault.py hot`).\n",
         "index.md": "# Index\n\n- [[hot]] · [[log]] · [[overview]]\n",
@@ -164,7 +183,7 @@ def cmd_migrate(a):
         with open(a.prompts, encoding="utf-8") as f:
             prompts = f.read()
     files = plan_migration(progress, prompts, os.path.basename(a.progress))
-    if not os.path.exists(os.path.join(a.vault, ".claude-obsidian.json")):
+    if not os.path.exists(os.path.join(a.vault, MARKER_FILE)):
         cmd_init(a)
     written = 0
     for rel, text in files.items():
@@ -340,7 +359,18 @@ def selftest():
         cmd_migrate(ns)
         n2 = len(glob.glob(os.path.join(v, "wiki", "**", "*.md"), recursive=True))
         assert n1 == n2 == 4 + 2 + 2, (n1, n2)
-        assert os.path.exists(os.path.join(v, ".claude-obsidian.json"))
+        marker = os.path.join(v, MARKER_FILE)
+        assert read_json(marker) == MARKER, read_json(marker)
+        assert os.path.isdir(os.path.join(v, ".raw"))
+        with open(marker, "w") as f:
+            json.dump(LEGACY_MARKER, f)
+        cmd_init(ns)
+        assert read_json(marker) == MARKER, "init must upgrade the legacy marker"
+        custom = dict(MARKER, vault="notes")
+        with open(marker, "w") as f:
+            json.dump(custom, f)
+        cmd_init(ns)
+        assert read_json(marker) == custom, "init must keep a marker it did not write"
     print("selftest ok")
 
 

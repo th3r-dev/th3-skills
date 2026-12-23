@@ -21,9 +21,11 @@ Every group keeps the rules in [SKILL.md](SKILL.md#rules-every-sub-skill-keeps).
 (CI), or strips them with `--fix`. To enforce it in a Claude Code project, add a PostToolUse hook:
 
 ```json
-{"matcher": "Write|Edit", "hooks": [{"type": "command",
+{"matcher": "Write|Edit|Bash", "hooks": [{"type": "command",
   "command": "uv run --no-project python <path>/software-engineer/scripts/no_comments.py --hook"}]}
 ```
+
+After a Bash command the hook checks only the lines that command added, so old comments in the file don't block it.
 
 A repo whose own convention keeps some comments (a ticket key on a change, say) keeps them: pass
 `--allow 'PROJ-\d+'` (repeatable) to `--hook`, CI and local runs, so only comments that match pass.
