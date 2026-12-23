@@ -10,6 +10,12 @@ The number says what an update does to you:
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
 
+## 6.0.1 (2026-12-23): plans builds through flow-coder
+
+- **plans:** Phase 2 builds through `flow-coder`, with `flow.md` written before any code. The SRS lists where each value comes from, and adding one more item to any list must need only a data change. A planned build used to ship one code path per region (#166).
+- **software-engineer:** the no-comments hook also runs after Bash and checks the lines that command added. Before, code written through Bash was never checked. `no_comments.py` names a missing path, or one outside the current folder, and exits 2 instead of reporting "no comments" (#166).
+- **agent-kit rag:** `init` writes the claude-obsidian v1 marker and `.raw/`, so the plugin can use the same vault. Re-running `init` upgrades the old marker it used to write and keeps any other marker. For an existing vault, run `vault.py init --vault DIR` once (#167).
+
 ## 6.0.0 (2026-12-23): Thai and English writing moves to tubsub
 
 - **global-rules:** `thai-mock-naming` is gone from this plugin. It now lives in [tubsub](https://github.com/th3r-dev/tubsub), next to the skill that writes Thai and English work text. The rules did not change.
