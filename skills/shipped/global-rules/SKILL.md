@@ -29,6 +29,17 @@ copy `session.md` and the prompt-brief block into `AGENTS.md`, `.cursor/rules` o
 The user's own instructions win over everything here: their `CLAUDE.md`, a style mode they switched on
 (caveman, for one), or what they ask for in the conversation.
 
+## No AI attribution
+
+Commits and PRs carry no `Co-Authored-By: Claude` trailer and no "Generated with Claude Code" line.
+[`claude-template/settings.json`](claude-template/settings.json) holds the settings that turn both off:
+`attribution.commit` and `attribution.pr` set to `""`, and `includeCoAuthoredBy: false` for older Claude Code.
+
+To set up a project, merge these keys into its `.claude/settings.json` and keep every key already there. If
+the file doesn't exist, copy the template in as it is. The rule then holds for everyone who clones the repo,
+whatever their own `~/.claude/settings.json` says. In other agents, write the rule as text in `AGENTS.md`,
+`.cursor/rules` or `GEMINI.md`: "No Co-Authored-By or generated-by lines in commits or PRs."
+
 ## Benchmark evidence
 
 A benchmark or a comparison is finished when a user of the skill can see the proof, in the skill's docs or in the PR:
