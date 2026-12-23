@@ -43,7 +43,7 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    plain page rather than the app's own screen. The reader judges cards only in `data`.
 5. **Write the line the report prints.** `actual` is the trace (env vars, tables, files, row counts) for
    the verifier and the developer. `said` is what a tester writes in the sheet: what the user sees and
-   what is left to do, one or two sentences, in the team's language (Thai through the `kien-thai`
+   what is left to do, one or two sentences, in the team's language (Thai through the `tubsub`
    rules, technical terms like Config, Deploy, API stay English). No variable, table, file, path,
    `key=value`, image tag or command in it; the verifier fails a `said` that has one, and lists under
    *Report wording* every step whose `actual` reads like a log and has no `said`.

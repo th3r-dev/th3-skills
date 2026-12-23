@@ -4,13 +4,25 @@ Every version of the th3-skills plugin, newest first. Each one is also on the [r
 
 The number says what an update does to you:
 
-- **First number (5.x.x):** something was removed, renamed or moved. Read the notes before you update.
+- **First number (6.x.x):** something was removed, renamed or moved. Read the notes before you update.
 - **Second number (x.3.x):** a new skill or a new behaviour.
 - **Third number (x.x.0):** a fix, or a small change.
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
 
-## 5.3.2
+## 6.0.0 (2026-12-23): Thai and English writing moves to tubsub
+
+- **global-rules:** `thai-mock-naming` is gone from this plugin. It now lives in [tubsub](https://github.com/th3r-dev/tubsub), next to the skill that writes Thai and English work text. The rules did not change.
+- **Every skill that writes prose** (documentation, mom-report, marketing, social-media, qa, devops, release-docs, design, security-team) now uses `tubsub` for Thai and English. They used to point at `kien-thai` and `humanizer`. tubsub keeps work terms as the team says them (`ticket`, never `ตั๋ว`) and has a checker. Long Thai blog posts can still add `kien-thai`.
+- **Repo hooks:** the mock-name check on every edit and the `thai-mock-names` pre-commit hook are removed here. tubsub ships both hooks.
+
+**Before you update**
+
+- Install tubsub: `/plugin marketplace add th3r-dev/tubsub`, then `/plugin install tubsub@tubsub`. Without it, the prose rules above fall back to the agent's memory.
+- If you installed only that skill, `--skill thai-mock-naming` from th3-skills no longer works. Use `npx skills add th3r-dev/tubsub --skill thai-mock-naming`.
+- If a project uses the `thai-mock-names` pre-commit hook, point its `repo:` at `https://github.com/th3r-dev/tubsub`.
+
+## 5.3.2 (2026-12-21): cross-agent-skills moves into agent-kit
 
 - **agent-kit:** `cross-agent-skills` is now its `cross-agent` sub-skill. The rules did not change. The plugin has nine skills instead of ten.
 - **agent-kit:** a shorter description, so none of its trigger words are cut off.
@@ -21,7 +33,7 @@ Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or ren
 - If you installed only that skill, `--skill cross-agent-skills` no longer works. Use `--skill agent-kit`.
 - This moves a skill, which would normally raise the first number. It is 5.3.2 because everything in it still ships with the plugin.
 
-## 5.3.1
+## 5.3.1 (2026-12-21): skill descriptions every tool can read
 
 - **design, marketing, software-engineer:** five sub-skills had a description that strict tools could not read, so those tools could skip them. `design/core`, `marketing/listing`, `marketing/social-media/blog-cover`, `containers/images` and `containers/security-audit` now load everywhere. Their wording did not change.
 - **plans:** the same fix in its `plan-tick` command template. If you copied that template into a project, copy it again.
@@ -30,7 +42,7 @@ Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or ren
 
 Nothing else to do when you update from 5.3.0.
 
-## 5.3.0 (2026-12-21)
+## 5.3.0 (2026-12-21): prompt-brief and the releases page
 
 **New**
 
@@ -63,7 +75,7 @@ Nothing else to do when you update from 5.3.0.
 | `cross-agent-skills` | Makes a skill work in Codex, Cursor, Gemini CLI and others | |
 | `security-team` | Security checks on your own systems, only when you call it | |
 
-## 5.2.0 (2026-12-20)
+## 5.2.0 (2026-12-20): you pick the design first
 
 - **design, plans:** you pick the design before the build, from a board of working directions. The choice is saved in `design/system.toon`, and `system.py` fails code that leaves it. #157
 - **design:** motion is part of the design, and `motion.py` finds a page that stays still. #158
@@ -71,7 +83,7 @@ Nothing else to do when you update from 5.3.0.
 
 **Before you update:** a `system.toon` that isn't `kind: tool` needs more fields. A build without an approved design stops to ask.
 
-## 5.1.0 (2026-12-20)
+## 5.1.0 (2026-12-20): global rules, English and Thai
 
 - **global-rules:** new skill, one report style for every job. #153
 - **design:** each action gets the form its job needs, and the page structure is planned. #154
@@ -80,114 +92,114 @@ Nothing else to do when you update from 5.3.0.
 
 **Before you update:** `thai-mock-naming` moved into `global-rules` and no longer installs by itself. The plugin prints nine lines of rules when a session starts; an empty `.no-global-rules` file turns that off.
 
-## 5.0.3 (2026-12-20)
+## 5.0.3 (2026-12-20): a library of design references
 
 - **design:** new `ref-library`, 134 brand DESIGN.md files and the taste-skill kit. #148
 - `thumbnail-keyart` moved to th3 Game Studio.
 
-## 5.0.2 (2026-12-20)
+## 5.0.2 (2026-12-20): goalcup kit can carry design
 
 - **goalcup (in progress):** its kit can carry `design`. The shipped skills did not change. #146
 
-## 5.0.1 (2026-12-20)
+## 5.0.1 (2026-12-20): event-setup, in progress
 
 - **event-setup (in progress):** new, sets up a project from an event's official rules.
 - **goalcup (in progress):** its kit can carry chosen skills. The shipped skills did not change. #143
 
-## 5.0.0 (2026-12-20)
+## 5.0.0 (2026-12-20): game-dev moves to th3 Game Studio
 
 **Breaking:** `game-dev` left this plugin. It now ships in [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio). Every other skill stayed.
 
-## 4.13.0 (2026-12-20)
+## 4.13.0 (2026-12-20): persistent mode
 
 - **agent-kit:** persistent mode works without questions until its checks pass. It adds two hooks that do nothing unless a goal is open. #137
 - **goalcup (in progress):** new. #138
 - The last version with `game-dev`.
 
-## 4.12.0 (2026-12-19)
+## 4.12.0 (2026-12-19): research first, before/after pairs
 
 - **documentation:** checks how a type of document is normally written first, and gains a BCP / DR plan. Documents get a version only when you ask. #134
 - **design:** a page that scores below 8 stops and asks. #126
 - **flow-coder:** every case is run on the real app. #108
 - **qa:** before/after pairs are read as one picture, and reports use a tester's wording. #132, #135
 
-## 4.11.0 (2026-12-17)
+## 4.11.0 (2026-12-17): QA report as a workbook
 
 - **qa:** the evidence report is a workbook with a summary, open items and captioned screenshots. The build stops on a step with no evidence. #129
 - **qa:** paths read from export files stay inside the output folder. #128
 
-## 4.10.0 (2026-12-17)
+## 4.10.0 (2026-12-17): first-run setup and marketing onboarding
 
 - **th3-skills:** routes to `security-team`, and checks uv, git and gh on the first call in a project. #122, #123
 - **marketing:** new `onboarding`, for planning a product's first run. #124
 
-## 4.9.0 (2026-12-16)
+## 4.9.0 (2026-12-16): real screenshots only in QA
 
 - **qa:** a screenshot must be a capture of the app, never a drawn card. #118
 - **qa, agent-kit:** cheaper rounds of evidence. #119
 
-## 4.8.0 (2026-12-16)
+## 4.8.0 (2026-12-16): QA evidence that proves the feature
 
 - **qa:** evidence that proves the feature, and test design that starts from the business. #114, #115, #116
 
-## 4.7.0 (2026-12-16)
+## 4.7.0 (2026-12-16): no comments in code, checked by a hook
 
 - **software-engineer:** the no-comments check runs as a hook in every project; a `.allow-comments` file turns it off. #109
 - **design:** lists what a project already has before anything is drawn. #110
 - **containers:** `smoke.py` proves that a stack really runs. #111
 
-## 4.6.0 (2026-12-15)
+## 4.6.0 (2026-12-15): run and secure a server
 
 - **containers:** new `server`, runs a stack on one host. #104
 - **devops:** new `server-setup`, secures a fresh Linux server. #105
 
-## 4.5.0 (2026-12-15)
+## 4.5.0 (2026-12-15): meeting minutes and man-days
 
 - **documentation:** PDF by default, plus the new `mom-report` and `manday-evaluation`. #96, #97, #98
 
-## 4.4.0 (2026-12-13)
+## 4.4.0 (2026-12-13): flow-coder and security-team
 
 - **software-engineer:** new `flow-coder`. #90
 - **security-team:** new, runs only when you call it. #92
 - **agent-kit:** agents no longer sit idle on a wait. #91
 
-## 4.3.0 (2026-12-11)
+## 4.3.0 (2026-12-11): reports cut for each reader
 
 - **documentation:** the same facts cut for each reader, and a new page for each section. #86, #87
 
-## 4.2.0 (2026-12-11)
+## 4.2.0 (2026-12-11): system diagrams
 
 - **devops:** new `system-diagram`. #82
 - **design:** a review board for banner variants. #80
 - **agent-kit:** web research goes through incsact. #81
 
-## 4.1.0 (2026-12-08)
+## 4.1.0 (2026-12-08): design from a short prompt
 
 - **design:** builds from a short prompt, and `glance.py` reports generic-looking design and access faults. An unwaived finding now fails the check. #75
 
-## 4.0.0 (2026-12-01)
+## 4.0.0 (2026-12-01): software-engineer takes in devops, qa and containers
 
 **Breaking:** `devops`, `qa`, `containers` and `dependency-vuln-explainer` no longer install on their own. Install `software-engineer`. #70
 
 - **design:** a screen must be understood at a glance. #71
 - No comments in code, in every skill.
 
-## 3.2.0 (2026-11-27)
+## 3.2.0 (2026-11-27): the th3-skills front door
 
 - **th3-skills:** new front door that sends a task to the right skill. #64
 
-## 3.1.0 (2026-11-27)
+## 3.1.0 (2026-11-27): plans, from idea to pull request
 
 - **plans:** new, takes an idea to a pull request. Use `--skill plans` in place of `--skill poc-spec-driven-builder`. #61
 - **cross-agent-skills, software-engineer:** moved from in progress to shipped. #61
 
-## 3.0.0 (2026-11-24)
+## 3.0.0 (2026-11-24): shipped and in-progress folders
 
 - Skills are split into `shipped/` and `in-progress/` folders, so every path changed. #51
 - **agent-kit:** the agent team loop. #51
 - **game-dev:** lessons from a shipped Roblox game, and building with agents. #52, #54, #58
 
-## 2.0.0 (2026-11-15)
+## 2.0.0 (2026-11-15): agent-kit and documentation
 
 **Breaking:** `prompt-cache-kit` became part of `agent-kit`. `doc-style-builder` and `pdf-operations` became part of `documentation`. #24
 
@@ -198,7 +210,7 @@ Added under the same number, up to 23 November:
 - **software-engineer:** started with `release-docs`. #47
 - **agent-kit:** `team` and `rag`.
 
-## 1.0.0 (2026-10-27)
+## 1.0.0 (2026-10-27): the first plugin
 
 - The first version that installs as a plugin. #5
 

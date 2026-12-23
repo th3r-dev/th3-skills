@@ -56,7 +56,7 @@ Don't guess what a ticket does from its number.
 
 ## 3. The PM list
 
-Write in the team's language (Thai through `kien-thai`). **No section headers**, `:` after the key,
+Write in the team's language (Thai through `tubsub`). **No section headers**, `:` after the key,
 never a middle dot. Each warning is an indented `- ` line under the item it belongs to:
 
 ```

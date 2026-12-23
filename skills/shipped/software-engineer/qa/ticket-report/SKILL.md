@@ -37,7 +37,7 @@ images resolve.
 `references/format.md` holds the template, a filled `cases.json`, and the shapes that come up.
 
 - **The six header labels stay in English, exactly as written.** The body follows the team's
-  language (`--lang th` by default, Thai per the `kien-thai` rules; `--lang en`). **No emoji anywhere.**
+  language (`--lang th` by default, Thai per the `tubsub` rules; `--lang en`). **No emoji anywhere.**
 - **Colour rule:** every result word is **bold and coloured**, in the header and in each table row:
 
   | Result | Colour | When |

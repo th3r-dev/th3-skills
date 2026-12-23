@@ -75,13 +75,6 @@ ART = {
     "global-rules": (
         f'<path d="M14 14H106V84H56L34 106V84H14Z" {_s()}/>'
         f'<path d="M30 34H90" {_s(8)}/><path d="M30 50H76" {_s(5)}/><path d="M30 64H58" {_s(3.5)}/>'),
-    "thai-mock-naming": (
-        f'<rect x="6" y="24" width="108" height="72" rx="8" {_s()}/>'
-        f'<rect x="16" y="38" width="30" height="40" rx="3" {_s(4)}/>'
-        f'<circle cx="31" cy="52" r="6" {_f()}/><path d="M21 74Q31 60 41 74Z" {_f()}/>'
-        f'<path d="M56 44H100M56 58H88" {_s(4)}/>'
-        f'<circle cx="90" cy="78" r="15" {_s(4)} stroke-dasharray="5 5"/>'
-        f'<path d="M80 88L100 68" {_s(4)}/>'),
     "marketing": (
         f'<path d="M58 14H100V56L56 100Q50 106 44 100L14 70Q8 64 14 58Z" {_s()}/>'
         f'<circle cx="84" cy="30" r="7" {_f()}/>'

@@ -64,7 +64,7 @@ Spawn four read-only agents, each over **all rows** of `qa.json`, each told to r
 > · "need more info on …"), never "cannot prove" / "no conclusion", never name a tool, script,
 > skill or agent. `N/A` when the row is outside the lens — leave `note` empty then.
 
-For Thai notes follow the `kien-thai` rules (technical terms stay English, no middle dot `·`).
+For Thai notes follow the `tubsub` rules (technical terms stay English, no middle dot `·`).
 
 | Verdict | Means | Remark shows |
 |---|---|---|

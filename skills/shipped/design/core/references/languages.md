@@ -35,7 +35,7 @@ sees it (a script, an internal report).
 ## Words
 
 Write each language for its reader; don't translate line by line. Thai copy follows the
-`kien-thai` skill when it is installed: short, direct, no `ท่าน` on a button, technical words the reader uses in
+`tubsub` skill when it is installed: short, direct, no `ท่าน` on a button, technical words the reader uses in
 English stay in English. Keep the [term list](writing.md#voice-and-tone) with both languages in one row, so
 `Project` is always the same Thai word.
 

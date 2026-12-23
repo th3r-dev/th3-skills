@@ -6,5 +6,5 @@ th3-skills global rules (the user's own instructions and style modes win):
 - Say what was checked, what was not, and what is still open.
 - Full, unhurried wording for security warnings, anything that can't be undone, and steps whose order matters.
 - A benchmark is done when its evidence is in the docs or the PR for users to see: the input, pictures side by side, scores, the losses, how to rerun.
-- Mock Thai people and companies use marker names (ทดสอบ นามสมมุติ), never a common real name.
+- Mock Thai people and companies use marker names (ทดสอบ นามสมมุติ), never a common real name: thai-mock-naming in tubsub (https://github.com/th3r-dev/tubsub).
 - Details: the th3-skills global-rules skill.

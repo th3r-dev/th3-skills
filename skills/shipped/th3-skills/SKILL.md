@@ -7,7 +7,7 @@ description: >-
   right skill isn't already obvious — "let's build this", "where do I start", "set up the workflow",
   "run the th3 workflow", "/th3-skills:th3-skills", "help me ship this", "วางแผนงาน", "เริ่มงานนี้ยังไง", "ใช้ th3-skills" —
   or any task that plausibly belongs to one of the toolkit's skills (plan/build, design, test, infra,
-  games, marketing, docs, agents, dependencies, containers, mock data, cross-agent). Routes; it does
+  games, marketing, docs, agents, dependencies, containers, cross-agent). Routes; it does
   not do the work itself — it hands off to the owning skill, defaulting to plans for anything that gets
   built. Read the chosen skill's SKILL.md before acting.
 ---
@@ -46,7 +46,7 @@ uv run --no-project python scripts/onboard.py
 | A Dependabot alert, a CVE/GHSA, "does this vuln reach us" | [`dependency-vuln-explainer`](../software-engineer/dependency-vuln-explainer/SKILL.md) |
 | Containers: install the tools, build an image the right way, a container security audit, Podman disk too big | [`containers`](../software-engineer/containers/SKILL.md) |
 | Blue-team security on your own systems: a signed-off assessment, hardening, "what could an attacker use", auditing a skill before install | [`security-team`](../security-team/SKILL.md), user-invoked only: don't open it, tell the user to run `/th3-skills:security-team` |
-| Fake-but-realistic Thai test data | [`thai-mock-naming`](../global-rules/thai-mock-naming/SKILL.md) |
+| Fake-but-realistic Thai test data | [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub), a separate repo |
 | "Rewrite my prompt", a prompt for Codex / Cursor / an image AI, a request too vague to route | [`prompt-brief`](../global-rules/prompt-brief/SKILL.md) |
 | A shorter or sorted report, a summary of the work, a Thai version of one | [`report-style`](../global-rules/report-style/SKILL.md) |
 | Making a skill or project work on Codex / Cursor / Gemini, handing off between agents | [`agent-kit/cross-agent`](../agent-kit/cross-agent/SKILL.md) |

@@ -20,9 +20,9 @@ judge it from the diff, the issue and the code it touches, not from the author's
 3. `git fetch origin <head>` → `git worktree add /tmp/review-<pr> FETCH_HEAD` →
    `cd /tmp/review-<pr> && uv run --script scripts/ci.py`; remove the worktree after.
 4. Repo rules: frontmatter is `name` + `description` only; no real hosts, IPs, client names;
-   mock data uses thai-mock-naming markers; no AI attribution in commits; a skill moved between
+   mock data uses the markers of thai-mock-naming in tubsub (https://github.com/th3r-dev/tubsub); no AI attribution in commits; a skill moved between
    buckets updated its workflow paths, plugin.json and README.
-5. Prose in the PR (README, SKILL.md, references): load `humanizer`; for Thai, `kien-thai`.
+5. Prose in the PR (README, SKILL.md, references): load `tubsub` (Thai and English) and run its checker.
 6. One comment: `gh pr comment <pr> --body-file -` with a table (severity, file:line, issue, fix),
    the ci.py result, and a verdict line.
 7. Labels: remove `status:needs-review`, add `status:ready-for-owner` (no blocking finding) or
