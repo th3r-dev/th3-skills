@@ -50,6 +50,6 @@ or the user launches, once people start signing up. The offer lives in one TOON 
 - **Plain characters in pasted fields:** no "·", "+" or dashes; write "และ" or a space.
 - **Write the output in the platform's field layout** and save it where the user keeps their work.
   Ask for the folder once; don't hardcode a personal path in the skill.
-- Thai prose goes through `kien-thai`, and every prose deliverable gets a `humanizer` pass.
+- Every prose deliverable, Thai or English, gets a `tubsub` pass. Long Thai prose can also use `kien-thai` if it is installed.
 
 The worked case is [th3r-web-service](examples/th3r-web-service/RESULTS.md).

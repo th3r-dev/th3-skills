@@ -88,11 +88,10 @@ Raw request/response and the negative control from §2 attach here.
 
 **Retest steps** - the exact request that must now fail and the control that must still work.
 
-## 5. Make the prose readable (run the humanizer)
+## 5. Make the prose readable (run tubsub)
 
-Prose that reads like a chatbot gets skimmed by the engineer picking up the ticket. If the `humanizer` skill is
-available (`~/.claude/skills/humanizer` in this setup, or the equivalent), run the report
-through it. The tells that matter most in security write-ups:
+Prose that reads like a chatbot gets skimmed by the engineer picking up the ticket. If the [tubsub](https://github.com/th3r-dev/tubsub) skill is
+available, run the report through it and its checker. The tells that matter most in security write-ups:
 
 - **No em dashes in prose.** Replace with a period, comma, or parentheses. Also no ` -- `.
 - **No decorative bold labels.** `**Impact:**` is fine as a heading; bolding mid-sentence to
@@ -138,6 +137,6 @@ layout: one Markdown source, front matter with `title`/`subtitle`/`author`/`date
 - [ ] Priority matches demonstrated impact; ceiling stated
 - [ ] Duplicate ticket checked
 - [ ] No live PII, no token, no key beyond what proves the point
-- [ ] Prose passed the humanizer rules; commands untouched
+- [ ] Prose passed the tubsub rules; commands untouched
 - [ ] Diagram embedded, figure captioned
 - [ ] Fix, retest evidence, regression test and detection rule planned

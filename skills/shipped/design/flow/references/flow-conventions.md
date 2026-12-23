@@ -89,4 +89,4 @@ user's file:
 | Breadcrumb | `Role A ▸ Menu 1 ▸ Screen 1.1` | `บทบาท ก ▸ เมนู 1 ▸ หน้าจอ 1.1` |
 | Decision | `Has permission?`, `Login ok?` | `มีสิทธิ์หรือไม่`, `เข้าสู่ระบบสำเร็จ?` |
 | Alert | `Alert: no access` | `แจ้งเตือน: ไม่มีสิทธิ์` |
-| Person in data | follow `thai-mock-naming` | follow `thai-mock-naming` |
+| Person in data | follow [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub) | follow [thai-mock-naming in tubsub](https://github.com/th3r-dev/tubsub) |

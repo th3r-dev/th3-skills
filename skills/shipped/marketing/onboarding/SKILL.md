@@ -45,7 +45,7 @@ is still missing:
    path step. Change one thing at a time.
 
 The screens themselves (checklist, empty states, prompts) go to [`design`](../../design/SKILL.md);
-email copy goes through `humanizer`, and `kien-thai` when it is Thai.
+email copy goes through `tubsub`, Thai or English.
 
 ## Output
 

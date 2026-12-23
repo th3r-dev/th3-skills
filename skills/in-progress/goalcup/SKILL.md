@@ -18,7 +18,7 @@ moving. `K` below is `uv run --script <this skill>/scripts/kit.py`.
 
 Everything the harness loads at the start is part of the prompt and is published with the run (RULES
 "Prepared agent setups"). Installing the whole th3-skills plugin would load every skill and hook into the
-run, including hooks that rewrite the product (no-comments, mock names) and agent-kit's yes / no offer,
+run, including hooks that rewrite the product (no-comments) and agent-kit's yes / no offer,
 which is a question nobody may answer. The kit keeps only:
 
 | In the kit | Why |

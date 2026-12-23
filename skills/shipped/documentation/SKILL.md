@@ -34,4 +34,4 @@ They chain: `doc-style` builds the PDF (and `mom-report` and `manday-evaluation`
 - **Ground every fact in the source.** A document states only what the code, ticket or output shows.
 - **Versions only when asked.** No version number or revision table unless the user wants one.
 - **Reuse before building.** One theme file, one existing PDF pipeline; no second copy of either.
-- **Prose is humanized before hand-over.** English paragraphs go through the `humanizer` skill, Thai through `kien-thai`, when installed. Facts, tables and code are never rewritten.
+- **Prose is humanized before hand-over.** English and Thai paragraphs go through [tubsub](https://github.com/th3r-dev/tubsub) when it is installed. Facts, tables and code are never rewritten.

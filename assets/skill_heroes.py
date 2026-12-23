@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 from icons import icon  # noqa: E402
 
 W, H = 1280, 640
-INSTALL = {**{g: "software-engineer" for g in ("devops", "qa", "containers", "dependency-vuln-explainer")}, "thai-mock-naming": "global-rules"}
+INSTALL = {**{g: "software-engineer" for g in ("devops", "qa", "containers", "dependency-vuln-explainer")}}
 
 SKILLS = {
     "th3-skills": (
@@ -70,17 +70,11 @@ SKILLS = {
         ["one total hit rate,", "and which agents missed"]),
     "global-rules": (
         ["Short, sorted reports,", "in every job."],
-        ["report-style, prompt-brief,", "thai-mock-naming."],
+        ["Two sub-skills: report-style", "and prompt-brief."],
         [("Result", "done, failed, or the answer"), ("Decide", "one question, with a pick"),
          ("Facts", "failures first, then impact"), ("Open", "what was not checked"),
          ("Language", "English; Thai when you ask")],
         ["a report you can act on", "from its first sentence"]),
-    "thai-mock-naming": (
-        ["Thai mock names,", "fake on sight."],
-        ["Real Thai text for the code to handle,", "and one grep finds every row."],
-        [("Generate", "marker names from approved tokens"), ("Seed", "fixtures, samples, demo users"),
-         ("Lint", "real-looking names flagged on edit"), ("Find", "grep the marker, clean up")],
-        ["no test row mistaken", "for a real person"]),
     "dependency-vuln-explainer": (
         ["Does this CVE", "actually reach you?"],
         ["How the attack works, and whether", "your code ever calls it."],

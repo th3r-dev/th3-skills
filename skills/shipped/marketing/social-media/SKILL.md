@@ -27,8 +27,8 @@ They chain: `blog-post` writes the title and kicker, `blog-cover` sets them on t
   results or first-person experience. When a fact is missing, ask or leave it out.
 - **Translate the prompt to English first** when it is in another language, and keep both versions
   in the benchmark case, so the brief can be reviewed by anyone.
-- **Thai prose is written with the `kien-thai` skill** (register, person deixis, the seven frames).
-  Every prose deliverable then gets a `humanizer` pass. If either skill is not installed, say so and
+- **Prose is written with the `tubsub` skill**, Thai and English, and checked with its checker. Long Thai
+  posts can add `kien-thai` (register, person deixis, the seven frames). If tubsub is not installed, say so and
   apply its rules from memory rather than skipping the review.
 - **Drafting is not publishing.** Writing a post never posts it, sends it or changes an account.
 - **A check the author didn't run decides done:** `bench_post.py` for the post, `bench.py` for the cover.
