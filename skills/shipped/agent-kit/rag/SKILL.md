@@ -13,7 +13,8 @@ plugin and Obsidian itself can open the same vault. Neither is required:
 
 ```
 <vault>/
-  .claude-obsidian.json   marks the vault
+  .claude-obsidian.json   marks the vault (claude-obsidian.workspace.v1; `init` upgrades the old {version, mode} marker)
+  .raw/                   the plugin's legacy raw folder, checked by its doctor
   inbox/                  raw sources waiting to be filed
   wiki/hot.md             what is happening now (replaced each pass)
   wiki/index.md           queue + links to every decision
