@@ -286,6 +286,7 @@ def unchecked(paths):
     return [str(p) for p in paths if not inside_cwd(p) or not Path(p).is_file()]
 
 
+ALLOW_FILE = ".allow-comments"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 COMMITS = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
@@ -303,8 +304,8 @@ def added_line_numbers(root, base, name):
     return {n for start, count in HUNK.findall(diff) for n in range(int(start), int(start) + int(count or 1))}
 
 
-def written_by_command(event, allow=()):
-    top = git(event.get("cwd") or os.getcwd(), "rev-parse", "--show-toplevel")
+def written_by_command(event, allow=(), cwd=None):
+    top = git(cwd or os.getcwd(), "rev-parse", "--show-toplevel")
     if not top:
         return []
     root = Path(top.rstrip("\n"))
@@ -331,7 +332,7 @@ def written_by_command(event, allow=()):
 
 def allowed_here():
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
-    return (root / ".allow-comments").exists()
+    return (root / ALLOW_FILE).exists()
 
 
 def hook(stdin, allow=()):
@@ -361,7 +362,7 @@ def selftest_bash(repo):
     code = repo / "app.mjs"
 
     def after(command, **extra):
-        return written_by_command({"cwd": str(repo), "tool_input": {"command": command}, **extra})
+        return written_by_command({"tool_input": {"command": command}, **extra}, cwd=repo)
 
     def commit():
         git(repo, "add", "-A")
@@ -379,8 +380,13 @@ def selftest_bash(repo):
     commit()
     assert [f.rsplit(": ", 1)[1] for f in after("python edit.py; git add -A && git commit -qm x")] == ["// second"]
     code.write_text("let c = 3; // third\n", encoding="utf-8")
-    event = {"cwd": str(repo), "tool_input": {"command": "cat > app.mjs"}}
-    assert hook(io.StringIO(json.dumps(event))) == 2
+    event = {"tool_input": {"command": "cat > app.mjs"}}
+    here = os.getcwd()
+    os.chdir(repo)
+    try:
+        assert hook(io.StringIO(json.dumps(event))) == 2
+    finally:
+        os.chdir(here)
     os.utime(code, (1, 1))
     assert after("ls") == []
 
@@ -419,9 +425,9 @@ def selftest():
         os.environ["CLAUDE_PROJECT_DIR"] = d
         try:
             assert hook(io.StringIO(event)) == 2
-            (Path(d) / ".allow-comments").write_text("", encoding="utf-8")
+            (Path(d) / ALLOW_FILE).write_text("", encoding="utf-8")
             assert hook(io.StringIO(event)) == 0
-            (Path(d) / ".allow-comments").unlink()
+            (Path(d) / ALLOW_FILE).unlink()
             selftest_bash(Path(d) / "repo")
         finally:
             if saved is None:
@@ -444,6 +450,15 @@ def parse_args(argv):
     return flags, allow, paths
 
 
+def targets(paths):
+    """The paths to check and the ones skipped; no paths means every tracked file of the repo."""
+    if paths:
+        return paths, unchecked(paths)
+    root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
+    os.chdir(root)
+    return tracked(root), []
+
+
 def main(argv):
     flags, allow_src, paths = parse_args(argv)
     if flags & {"-h", "--help"}:
@@ -464,13 +479,7 @@ def main(argv):
     if "--hook" in flags:
         return hook(sys.stdin, allow)
     fix = "--fix" in flags
-    if not paths:
-        root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
-        os.chdir(root)
-        paths = tracked(root)
-        skipped = []
-    else:
-        skipped = unchecked(paths)
+    paths, skipped = targets(paths)
     found = run(paths, fix, allow)
     if found or not skipped:
         print("\n".join(found) or "no comments")
@@ -478,8 +487,14 @@ def main(argv):
         print(f"not checked, missing or outside the current folder: {path}", file=sys.stderr)
     if fix:
         print(f"stripped {len(found)} comment(s)", file=sys.stderr)
-        return 2 if skipped else 0
-    return 1 if found else 2 if skipped else 0
+    return exit_code(found, skipped, fix)
+
+
+def exit_code(found, skipped, fix):
+    """1 when comments were found and left, 2 when a path could not be checked, else 0."""
+    if found and not fix:
+        return 1
+    return 2 if skipped else 0
 
 
 if __name__ == "__main__":
