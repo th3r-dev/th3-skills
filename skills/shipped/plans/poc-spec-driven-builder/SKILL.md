@@ -68,6 +68,11 @@ Numbered, testable, one behavior each:
 - FR-2: ...
 Every requirement must be phrased so a test can pass or fail against it. Reject vague ones ("shall be user-friendly") — rewrite until measurable.
 
+### Where values come from
+| Value | Source at run time | Default |
+|---|---|---|
+Every value that can differ between runs, machines, clients or releases, and every list that can grow. For each list, add an FR: "adding one more <item> shall need only a data change".
+
 ## 5. Non-Functional Requirements
 Only the ones that matter for THIS PoC's core question (performance, data volume, latency, concurrency, security boundary). Skip categories that aren't relevant — don't pad.
 
@@ -120,6 +125,8 @@ Coverage rules:
 - If the stack supports it, write these as actual runnable test files (pytest/jest/etc.) in a `tests/` directory so Step 4 has something to run against, not just prose to eyeball.
 
 ### Step 4 — Build to the tests
+Write the code with [`flow-coder`](../../software-engineer/flow-coder/SKILL.md): read it now, and write `flow.md` before any code. Its data table is the SRS's "Where values come from", and its cases are the Step 3 test matrix, so link to them instead of writing them twice. Its Phase 3 proof applies here too. No comments in the code.
+
 Implement the minimum code that satisfies the test matrix, in requirement order (build what T-1's requirement needs, confirm it passes, move to the next). Do not add functionality that isn't backed by an FR/NFR in the SRS — scope creep in a PoC defeats the point of isolating one risky question. If mid-build you discover the spec was wrong or incomplete, update `SRS.md` and `TEST_PLAN.md` first, then continue — the spec stays the source of truth, not an artifact you drift away from.
 
 Run the test suite (or walk through the test matrix manually if no test framework applies to this stack) before declaring anything done.
@@ -145,6 +152,7 @@ The PR title is intentionally the same shape as the ticket + one-line descriptio
 - **One core uncertainty per PoC.** If you're proving three unrelated things, you have three PoCs — say so and either scope down or run them as separate phases.
 - **Boring technology by default.** Novelty is a variable to control for, not to introduce, unless the novel tool IS the thing being proven.
 - **Spec before code, tests before implementation.** Never write implementation logic before the corresponding requirement and test exist on paper.
+- **Data, not hardcoded values.** One more item of any list is a data change, never new code.
 - **Assumptions are logged, not silent.** A reader of the SRS should be able to find every place Claude guessed instead of being told.
 - **Small and disposable.** PoC code optimizes for answering the question fast and clearly, not for production hardening, unless an NFR explicitly says otherwise.
 - **The spec survives a council before tests are built on it.** A blind-reviewed critique is cheaper than a test suite written to the wrong spec.

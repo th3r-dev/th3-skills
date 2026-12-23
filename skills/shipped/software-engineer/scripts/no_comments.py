@@ -12,10 +12,12 @@ Run:
   uv run --no-project python no_comments.py [paths ...]    check (default: every tracked code file)
   uv run --no-project python no_comments.py --fix [paths]   strip them in place
   uv run --no-project python no_comments.py --hook          Claude Code PostToolUse hook (JSON on stdin);
-                                                            a `.allow-comments` file in the project root turns it off
+                                                            a `.allow-comments` file in the project root turns it off.
+                                                            After Bash it checks only the lines the command added to files
+                                                            in the session's git repo, committed by that command or not
   uv run --no-project python no_comments.py --allow 'PROJ-\\d+' ...  keep comments that match a regex (repeatable)
   uv run --no-project python no_comments.py --selftest
-Exit 1 (2 with --hook) when a comment is found.
+Exit 1 (2 with --hook) when a comment is found, 2 when a named path is missing or outside the current folder.
 """
 import io
 import json
@@ -23,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import tokenize
 from pathlib import Path
 
@@ -279,6 +282,53 @@ def run(paths, fix, allow=()):
     return found
 
 
+def unchecked(paths):
+    return [str(p) for p in paths if not inside_cwd(p) or not Path(p).is_file()]
+
+
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+COMMITS = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
+DEFAULT_COMMAND_MS = 10_000
+CLOCK_SLACK_SECONDS = 2
+
+
+def git(root, *args):
+    done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return done.stdout if done.returncode == 0 else None
+
+
+def added_line_numbers(root, base, name):
+    diff = git(root, "diff", "-U0", "--no-color", "--no-ext-diff", base, "--", name) or ""
+    return {n for start, count in HUNK.findall(diff) for n in range(int(start), int(start) + int(count or 1))}
+
+
+def written_by_command(event, allow=()):
+    top = git(event.get("cwd") or os.getcwd(), "rev-parse", "--show-toplevel")
+    if not top:
+        return []
+    root = Path(top.rstrip("\n"))
+    base = "HEAD~1" if COMMITS.search(event["tool_input"]["command"]) else "HEAD"
+    if git(root, "rev-parse", "--verify", "--quiet", base) is None:
+        base = EMPTY_TREE
+    untracked = set((git(root, "ls-files", "-o", "--exclude-standard", "-z") or "").split("\0"))
+    changed = set((git(root, "diff", "--name-only", "--no-ext-diff", "-z", base) or "").split("\0"))
+    since = time.time() - (event.get("duration_ms") or DEFAULT_COMMAND_MS) / 1000 - CLOCK_SLACK_SECONDS
+    found = []
+    for name in sorted(untracked | changed):
+        path = root / name
+        if path.suffix not in LANG or path.is_symlink() or not path.is_file() or path.stat().st_mtime < since:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        spans = find(path, text, allow)
+        if spans and name not in untracked:
+            added = added_line_numbers(root, base, name)
+            spans = [(s, e) for s, e in spans
+                     if added.intersection(range(text.count("\n", 0, s) + 1, text.count("\n", 0, e) + 2))]
+        found.extend(report(path, text, spans))
+    return found
+
+
 def allowed_here():
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
     return (root / ".allow-comments").exists()
@@ -293,14 +343,46 @@ def hook(stdin, allow=()):
         return 0
     tool_input = event.get("tool_input") or {}
     path = (event.get("tool_response") or {}).get("filePath") or tool_input.get("file_path") or tool_input.get("notebook_path")
-    if not path:
+    if path:
+        found = run([path], fix=False, allow=allow)
+    elif tool_input.get("command"):
+        found = written_by_command(event, allow)
+    else:
         return 0
-    found = run([path], fix=False, allow=allow)
     if not found:
         return 0
     print("No comments in code (software-engineer rule). Remove these, let names carry the meaning:", file=sys.stderr)
     print("\n".join(found), file=sys.stderr)
     return 2
+
+
+def selftest_bash(repo):
+    repo.mkdir()
+    code = repo / "app.mjs"
+
+    def after(command, **extra):
+        return written_by_command({"cwd": str(repo), "tool_input": {"command": command}, **extra})
+
+    def commit():
+        git(repo, "add", "-A")
+        assert git(repo, "-c", "user.name=t", "-c", "user.email=t", "-c", "commit.gpgsign=false",
+                   "commit", "--no-verify", "-qm", "x") is not None
+
+    assert git(repo, "init", "-q") is not None
+    code.write_text("// first\nlet a = 1;\n", encoding="utf-8")
+    assert len(after("cat > app.mjs")) == 1
+    commit()
+    assert len(after("cat > app.mjs && git commit -qm x")) == 1
+    assert after("ls") == []
+    code.write_text("// first\nlet a = 1;\nlet b = 2; // second\n", encoding="utf-8")
+    assert [f.rsplit(": ", 1)[1] for f in after("sed -i app.mjs")] == ["// second"]
+    commit()
+    assert [f.rsplit(": ", 1)[1] for f in after("python edit.py; git add -A && git commit -qm x")] == ["// second"]
+    code.write_text("let c = 3; // third\n", encoding="utf-8")
+    event = {"cwd": str(repo), "tool_input": {"command": "cat > app.mjs"}}
+    assert hook(io.StringIO(json.dumps(event))) == 2
+    os.utime(code, (1, 1))
+    assert after("ls") == []
 
 
 def selftest():
@@ -321,6 +403,7 @@ def selftest():
     assert [sh[s:e] for s, e in sh_spans(sh)] == ["# say hi", "# tail", "# doc"], sh_spans(sh)
     assert strip(sh, sh_spans(sh)) == '#!/bin/sh\necho "#1 $#" ${#x}\ncat <<EOF\n# kept, heredoc body\nEOF\n# shellcheck disable=SC2086\n'
     assert find("x.md", "# heading") == []
+    assert unchecked([__file__ + ".missing", os.path.dirname(os.getcwd())]) == [__file__ + ".missing", os.path.dirname(os.getcwd())]
     assert inside_cwd(os.path.join(os.getcwd(), "x.py")) and inside_cwd("/") in (None, os.path.realpath("/"))
     ticket = "x = 1  # PROJ-123 rounding\n# plain\n"
     assert [ticket[s:e] for s, e in find("t.py", ticket, [re.compile(r"PROJ-\d+")])] == ["# plain"]
@@ -338,6 +421,8 @@ def selftest():
             assert hook(io.StringIO(event)) == 2
             (Path(d) / ".allow-comments").write_text("", encoding="utf-8")
             assert hook(io.StringIO(event)) == 0
+            (Path(d) / ".allow-comments").unlink()
+            selftest_bash(Path(d) / "repo")
         finally:
             if saved is None:
                 os.environ.pop("CLAUDE_PROJECT_DIR")
@@ -381,13 +466,20 @@ def main(argv):
     fix = "--fix" in flags
     if not paths:
         root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip())
+        os.chdir(root)
         paths = tracked(root)
+        skipped = []
+    else:
+        skipped = unchecked(paths)
     found = run(paths, fix, allow)
-    print("\n".join(found) or "no comments")
+    if found or not skipped:
+        print("\n".join(found) or "no comments")
+    for path in skipped:
+        print(f"not checked, missing or outside the current folder: {path}", file=sys.stderr)
     if fix:
         print(f"stripped {len(found)} comment(s)", file=sys.stderr)
-        return 0
-    return 1 if found else 0
+        return 2 if skipped else 0
+    return 1 if found else 2 if skipped else 0
 
 
 if __name__ == "__main__":

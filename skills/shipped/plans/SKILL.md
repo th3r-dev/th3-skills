@@ -21,7 +21,7 @@ th3-skill that already owns that job, so nothing here re-implements what another
 |---|---|---|---|
 | 0 · Prereqs & team | [`agent-kit`](../agent-kit/SKILL.md): [`cost`](../agent-kit/cost/SKILL.md) routes every agent to the cheapest tier, [`team`](../agent-kit/team/SKILL.md) stands up the board, [`prompt-cache`](../agent-kit/prompt-cache/SKILL.md) shares the cached brief prefix. Run `poc-spec-driven-builder/scripts/check_prereqs.sh`; copy the [`templates/`](templates/) into the target repo's `.claude/`. | 0–0.5 | tiers chosen, tracker picked, team board + role rule + command + MCP config in place |
 | 1 · Clean the requirement | [`design`](../design/SKILL.md) when there are real screens or flows; the engine writes the SRS and a five-advisor council pressure-tests it | 1–2.2 | `SRS.md`, council verdict |
-| 2 · Build cheap & fast | [`qa`](../software-engineer/qa/SKILL.md) for the test matrix (and a `--selftest` on anything stateful), [`devops`](../software-engineer/devops/SKILL.md) for infra and release-scope, agent-kit `cost` for the routing | 3–4 | test matrix green, every script self-checks |
+| 2 · Build cheap & fast | [`flow-coder`](../software-engineer/flow-coder/SKILL.md) for all code: `flow.md` first, then data-driven code, [`qa`](../software-engineer/qa/SKILL.md) for the test matrix (and a `--selftest` on anything stateful), [`devops`](../software-engineer/devops/SKILL.md) for infra and release-scope, agent-kit `cost` for the routing | 3–4 | `flow.md`, test matrix green, every script self-checks |
 | 3 · Ship | the engine files the ticket, writes the report, opens the PR | 2.5, 5, 6 | ticket, report, PR into `dev` |
 
 The engine runs autonomously — an unspecified choice is logged as an SRS assumption, never a question
@@ -36,7 +36,9 @@ only the routing: which skill owns each phase, and the work templates Phase 0 dr
 - **No screen before an approved design system.** `design/system.toon` passes `system.py`, or says `approved: assumed` because
   nobody could answer.
 - **The spec is the source of truth.** Build to the SRS and the test matrix, not to a running guess.
-- **Reuse before building.** Each phase calls the skill that owns it; don't re-implement design, qa or devops here.
+- **Nothing hardcoded.** No code before `flow.md` exists. Every value that can differ has a source in the SRS's data table, and one
+  more item of any list needs a data change only. A small PoC gets a small `flow.md`, not none.
+- **Reuse before building.** Each phase calls the skill that owns it; don't re-implement design, flow-coder, qa or devops here.
 - **Cheap and fast is the default.** Any fan-out (the step-2.2 council, parallel workers) follows
   agent-kit `cost` + `prompt-cache`: the cheapest tier that finishes, a checkable finish line, a shared cached prefix.
 - **A `--selftest` on anything stateful**, so a phase can prove itself without a full run.
