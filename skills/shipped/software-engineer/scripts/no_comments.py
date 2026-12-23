@@ -290,6 +290,10 @@ ALLOW_FILE = ".allow-comments"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 COMMITS = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
+READ_ONLY = re.compile(r"(cd|ls|pwd|cat|head|tail|wc|grep|rg|which|echo|stat|file|du|df|ps|pgrep|lsof|"
+                       r"git (status|diff|log|show|fetch|branch --list|rev-parse|ls-files|worktree list)|"
+                       r"gh (issue|pr|run) (view|list|diff|checks))(\s[^<>`$()]*)?")
+WRITES = re.compile(r"(^|\s)(-exec|-delete|-o|--output|-i|--in-place|tee)(\s|=|$)")
 DEFAULT_COMMAND_MS = 10_000
 CLOCK_SLACK_SECONDS = 2
 
@@ -304,7 +308,15 @@ def added_line_numbers(root, base, name):
     return {n for start, count in HUNK.findall(diff) for n in range(int(start), int(start) + int(count or 1))}
 
 
+def read_only(command):
+    """True when every part of the command only reads, so it cannot have added a comment to a file."""
+    parts = [p.strip() for p in re.split(r"&&|\|\||[;|\n]", command)]
+    return all(p and READ_ONLY.fullmatch(p) and not WRITES.search(p) for p in parts)
+
+
 def written_by_command(event, allow=(), cwd=None):
+    if read_only(event["tool_input"]["command"]):
+        return []
     top = git(cwd or os.getcwd(), "rev-parse", "--show-toplevel")
     if not top:
         return []
@@ -388,7 +400,7 @@ def selftest_bash(repo):
     finally:
         os.chdir(here)
     os.utime(code, (1, 1))
-    assert after("ls") == []
+    assert after("true") == []
 
 
 def selftest():
@@ -415,6 +427,11 @@ def selftest():
     assert [ticket[s:e] for s, e in find("t.py", ticket, [re.compile(r"PROJ-\d+")])] == ["# plain"]
     assert parse_args(["--allow", "A-1", "f.py", "--fix"]) == ({"--fix"}, ["A-1"], ["f.py"])
     assert hook(io.StringIO("not json")) == 0
+    for command in ("ls -la", "git status && git diff --stat", "cd /tmp && grep -rn x . | head", "gh pr view 3"):
+        assert read_only(command), command
+    for command in ("ls > out.txt", "cat <<EOF > a.py", "sed -i s/a/b/ f.py", "find . -delete", "cat a | tee b.py",
+                    "echo $(touch x)", "git diff --output=x.py", "uv run x.py", "git commit -m x", ""):
+        assert not read_only(command), command
     assert hook(io.StringIO(json.dumps({"tool_input": {"file_path": "README.md"}}))) == 0
     import tempfile
     with tempfile.TemporaryDirectory(dir=os.getcwd()) as d:
