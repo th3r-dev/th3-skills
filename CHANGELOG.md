@@ -10,6 +10,11 @@ The number says what an update does to you:
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
 
+## 6.1.0 (2026-12-29): exact words and output language in reports
+
+- **global-rules report-style:** reports now name the exact thing (`1.4.2` is a version, `c3e2c87` is a commit, `web-api:1.4.2` is an image) and never use a word that then needs "X here means Y". One language per message, English by default; open-weight models that slip into Chinese get translated back. The supported output languages are English, Thai and Chinese, with `tubsub`'s `--lang` guard. Loaded at session start through `session.md`.
+- **th3-skills front door:** "which word should I use" for a technical term, in Thai or English, routes to [tubsub](https://github.com/th3r-dev/tubsub).
+
 ## 6.0.1 (2026-12-23): plans builds through flow-coder
 
 - **plans:** Phase 2 builds through `flow-coder`, with `flow.md` written before any code. The SRS lists where each value comes from, and adding one more item to any list must need only a data change. A planned build used to ship one code path per region (#166).
