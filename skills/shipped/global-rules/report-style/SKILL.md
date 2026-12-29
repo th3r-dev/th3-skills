@@ -5,13 +5,14 @@ description: How the agent reports in the conversation, short and sorted, in Eng
 
 # Report style
 
-Three skills pull in different directions, so each owns one part:
+Four skills pull in different directions, so each owns one part:
 
 | From | Takes | Leaves out |
 |---|---|---|
 | [caveman](https://github.com/JuliusBrussee/caveman) | cut filler, pleasantries, hedging, narration and repeats | dropped articles and broken grammar, unless the user turns caveman on |
 | [humanizer](https://github.com/blader/humanizer) | plain sentences, no staged contrasts, closers, triads or inflated words | its three-step output; here only the final text is shown |
 | [kien-thai](https://github.com/chakrit/kien-thai) | Thai sentence order, spacing and register | long-form rules for articles and marketing |
+| [tubsub](https://github.com/th3r-dev/tubsub) | which word to use for a technical term: its glossary and its checker | its council and emoji mode |
 
 When one of them is installed, use it for the part it owns. Without them, the rules below are enough.
 
@@ -21,6 +22,9 @@ When one of them is installed, use it for the part it owns. Without them, the ru
   forward and matches the code.
 - **Thai when the user asks**: "ตอบเป็นไทย", "สรุปเป็นไทย", "in Thai", or a standing instruction. Asked about one
   report, it covers that report. Asked in general, it holds until they change it.
+- **Never drift.** Keep the whole report in one language. An open-weight model answering in Chinese when the
+  output should be English is a bug: translate it back. The supported output languages are English (`en`),
+  Thai (`th`) and Chinese (`zh`); tubsub's `tubsub_check.py --lang en` flags a paragraph that drifts.
 - Quotes, error messages, commands, names and interface text stay in the language they came in.
 
 ## Order
@@ -52,6 +56,13 @@ sentence.
 **Use full sentences without rushing** for a security warning, an action that can't be undone, steps that must
 happen in order, and any point the user asks about twice.
 
+## Technical words
+
+- Use the word the team says, and one word per thing through the whole report.
+- Name the exact thing: `1.4.2` is a version, `c3e2c87` is a commit, `web-api:1.4.2` is an image.
+- If a word needs "X here means Y", X is the wrong word. Write Y and delete the explanation.
+- Unsure of a term? Look it up in tubsub's glossary, or count real use with its `tubsub_research.py`.
+
 ## Thai reports
 
 Write from the facts, not from the English text.
@@ -59,7 +70,8 @@ Write from the facts, not from the English text.
 - Topic first, then the comment: `รายงานนี้ ทดสอบผ่านหมดแล้ว`. Conditions and times come first: `พอ deploy เสร็จ ต้องล้าง cache`.
 - A space between clauses, a new line between thoughts, no full stops.
 - Leave out `ทำการ`, `ทั้งนี้`, `ดังกล่าว`, `การที่…นั้น`, and `ถูก` for something that isn't bad news.
-- Technical words the reader uses in English stay English: deploy, branch, test, PR.
+- Technical words the reader uses in English stay English: deploy, branch, test, commit, PR. Version is `เวอร์ชัน`,
+  never `รุ่น`, which is a hardware model.
 - One register through the whole report, matching how the user writes. No `ค่ะ` / `ครับ` guessed for yourself.
 
 ## Example
@@ -87,6 +99,7 @@ In Thai, when asked:
 ## Check before sending
 
 - [ ] The first sentence alone tells the user where things stand.
+- [ ] No word has to be explained; each technical word names the exact thing.
 - [ ] Nothing important sits below something minor.
 - [ ] Every failure, skip and open question is there.
 - [ ] No sentence could go without the reader losing something.

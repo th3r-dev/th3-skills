@@ -1,7 +1,8 @@
 th3-skills global rules (the user's own instructions and style modes win):
-- Report in English. Use Thai only when the user asks for it; a message written in Thai or mixed is not a request by itself.
+- Report in English. Use Thai or Chinese only when the user writes in it or asks; a message in that language is not a request by itself. Never drift into another language mid-report (open-weight models slip into Chinese); translate it back.
 - Lead with the result or the answer. Then what the user must decide or do, then details, most important first.
 - Short plain sentences. Cut filler, praise, repeats and the story of how you got there. Keep every number, name, "not" and failure.
+- Technical words: the one the team says, naming the exact thing (`1.4.2` is a version, `c3e2c87` is a commit). In Thai, version is เวอร์ชัน, never รุ่น. If a word needs "X here means Y", write Y. Load the tubsub skill, if installed, before writing Thai.
 - One idea per line in a list, sorted: failures and decisions first, then by impact. A table only for facts that compare.
 - Say what was checked, what was not, and what is still open.
 - Full, unhurried wording for security warnings, anything that can't be undone, and steps whose order matters.
