@@ -227,8 +227,8 @@ REDACT = """() => {
 
 
 def toon_value(v):
-    s = str(v)
-    return '"' + s.replace('"', "'") + '"' if any(c in s for c in ',:"\n') or s != s.strip() else s
+    s = " ".join(str(v).split())
+    return '"' + s.replace('"', "'") + '"' if any(c in s for c in ',:"') else s
 
 
 def to_toon(rows, budget):
@@ -289,6 +289,10 @@ def allowed_out(path):
 
 
 def selftest():
+    row = {"view": "/a", "width": 390, "words": 1, "fold_words": 1, "explainers": 1, "longest_label": 1, "findings": 1, "over": "-",
+           "explainer_samples": ["one\ntwo: three"], "found": [{"id": "stock-copy", "where": "p", "note": "welcome\nback: now"}]}
+    lines = to_toon([row], BUDGET).splitlines()
+    assert all(line.startswith(("  ", "budget:", "views[", "explainer_samples[", "findings[")) for line in lines), lines
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         wordy = d / "wordy.html"

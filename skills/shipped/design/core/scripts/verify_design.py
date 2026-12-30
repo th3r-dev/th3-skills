@@ -32,6 +32,7 @@ import contextlib
 import csv
 import io
 import os
+import re
 import statistics
 import sys
 import tempfile
@@ -71,6 +72,9 @@ def check_bench(folder: Path) -> list[str]:
     if not views:
         return ["no glance.toon: run glance.py --out on this folder"]
     problems = []
+    for name, declared in re.findall(r"^(views|findings)\[(\d+)\]", (folder / "glance.toon").read_text(encoding="utf-8"), re.M):
+        if (read := len(tables.get(name, []))) != int(declared):
+            problems.append(f"glance.toon says {declared} {name} but {read} can be read: run glance.py again")
     for view in sorted({v["view"] for v in views}):
         widths = [int(v["width"]) for v in views if v["view"] == view]
         problems += [f"{view} has no {name} width" for name, (low, high) in BANDS.items() if not any(low <= w < high for w in widths)]
@@ -206,6 +210,8 @@ def selftest() -> int:
             says("- /a has no tablet width")
             put(bench="")
             says("- no glance.toon")
+            put(bench=bench.replace("findings[1]", "findings[2]") + "welcome back: now\n  /a,390,second,page,x\n")
+            says("- glance.toon says 2 findings but 1 can be read")
             put(before="")
             says("- no bench of the old screens")
             says("# Design check: PASS", ok=True, rework=False)
