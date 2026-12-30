@@ -310,7 +310,7 @@ def untested(folder: Path, plan: dict) -> list[str]:
 
 
 def uncovered(folder: Path, plan: dict) -> list[str]:
-    return sorted(specified(folder) - {claim for t in plan["tasks"] for claim in t["covers"]})
+    return sorted(specified(folder) - {claim for t in plan["tasks"] if t["status"] != "dropped" for claim in t["covers"]})
 
 
 def planned_cases(folder: Path) -> dict[str, set[str]]:
@@ -833,6 +833,12 @@ def selftest() -> int:
         expect(0, "dropped", "drop", "tidy", "1", "--why", "skipped")
         expect(0, "nothing can start", "next", "tidy")
         expect(1, "instead of proven", "close", "tidy", "--no-tests", "x")
+
+        expect(0, "REPORT.md", "init", "cut", "--title", "Cut", "--kind", "change", "--screens", "none", "--system", "same")
+        (Path(tmp) / "work/plans/cut/CHANGE.md").write_text("- CR-1: a\n", encoding="utf-8")
+        expect(0, "T1", "add", "cut", "Do it", "--check", "x", "--covers", "CR-1")
+        expect(0, "dropped", "drop", "cut", "1", "--why", "not now")
+        expect(1, "no task covers CR-1", "close", "cut", "--no-tests", "x")
 
         expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change", "--screens", "none", "--system", "same")
         expect(0, "T1", "add", "fix", "Copy", "--check", "text shows")
