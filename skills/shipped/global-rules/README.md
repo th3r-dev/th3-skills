@@ -15,6 +15,9 @@ The plugin prints [`session.md`](session.md) at the start of each Claude Code se
 On each message that could be a work request, a hook reminds the agent to end with the exact words and a better sentence. It never changes or stores
 your message. `.no-global-rules` turns it off as well; an empty `.no-prompt-brief` turns off only this hook.
 
+To keep AI attribution out of a project's commits and PRs, merge
+[`claude-template/settings.json`](claude-template/settings.json) into its `.claude/settings.json`.
+
 ```
 npx skills@latest add th3r-dev/th3-skills --skill global-rules
 ```
