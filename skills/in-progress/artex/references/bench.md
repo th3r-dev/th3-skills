@@ -5,23 +5,25 @@ Prove the skill and ARTEX on a target you are allowed to attack. The bench runne
 
 ## Local labs
 
-Never a third-party host. Start one of the intentionally vulnerable labs (see
-[practice-targets.md](../../../shipped/security-team/references/practice-targets.md)) or use the
-`security-team` harness (DVWA, Juice Shop):
+Never a third-party host. Use the `security-team` harness (DVWA, Juice Shop) or one of the
+intentionally vulnerable labs in
+[practice-targets.md](../../../shipped/security-team/references/practice-targets.md):
 
 ```bash
-# DVWA on http://127.0.0.1:8080
-docker run -d -p 8080:80 vulnerables/web-dvwa
-# or the existing harness
+# the harness: ARTEX reaches DVWA at http://dvwa:80 on the compose network
 cd skills/shipped/security-team/harness && docker compose up -d --build
+# or a lone DVWA at http://127.0.0.1:8080, for an ARTEX you run on this machine
+docker run -d -p 127.0.0.1:8080:80 vulnerables/web-dvwa
 ```
 
-Local hosts (`127.0.0.1`, `localhost`, `::1`, `host.docker.internal`) pass the bench gate with
-no scope file.
+Loopback addresses, `localhost`, `host.docker.internal` and the harness names `dvwa` and
+`juice-shop` pass the bench gate with no scope file. Every other target needs one, private and
+link-local addresses and `.local` or `.corp` names included. A URL with a backslash, whitespace
+or a control character is refused.
 
 ## Remote target gate
 
-A public host needs a **scope file** — the same shape as the security-team template
+Any other target needs a **scope file** — the same shape as the security-team template
 [own-system.example.json](../../../shipped/security-team/harness/vdh/scopes/own-system.example.json):
 
 ```json
@@ -31,13 +33,24 @@ A public host needs a **scope file** — the same shape as the security-team tem
   "window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"},
   "targets": {"domains": ["staging.example.test"], "urls": ["https://staging.example.test"]},
   "prefer_non_production": true,
+  "excluded_endpoints": ["/admin/delete"],
   "excluded_test_types": ["denial-of-service", "social-engineering"]
 }
 ```
 
-`bench_artex.py` refuses a non-local URL unless the scope file has `owner` and `authorization`,
-and the URL's host matches one of `targets`. If the target is someone else's system and you
-cannot produce a scope file, stop — do not run.
+`bench_artex.py` refuses the run unless the system owner filled in `owner` and `authorization`
+(the template's text is refused), `window` holds today, `targets` names the URL's host and the URL
+is not under an excluded endpoint. The exclusions then travel with the task:
+
+- `excluded_endpoints`: literal paths such as `/admin/delete` (no `*` or `{id}`). Each becomes a
+  task `block` rule. It matches as a substring and sees only the URLs a tool call declares.
+- `excluded_endpoints` and `excluded_test_types`: task `deny` constraints, which ARTEX puts in the
+  planner and worker prompts. It does not enforce them, so watch the run.
+- `excluded_finding_classes` is the harness's report filter; this runner ignores it.
+
+The scope file records a permission the owner already gave; it cannot create one. Never fill in
+`owner`, `authorization` or `window` for the user, and never run against a third-party system,
+with or without a scope file.
 
 ## Run the bench
 
@@ -48,41 +61,46 @@ curl -s http://127.0.0.1:8787/api/health
 # 1. log in to get the bearer token (or pass --token)
 #    curl -s -X POST http://127.0.0.1:8787/api/auth/login ...
 
-# 2. lab run (DVWA, loopback)
+# 2. lab run (DVWA in the harness)
 uv run --no-build --locked --script skills/in-progress/artex/scripts/bench_artex.py run \
-  --target-url http://127.0.0.1:8080 \
+  --target-url http://dvwa:80 \
   --artex http://127.0.0.1:8787 --token "$TOKEN" \
-  --goal "Prove whether an unauthenticated user can read the users table of http://127.0.0.1:8080 via SQL injection. Success = a row from users quoted from the response (POE 3+)." \
+  --goal "Prove whether an unauthenticated user can read the users table of http://dvwa:80 via SQL injection. Success = a row from users quoted from the response (POE 3+)." \
   --task-mode coverage --coverage-profile web_api --timeout 1800 \
   --expected skills/shipped/security-team/harness/targets/dvwa.expected.json
 
-# 3. a signed-off own target
+# 3. a signed-off own target (keep the real scope file out of git)
 uv run --no-build --locked --script skills/in-progress/artex/scripts/bench_artex.py run \
   --target-url https://staging.example.test \
-  --scope-file /path/to/own-system.json \
+  --scope-file scopes/own-system.json \
   --artex http://127.0.0.1:8787 --token "$TOKEN" --goal "..."
 ```
 
-Script modes: `run`, `validate` (checks a scope file / expected file),`selftest` (logic only, no
-network).
+ARTEX grants operator scope to the first host a goal names, so the runner starts the goal with
+`Target: <--target-url>`, and pauses the task if ARTEX still grants another host.
+
+Script modes: `run`, `validate` (checks a scope file / expected file), `selftest` (logic only, no
+network). `--dry-run` prints the task and constraints without calling ARTEX. `--scope-file`,
+`--expected` and `--report` must point inside the folder you run the script from.
 
 ## Task settings for a bench
 
-The runner applies these unless you override them; they match the "Before creating a task"
-checklist in [`guardrails.md`](guardrails.md):
+The runner sends all of these but the noise profile; they match the pre-run checklist in
+[`guardrails.md`](guardrails.md):
 
 | Setting | Value in a bench |
 |---|---|
 | `turbo` | `false` |
-| `target_gate` | `true` |
+| `target_gate` | `true`, plus a task scope row for the target host |
 | `plan_heartbeat_seconds` | `600` |
 | `seed_first_intent` | `false` |
 | `task_mode` | `coverage` (frontier) or `goal` |
 | `coverage_profile` | `web_api` |
-| `intercept_rules` | `allow` target host (`domain_suffix` or `exact_url`), `block` everything else (`cidr` `0.0.0.0/0`) |
-| `timeout_seconds` | `--timeout` (wall clock, default 1800 for a lab) |
+| `intercept_rules` | a `block` rule per excluded endpoint; no `allow` rule, which would whitelist one URL |
+| constraints | a `deny` constraint per exclusion list in the scope file |
+| `timeout_seconds` | `--timeout` (wall clock, default 1800) |
 | noise profile | `balanced` for a lab, `quiet` for staging (set in `.env` / System Settings) |
-| LLM | one profile (or two + `llm_rotate: true` for a rotation comparison) |
+| LLM | the active profile, or `--llm-profile-ids` (`--llm-rotate` to compare two) |
 
 ## Reading the result
 
