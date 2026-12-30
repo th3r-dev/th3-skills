@@ -23,6 +23,8 @@ before_note / after_note; shot paths relative to that file) is read as one: <run
 A pair that differs needs a note naming why (the page did not exist yet, another record); a pair with no
 before shot needs before_note. `--pairs-todo` lists the pairs still to read.
 Paths must sit inside the folder it runs from. Writes <run>/verify.md (or --out); exits 0 only when the verdict is PASS.
+The verdict ends with a hash of each file in the run it was judged from, so the plans skill's track.py can tell a
+verdict whose files changed from one that still holds, on any checkout.
 """
 from __future__ import annotations
 
@@ -337,6 +339,31 @@ def report(verdict: str, out: list[dict], notes: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def fingerprint(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
+def judged_from(run: Path, claims: Path | None) -> dict[str, str]:
+    rows = load_rows(run)
+    source = next((run / n for n in (RESULTS_TOON, RESULTS_CSV) if (run / n).exists()), run / "evidence" / "index.csv")
+    files = [source, run / "seen.csv", run / "pairs-seen.csv", run / "compare.csv",
+             *run.glob("evidence/*/compare.csv"), *run.glob("evidence/*/steps.csv")]
+    files += [run / name for r in rows for name in paths(r.get("screenshot")) + paths(r.get("data"))]
+    files += [run / pair[side] for pair in load_pairs(run) for side in ("before", "after") if pair[side]]
+    base = run.resolve()
+    found = {f.resolve() for f in (*files, *([claims] if claims else [])) if f.is_file()}
+    return {f.relative_to(base).as_posix(): fingerprint(f) for f in sorted(found) if f.is_relative_to(base)}
+
+
+def write_verdict(run: Path, claims: Path | None, out: Path) -> tuple[str, str]:
+    wanted = [c.strip() for c in claims.read_text(encoding="utf-8").splitlines() if c.strip()] if claims else []
+    verdict, rows, notes = verify(run, wanted)
+    text = report(verdict, rows, notes)
+    read = json.dumps({"files": judged_from(run, claims)}, ensure_ascii=False)
+    out.write_text(f"{text}\n<!-- inputs {read} -->\n", encoding="utf-8")
+    return verdict, text
+
+
 def selftest() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         run = Path(tmp)
@@ -389,6 +416,11 @@ def selftest() -> int:
         assert by["6"]["verdict"] == "FAIL" and "screenshot column" in by["6"]["why"][0], by["6"]
         assert by["7"]["verdict"] == "FAIL" and "not a capture" in by["7"]["why"][0], by["7"]
         assert "FAIL" in report(*verify(run, []))
+        (run / "claims.txt").write_text("A\r\n", encoding="utf-8", newline="")
+        write_verdict(run, run / "claims.txt", run / "verify.md")
+        read = json.loads(re.search(r"^<!-- inputs (.*) -->$", (run / "verify.md").read_text(encoding="utf-8"), re.M)[1])["files"]
+        assert {"results.toon", "seen.csv", "claims.txt", "01.png", "cards/06.png"} <= set(read) and "verify.md" not in read, read
+        assert read["claims.txt"] == hashlib.sha256(b"A\n").hexdigest()[:16], "a checkout may change the line ends"
         log = "pod svc has no env FEATURE_X_ENABLED (env | grep empty); trx_event has no actor 'system'"
         assert needs_said({"actual": log}) and not needs_said({"actual": "3 rows on screen"})
         assert not needs_said({"actual": log, "said": "ยังไม่ได้ Set Config บน Non-Prod"})
@@ -471,10 +503,7 @@ def main() -> int:
             w.writerows(rows)
         print(f"{len(rows)} pair(s) to read back -> {a.pairs_todo}")
         return 0
-    claims = [c.strip() for c in inside_cwd(a.claims).read_text(encoding="utf-8").splitlines() if c.strip()] if a.claims else []
-    verdict, out, notes = verify(run, claims)
-    text = report(verdict, out, notes)
-    inside_cwd(a.out or run / "verify.md").write_text(text, encoding="utf-8")
+    verdict, text = write_verdict(run, inside_cwd(a.claims) if a.claims else None, inside_cwd(a.out or run / "verify.md"))
     print(text, end="")
     return 0 if verdict == "PASS" else 1
 
