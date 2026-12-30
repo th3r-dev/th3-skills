@@ -5,7 +5,8 @@ description: >-
   a proof of concept, for a large request (the riskiest idea proven first, the rest split into subtasks) and for a
   change to a shipped feature (a change spec first). Steps: (0) sort the request, ask once about a ticket, open the
   plan in work/plans/<slug>/; (1) research; (2) write the SRS or the change spec; (2.2) pressure-test it with a
-  five-advisor council; (2.5) split it into tasks, and file a ticket only if the user wants one; (3) design the test
+  five-advisor council; (2.4) for a product made from a PoC or a system that grows, system design first; (2.5) split it
+  into tasks, and file a ticket only if the user wants one; (3) design the test
   cases with qa before any code; (4) build until they pass; (5) check the evidence and write the report; (6) with a
   ticket, push and open a PR. Works on any language or framework. Use whenever the user wants to "build a PoC", "prove
   this works", "build this from scratch", "design then build", "split this into subtasks" or "write a spec for this
@@ -14,7 +15,7 @@ description: >-
 
 # PoC Spec-Driven Builder
 
-Turns a loosely described request into a working, evidence-backed result: sort → research → spec → council → tasks → test cases → build → evidence → report, run end-to-end without interrupting the user for clarification. Ambiguity is resolved by making the most reasonable assumption and logging it, not by asking.
+Turns a loosely described request into a working, evidence-backed result: sort → research → spec → council → system design (for a product or a system that grows) → tasks → test cases → build → evidence → report, run end-to-end without interrupting the user for clarification. Ambiguity is resolved by making the most reasonable assumption and logging it; the few choices that are the user's to make are asked once, below.
 
 Specs and tests are the source of truth the agent builds *to*, not decisions made ad hoc while writing code. A result only proves something if what it proves was written down first.
 
@@ -29,10 +30,14 @@ Default behavior for this skill is autonomous execution. When something is unspe
 2. Write it into the spec's **Assumptions** section with a one-line rationale.
 3. Keep going.
 
-Two questions come before this rule starts, in one message: whether the user wants a ticket (Step 0.5), and, for a build
-with screens and no approved design system, the design direction
+Some questions come before this rule starts, in one message: whether the user wants a ticket (Step 0.5); for a product
+made from a PoC or a system that grows, the [setup questions](../../software-engineer/system-design/SKILL.md#setup-questions),
+each with a recommendation; and, for any other build with screens and no approved design system, the design direction
 ([design system first](../../design/core/references/design-system.md); a small tool takes its
-[short way](../../design/core/references/design-system.md#a-small-tool-takes-the-short-way)).
+[short way](../../design/core/references/design-system.md#a-small-tool-takes-the-short-way)). The same builds get one
+more message before their first build task: the main architecture choices (Step 2.4), with the design direction after
+them. No answer possible (a run told not to wait): take the recommendation, record it as `assumed`, and say so at the
+top of the report.
 
 Only break this rule if the user's message contains an explicit, irreversible constraint that's actually contradictory (e.g., they named two mutually exclusive databases) — then state the conflict plainly and pick one anyway, noting it's an assumption to revisit, rather than stopping.
 
@@ -47,17 +52,19 @@ Restate it as: what capability is wanted, for whom, and what's explicitly out of
 
 A request that is both large and a change is `large`, with a `CHANGE.md` for each shipped feature it alters, named `CHANGE-<feature>.md`.
 
+A `poc` the user wants to keep is a new `large` plan `--from` it, never a `change` on a copy of it. Say too whether the system **grows** (a part, stored data, sign-in or roles, deployment or new sections) or stays the `same`; the size of the request doesn't decide that. A throwaway `poc` answers `same`.
+
 ### Step 0.5 — Ask about the ticket, open the plan
 1. Ask once, together with the design question if there is one: *"Do you want a ticket for this? If not, I'll track it in `work/plans/<slug>/REPORT.md` in this project."* Skip it when the user already said, or when another skill started this one. No answer possible means no ticket.
 2. **No ticket (default):** run `scripts/check_prereqs.sh`. It needs `uv` only; git is used when it's there.
 3. **Ticket:** run `scripts/check_prereqs.sh --github`, and pick the tracker: the one the user named, else Jira or Monday.com when its MCP tools are connected, else GitHub Issues. If the check fails, don't stop the work: carry on without a ticket, tell the user the one command that fixes it, and put it in the report with `T note`.
-4. Open the plan: `T init <slug> --title "<what>" --kind <kind> --screens <none|same|new|rework> --goal "<done means>"`, with `--from <poc-slug>` when it turns a closed `poc` into a product. The screens answer is explained in [the router](../SKILL.md#screens-are-designed-not-only-built). `<slug>` is short kebab-case, such as `csv-export`.
+4. Open the plan: `T init <slug> --title "<what>" --kind <kind> --screens <none|same|new|rework> --system <same|grows> --goal "<done means>"`, with `--from <the poc's plan folder>` when it turns a closed `poc`, or a `large` plan built as a proof, into a product. Run that in the product's own new folder; a slug works only inside the poc's project. The screens answer is explained in [the router](../SKILL.md#screens-are-designed-not-only-built). `<slug>` is short kebab-case, such as `csv-export`.
 5. No ticket and inside a git repo: run `scripts/ensure_branches.sh --local <slug>`. It stays on a feature branch you are already on, else cuts `feat/<slug>` from the current branch, and never pushes. With a ticket, the branch waits for Step 2.5.
 
 ### Step 1 — Research best practices
 Before designing anything, research the domain the idea lives in:
 - Search for established patterns, common pitfalls, and reference architectures for this category of problem (e.g., "real-time collaboration conflict resolution," "OAuth device-code flow," "vector search reranking").
-- Identify the standard/boring technology choices for this stack unless the user specified otherwise — PoCs should use mature, well-documented tools, not novel ones, because the goal is to isolate risk in the *idea*, not in unfamiliar tooling.
+- Identify the standard/boring technology choices for this stack unless the user specified otherwise — PoCs should use mature, well-documented tools, not novel ones, because the goal is to isolate risk in the *idea*, not in unfamiliar tooling. Check a candidate with [the stack checks](../../software-engineer/system-design/references/stack.md).
 - Note any known failure modes or gotchas specific to this kind of system; these become edge-case test cases in Step 3.
 
 Keep this research proportional — a few searches for a small PoC, more for something with real architectural uncertainty. Summarize findings in 3-6 bullet points; this becomes the "Background / Prior Art" section of the SRS.
@@ -123,10 +130,14 @@ This never asks the user anything: the council stands in for the clarifying ques
 
 A `change` gets the council when it touches stored data, money, permissions, or an API or file other systems read. Otherwise go through the five lenses yourself, inline, and log what they changed in §9 Assumptions.
 
+### Step 2.4 — Design the system (a product from a PoC, or a system that grows)
+For a plan opened with `--from` or `--system grows`, and a `large` plan with `new` screens: read [`system-design`](../../software-engineer/system-design/SKILL.md) and do its steps 1 to 6 before Step 2.5: what the PoC proved, the setup answers, `P/ARCHITECTURE.md`, its challenge by a reader who didn't write it, the user's approval, then the design system and `P/design/flow.md`. A spec council doesn't stand in for that challenge. A `large` plan without `--from` proves its riskiest idea as task 1 first and designs the system right after. `track.py` refuses to start a build task, and to close, until the architecture passes.
+
 ### Step 2.5 — Split it into tasks
 Add every task to the plan before building: `T add <slug> "<task>" --check "<how done is checked>" --after <ids> --covers <FR ids>`.
 
 - **`large`: task 1 is the riskiest idea.** `track.py` lets nothing else start until it is done. If it fails, stop there: `T block` it with what was learned, and report. Don't build the rest on an idea that didn't hold.
+- **With an `ARCHITECTURE.md`, tasks follow its parts**, the walking skeleton first (in a `--from` plan it is task 1: the PoC already proved the idea). No task copies the PoC over.
 - **Each task is one slice that works on its own** and can be checked: a screen with its data, not "the database layer". If its check needs an "and", it's two tasks. A `poc` or a small `change` often has two or three; don't pad.
 - **`--check` is something to run or look at**, with the result that means yes.
 - **`--after` only where the work really depends on it.** Tasks that don't can run at the same time.
@@ -140,7 +151,7 @@ Add every task to the plan before building: `T add <slug> "<task>" --check "<how
 If ticket creation fails (auth expired, tracker down), don't let that block the work: `T note` it, run `scripts/ensure_branches.sh --local <slug>`, and carry on as if there were no ticket.
 
 ### Step 2.7 — Design the screens (`new` or `rework`)
-Read [`design core`](../../design/core/SKILL.md#build-from-a-short-prompt) and do its steps 0 to 5 before any screen code: inventory, facts, references, directions, the user's pick, the glance plan. In a rework, bench the old screens first with `glance.py --out P/design/before`, one address per state; screens behind a sign-in are served with sample data. After the build come its steps 6 to 8, with their results in `P/design/`. A `poc` skips this: its screens are throwaway, and the report says so. Once the poc works and the user keeps it, open the product plan with `--from <poc-slug>` and follow [product design](../../design/core/references/product-design.md): decisions, flow, look and ready-made parts, brand, cover page, then the screens.
+Read [`design core`](../../design/core/SKILL.md#build-from-a-short-prompt) and do its steps 0 to 5 before any screen code: inventory, facts, references, directions, the user's pick, the glance plan. A plan that adds screens or sections writes their user flow to `P/design/flow.md` first. `T start` refuses a build task on new or reworked screens without an approved `design/system.toon`, and on new screens or sections without that flow. In a rework, bench the old screens first with `glance.py --out P/design/before`, one address per state; screens behind a sign-in are served with sample data. After the build come its steps 6 to 8, with their results in `P/design/`. A `poc` skips this: its screens are throwaway, and the report says so. Once the poc works and the user keeps it, open the product plan with `--from`, design the system (Step 2.4), and follow [product design](../../design/core/references/product-design.md): decisions, flow, look and ready-made parts, brand, cover page, then the screens.
 
 ### Step 3 — Design the tests with qa (still before implementation)
 Read [`qa test-design`](../../software-engineer/qa/test-design/SKILL.md) and write the cases in `P/TEST_PLAN.md`, at least one per requirement, before writing implementation code. Prefer real executable tests over a prose plan when the stack is clear; the plan then names them.
@@ -173,7 +184,7 @@ Take the next task from `T next <slug>`, `T start` it, build it, run its check, 
 
 Write the code with [`flow-coder`](../../software-engineer/flow-coder/SKILL.md): read it now, and write `flow.md` before any code. Its data table is the spec's "Where values come from", and its cases are the Step 3 test plan, so link to them instead of writing them twice. Its Phase 3 proof applies here too. No comments in the code.
 
-Implement the minimum code that satisfies the task's cases. Do not add functionality that isn't backed by a requirement in the spec. If mid-build you discover the spec was wrong or incomplete, update the spec, `TEST_PLAN.md` and the tasks first, then continue — the spec stays the source of truth, not an artifact you drift away from.
+Implement the minimum code that satisfies the task's cases. With an `ARCHITECTURE.md`, code goes into the part that owns the requirement, and a PoC file comes over only when the file lists it. A need for a part, stored data, sign-in or roles, or a deployment it doesn't have: `T system <slug> grows --why "<what>"`, update the architecture, ask about what is new, then build. Infrastructure and deployment go through [`devops`](../../software-engineer/devops/SKILL.md). Do not add functionality that isn't backed by a requirement in the spec. If mid-build you discover the spec was wrong or incomplete, update the spec, `TEST_PLAN.md` and the tasks first, then continue — the spec stays the source of truth, not an artifact you drift away from.
 
 Run the test suite after every task, not only at the end: a finished task that a later one broke gets `T reopen`.
 
@@ -192,8 +203,9 @@ Then tell the user, result first:
 - Pass or fail per requirement, and anything blocked or dropped.
 - For `new` and `rework`: who picked the design and who scored it, with a before and after picture.
 - The assumptions, since these are the decisions they may want to overturn.
+- With an architecture: who approved it, who challenged it, and the setup answers that were assumed.
 - What isn't proven, and what a next step would need.
-- After a `poc` with screens that worked: that they aren't designed yet, and that the design step comes next (`T close` prints the command).
+- After a `poc` that worked: its code is evidence, and keeping it means a new plan in a new folder, system design first. With screens, say they aren't designed yet (`T close` prints the command).
 - Where the report is and, without a ticket, which local branch holds the work.
 
 ### Step 6 — Ship it (only with a ticket)
@@ -208,6 +220,8 @@ Once `T close` exits 0:
 ## Fundamentals checklist (apply throughout, not just at the end)
 
 - **One core uncertainty per PoC.** Three unproven things are a `large` plan: the riskiest first, the others as their own tasks.
+- **PoC code is evidence, not the codebase.** Requirements, tests, fixtures, measurements and lessons carry over; a file moves only when the architecture lists it.
+- **Architecture before build** for a product or a system that grows, challenged by someone who didn't write it and approved by the user.
 - **Boring technology by default.** Novelty is a variable to control for, not to introduce, unless the novel tool IS the thing being proven.
 - **Spec before code, tests before implementation.** Never write implementation logic before the corresponding requirement and test exist on paper.
 - **Data, not hardcoded values.** One more item of any list is a data change, never new code.
