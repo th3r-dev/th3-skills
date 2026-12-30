@@ -28,7 +28,8 @@ folder). track.json is the state; REPORT.md is written from it on every command,
 
 In a `large` plan the first task proves the riskiest idea: nothing else starts until it is done.
 Test results come from the qa skill: qa/results.toon, else qa/results.csv, and qa/verify.md written by
-verify_evidence.py.
+verify_evidence.py. That check and the design check each end with a hash of every file they judged. Once one of those
+files changes, the verdict reads OUT OF DATE. File times don't count, so a fresh clone gets the same answer.
 `close` exits 1 while a task is open, a requirement in the spec has no task, a requirement a finished task
 covers has no passing test, the results don't match TEST_PLAN.md (an unknown case, a case filed under another
 requirement, a planned case with no result), or the tests are not verified PASS.
@@ -91,6 +92,7 @@ DESIGNED = {"new", "rework"}
 AS_PRODUCT = "Checked as: a product"
 DESIGN_VERDICT = re.compile(r"^# Design check: (\w+)", re.M)
 DESIGN_CHECK = "design/verify.md"
+INPUTS = re.compile(r"^<!-- inputs (\{.*\}) -->$", re.M)
 DESIGN_FACTS = re.compile(r"^(Approved|Scored by): (.+)$", re.M)
 PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 NOT_A_CASE = {"setup", "teardown", "hygiene"}
@@ -198,13 +200,29 @@ def results(folder: Path) -> list[dict]:
         return [{k: (v or "").strip() for k, v in row.items() if isinstance(v, (str, type(None))) and k} for row in csv.DictReader(handle)]
 
 
+def judged_from(verdict: Path) -> dict | None:
+    found = INPUTS.search(verdict.read_text(encoding="utf-8"))
+    with contextlib.suppress(ValueError):
+        return json.loads(found[1]).get("files") if found else None
+    return None
+
+
+def changed_since(verdict: Path, inputs: list[Path]) -> bool:
+    files = judged_from(verdict)
+    if files is None:
+        return True
+    here = verdict.parent
+    return (any(p.relative_to(here).as_posix() not in files for p in inputs)
+            or any(fingerprint(here / name) != mark for name, mark in files.items()))
+
+
 def test_verdict(folder: Path) -> str:
     rows, checked = results_file(folder), folder / "qa" / "verify.md"
     if not rows:
         return "NOT RUN"
     if not checked.is_file():
         return "NOT CHECKED"
-    if checked.stat().st_mtime < rows.stat().st_mtime:
+    if changed_since(checked, [rows]):
         return "OUT OF DATE"
     found = VERDICT.search(checked.read_text(encoding="utf-8"))
     return found.group(1) if found else "NOT CHECKED"
@@ -215,7 +233,7 @@ def design_verdict(folder: Path, stale: dict) -> str:
     if not checked.is_file():
         return "NOT RUN"
     inputs = [p for name in ("*.toon", "*.csv") for p in checked.parent.glob(name)]
-    if stale.get(DESIGN_CHECK) == fingerprint(checked) or any(p.stat().st_mtime > checked.stat().st_mtime for p in inputs):
+    if stale.get(DESIGN_CHECK) == fingerprint(checked) or changed_since(checked, inputs):
         return "OUT OF DATE"
     found = DESIGN_VERDICT.search(checked.read_text(encoding="utf-8"))
     return found.group(1) if found else "NOT RUN"
@@ -799,6 +817,14 @@ def selftest() -> int:
 
         folder = Path(tmp) / "work" / "plans" / "shop"
         page = lambda: (folder / "REPORT.md").read_text(encoding="utf-8")
+
+        def judge(verdict: Path, said: str) -> None:
+            seen = {p.relative_to(verdict.parent).as_posix(): fingerprint(p) for name in ("*.toon", "*.csv") for p in verdict.parent.glob(name)}
+            verdict.write_text(f"{said}\n<!-- inputs {json.dumps({'files': seen})} -->\n", encoding="utf-8")
+
+        def checkout(*newest_first: Path) -> None:
+            for age, path in enumerate(newest_first):
+                os.utime(path, (3000 - age, 3000 - age))
         expect(0, "no plans yet", "list")
         expect(1, "not a slug", "init", "../out", "--title", "x", "--kind", "poc", "--screens", "none", "--system", "same")
         expect(1, "run init first", "next", "shop")
@@ -835,7 +861,7 @@ def selftest() -> int:
             "TS_001,One winner,FR-1,PASS,one order,one order,,shots/a b.png,data/a.txt;data/b.txt\n"
             "TS_002,Loser told,FR-1,FAIL,sold out,blank page,Page is blank,,\n", encoding="utf-8")
         expect(1, "tests are NOT CHECKED", "close", "shop")
-        (tests / "verify.md").write_text("# Evidence check: FAIL\n", encoding="utf-8")
+        judge(tests / "verify.md", "# Evidence check: FAIL")
         expect(1, "tests are FAIL", "close", "shop")
         state, rows = (folder / "track.json").read_bytes(), (tests / "results.csv").read_bytes()
         (tests / "results.csv").write_bytes(b"\xff")
@@ -846,10 +872,21 @@ def selftest() -> int:
         expect(0, "3 of 3", "render", "shop")
         assert "1 of 2 passed." in page() and "Page is blank" in page() and "[a b.png](<qa/shots/a b.png>)" in page()
         (tests / "verify.md").write_text("# Evidence check: PASS\n", encoding="utf-8")
-        os.utime(tests / "verify.md", (1, 1))
         expect(1, "tests are OUT OF DATE", "close", "shop")
-        os.utime(tests / "verify.md")
+        judge(tests / "verify.md", "# Evidence check: PASS")
+        checkout(tests / "results.csv", tests / "verify.md")
         expect(1, "TS_001 shows one", "close", "shop")
+        assert "OUT OF DATE" not in call("close", "shop")[1], "a checkout changed the test verdict"
+        rows = (tests / "results.csv").read_bytes()
+        (tests / "results.csv").write_bytes(rows.replace(b"blank page", b"a blank page"))
+        os.utime(tests / "results.csv", (1, 1))
+        expect(1, "tests are OUT OF DATE", "close", "shop")
+        (tests / "results.csv").write_bytes(rows.replace(b"\n", b"\r\n"))
+        assert "OUT OF DATE" not in call("close", "shop")[1], "a checkout changed the line ends"
+        (tests / "results.csv").write_bytes(rows)
+        (tests / "results.toon").write_text("[0]:\n", encoding="utf-8")
+        expect(1, "tests are OUT OF DATE", "close", "shop")
+        (tests / "results.toon").unlink()
         expect(2, "required: --screens", "init", "bare", "--title", "x", "--kind", "poc")
         expect(0, "screens same", "screens", "shop", "same", "--why", "it only fills them")
         assert "| Screens | Used, look unchanged |" in page() and "it only fills them" in page()
@@ -859,7 +896,7 @@ def selftest() -> int:
         (folder / "CHANGE-cart.md").write_text("# Change: cart", encoding="utf-8")
         rows = (tests / "results.csv").read_text(encoding="utf-8")
         (tests / "results.csv").write_text(rows + "TS_003,Export opens,FR-2,PASS,2 rows,2 rows,,,\n", encoding="utf-8")
-        os.utime(tests / "verify.md")
+        judge(tests / "verify.md", "# Evidence check: PASS")
         expect(1, "TEST_PLAN.md has no table", "close", "shop")
         plan_page = folder / "TEST_PLAN.md"
         head = "| Case | Requirement | Expected |\n|---|:---:|---|\n| TS_001 | FR-1 | a \\| b |\n| TS_002 | FR-1 | sold out |\n"
@@ -874,7 +911,7 @@ def selftest() -> int:
         plan_page.write_text(head + "\nMore\n\n| Requirement | Case |\n|---|---|\n| FR-1, FR-2 | TS_003 |\n", encoding="utf-8")
         rows = (tests / "results.csv").read_text(encoding="utf-8")
         (tests / "results.csv").write_text(rows + "TS_003-2,Export again,FR-1,PASS,2 rows,2 rows,,,\n", encoding="utf-8")
-        os.utime(tests / "verify.md")
+        judge(tests / "verify.md", "# Evidence check: PASS")
         (folder / "SRS.md").write_text("- FR-1: a\n- **FR-2**: b\n| NFR-1 | cost |\n- FR-7 came up in review\n", encoding="utf-8")
         expect(1, "no task covers NFR-1", "close", "shop")
         assert "FR-7" not in call("close", "shop")[1]
@@ -933,13 +970,17 @@ def selftest() -> int:
         expect(1, "design is NOT RUN", "close", "look", "--no-tests", "x")
         (look / "design").mkdir()
         verdict, bench = look / "design" / "verify.md", look / "design" / "glance.toon"
-        verdict.write_text("# Design check: FAIL\n", encoding="utf-8")
+        judge(verdict, "# Design check: FAIL")
         expect(1, "design is FAIL", "close", "look", "--no-tests", "x")
-        verdict.write_text("# Design check: PASS\n\nApproved: assumed\n\nScored by: the author\n", encoding="utf-8")
         bench.write_text("x", encoding="utf-8")
-        os.utime(verdict, (1, 1))
+        verdict.write_text("# Design check: PASS\n", encoding="utf-8")
         expect(1, "design is OUT OF DATE", "close", "look", "--no-tests", "x")
-        os.utime(verdict)
+        judge(verdict, "# Design check: PASS\n\nApproved: assumed\n\nScored by: the author")
+        bench.write_text("y", encoding="utf-8")
+        os.utime(bench, (1, 1))
+        expect(1, "design is OUT OF DATE", "close", "look", "--no-tests", "x")
+        bench.write_text("x", encoding="utf-8")
+        checkout(bench, verdict)
         expect(1, "design/before/glance.toon", "close", "look", "--no-tests", "x")
         (look / "design/before").mkdir()
         (look / "design/before/glance.toon").write_text("views[0]{view,width}:\n", encoding="utf-8")
@@ -948,7 +989,7 @@ def selftest() -> int:
         expect(0, "closed", "close", "look", "--no-tests", "x")
         top = (look / "REPORT.md").read_text(encoding="utf-8").split("## Tasks")[0]
         assert "has not picked this design" in top and "only by whoever built it" in top and "| Screens | Reworked |" in top
-        verdict.write_text("# Design check: PASS\n\nApproved: user 2026-12-30, A\n\nScored by: a fresh critic\n", encoding="utf-8")
+        judge(verdict, "# Design check: PASS\n\nApproved: user 2026-12-30, A\n\nScored by: a fresh critic")
         expect(0, "Closed", "render", "look")
         assert "> **" not in (look / "REPORT.md").read_text(encoding="utf-8")
 
@@ -1012,9 +1053,9 @@ def selftest() -> int:
         assert "DESIGN NEXT" not in call("next", "product")[1]
         checked = Path(tmp) / "work/plans/product/design/verify.md"
         checked.parent.mkdir(exist_ok=True)
-        checked.write_text("# Design check: PASS\n\nApproved: user 2026-12-30, A\n", encoding="utf-8")
+        judge(checked, "# Design check: PASS\n\nApproved: user 2026-12-30, A")
         expect(1, "verify_design.py again with --product", "close", "product", "--no-tests", "x")
-        checked.write_text("# Design check: PASS\n\nChecked as: a product\n", encoding="utf-8")
+        judge(checked, "# Design check: PASS\n\nChecked as: a product")
         expect(0, "closed", "close", "product", "--no-tests", "x")
         assert "[idea](../idea/REPORT.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
         expect(1, "say whether this new request grows the system", "add", "product", "Sign-in", "--check", "it asks")
@@ -1101,7 +1142,7 @@ def selftest() -> int:
         look = plan("sections", "--kind", "change", "--screens", "rework", "--system", "same")
         document(look)
         (look / "design").mkdir()
-        (look / "design/verify.md").write_text("# Design check: PASS\n", encoding="utf-8")
+        judge(look / "design/verify.md", "# Design check: PASS")
         expect(0, "system grows", "system", "sections", "grows", "--why", "six sections")
         update(look / "ARCHITECTURE.md")
         expect(1, "no user flow for the new screens", "start", "sections", "1")
