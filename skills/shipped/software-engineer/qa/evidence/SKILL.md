@@ -53,7 +53,9 @@ uv run $S/verify_evidence.py <run> [--claims <run>/claims.txt] [--out <path>]   
    | `actual` | pod document-service has no env FEATURE_X_ENABLED (env \| grep empty), the scheduler starts only when true; trx_event has no actor 'system'; rules in cfg_setting all enabled=false |
    | `said` | ยังไม่ได้ Set Config บน Non-Prod ระบบจึงยังไม่เปลี่ยนสถานะให้เอง รอ DevOps เปิดแล้วทดสอบซ้ำ |
 
-6. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`. PASS → build the report /
+6. **Verify, then hand over.** `verify_evidence.py` writes `verify.md`, ending with a hash of each file it read; a
+   [plan](../../../plans/SKILL.md) calls the verdict out of date once one of them changes, so run it again after any
+   change to the results, the reads or the evidence. PASS → build the report /
    [`ticket-report`](../ticket-report/SKILL.md). FAIL → fix the collection (selector, wait, date range,
    link) and re-run that step; a real app bug stays FAIL with its evidence. A `no` on a true capture
    means the Expected or the verdict is wrong, not the picture: a 404 route that falls back to the

@@ -4,6 +4,21 @@ Two bench builds had good art and controls the owner called ugly: a wood-grain h
 flax knife. Each choice had a "reason from the product". None came from a reference, and nobody asked the owner. So a page
 with open style choices goes through four steps before the first screen. A product that already has its system skips to step 4.
 
+## A small tool takes the short way
+
+A tool is where people come to do a job: records, forms, lists, settings, an internal admin. Nothing in it is sold or shown off.
+Write `kind: tool` and do less of the same four steps:
+
+| Step | A page with something to show | A small tool |
+|---|---|---|
+| References | 9–12, with the search in [reference-first.md](reference-first.md#search-away-from-the-default) | 3 to 5 good tools for the same kind of work, no search log |
+| Directions | three, on the motion board too | two, still, each with the busiest list and the longest form |
+| Nobody to ask | the quietest of the three | one direction, the quietest, `approved: assumed` |
+| Motion rows | load, hover, go, reduced | hover, go, reduced |
+
+The user still picks, every token, component and motion row still cites a reference, and `system.py` still has to pass. When the tool
+has a public front page, that page takes the long way.
+
 ## 1. References you can open again
 
 Each reference decides something, or it goes. Use 9–12, found by
@@ -101,9 +116,10 @@ most) or `user` (the user named or picked it).
 `system.py` fails when nobody approved it, when a token, component or motion row has no reference, when load, hover, go or
 reduced has no motion row, when a pair is under its contrast, when the CSS disagrees with the file, or when a colour is
 written outside the tokens. `--used <earlier system.toon>` also fails a list of references taken over from another build. A tool
-with no showcase page writes `kind: tool` and needs only hover, go and reduced. Give `sha256` when the capture is at
+writes `kind: tool` and needs only hover, go and reduced. Give `sha256` when the capture is at
 `refs/<id>.png` and it is compared too.
 
+Take the parts from the product or a maintained library and map these tokens onto its variables ([how](product-design.md#5-look-and-parts)).
 Build the parts page first (every component, every state), look at it, then the screens. A new colour, corner or component
 later is a change to this file, shown to the user, not a one-off in a screen.
 

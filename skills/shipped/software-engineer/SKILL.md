@@ -4,23 +4,25 @@ description: >-
   Software engineering toolkit, one skill with sub-skill groups. (1) devops: infra changes on real
   machines in a fixed order with a before/after/rollback report, what goes up in a release, the system
   diagram; (2) qa: test evidence for web portals, Q&A answer review, Excel-import test sets, the result on
-  the Jira ticket; (3) containers: install the container tools, write a small non-root image from a
-  best-practices reference, a container security audit, reclaim Podman disk; (4) dependency-vuln-explainer:
-  does a Dependabot alert / CVE reach the app, with the fix ranked; (5) release-docs: the release report
-  for the PM, the BA and QA; (6) flow-coder: draw the flow first, then data-driven code with no
-  hardcoded values, plus the flow-coder agent that runs it; (7) i18n: English and Thai from the first commit, the language switch,
-  message catalogs, formats and a catalog check. Use WHENEVER the work is "ssh to the server", "root cause", "what's in
+  the Jira ticket; (3) containers: install the tools, a small non-root image, a security audit, reclaim
+  Podman disk; (4) dependency-vuln-explainer: does a Dependabot alert / CVE reach the app, fix ranked;
+  (5) release-docs: the release report for the PM, BA and QA; (6) flow-coder: the flow first, then
+  data-driven code with no hardcoded values, plus its agent; (7) i18n: English and Thai from the first
+  commit, with a catalog check; (8) system-design: a kept PoC or a system that grows gets setup questions
+  and an approved architecture before code. Use WHENEVER the work is "turn the PoC into a product",
+  "system design", "set up the project", "ออกแบบระบบ", "ssh to the server", "root cause", "what's in
   release X", "update the system diagram", "test evidence", "QA report", "ลงผลเทสในตั๋ว", "install
   podman", "write a Dockerfile", "scan this image", "container security audit", "is this CVE real for
-  us", "the release report", "เอกสาร release",
-  "implement a feature", "add a feature", "fix this feature", "ทำฟีเจอร์", "design the flow then code",
-  "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด", "EN / TH", "language switcher", "i18n", "ทำสองภาษา". Read the group's SKILL.md before acting.
+  us", "the release report", "เอกสาร release", "implement a feature", "add a feature", "fix this
+  feature", "ทำฟีเจอร์", "design the flow then code", "flow first", "no hardcode", "ออกแบบ flow ก่อนเขียนโค้ด",
+  "EN / TH", "language switcher", "i18n", "ทำสองภาษา". Read the group's SKILL.md before acting.
 ---
 
 # software-engineer: sub-skills
 
 | When the work is… | Read |
 |---|---|
+| A PoC to turn into a product, system design, project setup, a change that adds a part, stored data, sign-in or roles, deployment or new sections: before any of its code | [`system-design/SKILL.md`](system-design/SKILL.md) |
 | ssh / infra change, root cause, what's in a release, the system or network diagram | [`devops/SKILL.md`](devops/SKILL.md) |
 | Test evidence, a QA report, an import test set, a pre-meeting answer review, the result on a ticket | [`qa/SKILL.md`](qa/SKILL.md) |
 | Container tools, a Containerfile / Dockerfile, a container security audit, Podman disk | [`containers/SKILL.md`](containers/SKILL.md) |
@@ -34,11 +36,16 @@ which runs only when the user calls it; never start it from here. Its confirmed 
 tickets: fix them with the group that owns the layer (code, `devops`, `containers`, a dependency), then
 hand the retest to `qa`.
 
+Product chain: `system-design` → [`design`](../design/SKILL.md) → `flow-coder` and `qa`, one part at a time
+→ `devops`.
+
 Release chain: `devops-release-scope` collects what goes up (`scope.md`), `release-docs` writes the
 document, `documentation-doc-style` renders it.
 
 ## Rules every sub-skill keeps
 
+- **PoC code is evidence, not the codebase.** A kept PoC goes through [system design](system-design/SKILL.md)
+  and is built new in its own folder.
 - **In another team's repo, its own rules win** where they conflict with these (its `CLAUDE.md` may
   keep comments). Name the rule you dropped in the report.
 - **No comments in code.** Names and structure carry the meaning; the why goes in the commit message,

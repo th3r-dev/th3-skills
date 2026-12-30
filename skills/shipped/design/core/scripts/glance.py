@@ -19,13 +19,15 @@ Run:
   uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,820,1440] [--wait 1500] [--waive id,id]
   uv run --script glance.py --selftest
 <dir> may sit in the working folder or the system temp folder; for a scratchpad, run from it with the
-page as an absolute path, so a bench never writes into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
-or has a finding not listed in --waive (ids, comma separated).
+page as an absolute path, so a bench never writes into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png.
+glance.toon says when it was taken, so verify_design.py sees a second run even when the numbers are the same. Exit 1 when
+a view goes over budget or has a finding not listed in --waive (ids, comma separated).
 """
 import argparse
 import os
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 BUDGET = {"explainers": 0, "fold_words": 40, "longest_label": 3}
@@ -208,7 +210,6 @@ def focus_findings(page, limit=12):
             break
         if not state["ring"] and all(f["where"] != state["where"] for f in found):
             found.append({"id": "focus", "where": state["where"], "note": "no outline or ring on keyboard focus"})
-    page.mouse.click(1, 1)
     return found
 
 
@@ -228,13 +229,13 @@ REDACT = """() => {
 
 
 def toon_value(v):
-    s = str(v)
-    return '"' + s.replace('"', "'") + '"' if any(c in s for c in ',:"\n') or s != s.strip() else s
+    s = " ".join(str(v).split())
+    return '"' + s.replace('"', "'") + '"' if any(c in s for c in ',:"') else s
 
 
 def to_toon(rows, budget):
     keys = ["view", "width", "words", "fold_words", "explainers", "longest_label", "findings", "over"]
-    out = ["budget:"] + [f"  {k}: {v}" for k, v in budget.items()]
+    out = [f"taken: {datetime.now().isoformat()}", "budget:"] + [f"  {k}: {v}" for k, v in budget.items()]
     out.append(f"views[{len(rows)}]{{{','.join(keys)}}}:")
     out += ["  " + ",".join(toon_value(r[k]) for k in keys) for r in rows]
     samples = [(r["view"], r["width"], s) for r in rows for s in r["explainer_samples"]]
@@ -264,11 +265,11 @@ def measure(urls, widths, out, wait, waive=frozenset()):
                 page.wait_for_timeout(wait)
                 stats = page.evaluate(MEASURE)
                 found = page.evaluate(SLOP)
-                found += [f for f in focus_findings(page) if f not in found]
                 page.screenshot(path=str(out / f"{i}-{w}.png"), full_page=True)
                 page.evaluate(REDACT)
                 page.wait_for_timeout(100)
                 page.screenshot(path=str(out / f"{i}-{w}-blur.png"), full_page=True)
+                found += [f for f in focus_findings(page) if f not in found]
                 page.close()
                 row = {"view": url, "width": w, **stats, "found": found, "findings": len(found)}
                 row["over"] = "|".join(over(row, BUDGET, waive)) or "-"
@@ -290,6 +291,11 @@ def allowed_out(path):
 
 
 def selftest():
+    row = {"view": "/a", "width": 390, "words": 1, "fold_words": 1, "explainers": 1, "longest_label": 1, "findings": 1, "over": "-",
+           "explainer_samples": ["one\ntwo: three"], "found": [{"id": "stock-copy", "where": "p", "note": "welcome\nback: now"}]}
+    lines = to_toon([row], BUDGET).splitlines()
+    assert lines[0].startswith("taken: "), "two benches with the same numbers must still differ"
+    assert all(line.startswith(("  ", "taken: ", "budget:", "views[", "explainer_samples[", "findings[")) for line in lines), lines
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         wordy = d / "wordy.html"
@@ -316,6 +322,12 @@ def selftest():
         bad, good = measure([boxes.as_uri(), forms.as_uri()], [1440], d / "wide", 0)
         assert {"boxed-nav", "box-crowd", "instant-press", "empty-side", "nav-texture", "odd-corner"} <= {f["id"] for f in bad["found"]}, bad["found"]
         assert good["found"] == [], good["found"]
+        still, moved = d / "still.html", d / "moved.html"
+        panel = "<body{}><h1>Open panel</h1><button style='padding:14px'>Save</button>"
+        still.write_text(panel.format(""))
+        moved.write_text(panel.format(" onclick='this.textContent=0' onkeydown='this.textContent=0'"))
+        measure([still.as_uri(), moved.as_uri()], [820], d / "touch", 0)
+        assert (d / "touch" / "1-820.png").read_bytes() == (d / "touch" / "2-820.png").read_bytes(), "the picture was taken after a key or a click"
         rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri(), thai.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
         a, b, c, t = rows
         assert (t["words"], t["longest_label"], t["over"]) == (3, 2, "-"), t

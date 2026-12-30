@@ -10,6 +10,23 @@ The number says what an update does to you:
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
 
+## 6.2.0 (2026-12-31): plans tracks its work and checks design and architecture
+
+- **plans:** a request is sorted into an idea to prove, a large build or a change to a shipped feature. Tasks and test results stay in the project, under `work/plans/<slug>/`, kept by `track.py`. A ticket is optional: `plans` asks once and the default is no. #176
+- **plans, design:** work with new or reworked screens closes only after its design check: approved colours and parts, every screen benched at three widths, nothing out of date. `design` now covers the whole product, from the system and user flow to the report. A working PoC with screens leads to a product plan of its own. #177
+- **software-engineer:** a new `system-design` sub-skill writes `ARCHITECTURE.md` with the choices you make, before product code. For a product built from a PoC, or work that grows the system, the tracker won't start building until it passes, and PoC code reused in the product has to be listed. A sources list helps pick light, maintained packages. #178
+- **plans:** a plan's questions can be answered on a local page. You step through them, see a countdown, and the answers go back to the agent. Settings go in `review.toon`. #179
+- **security-team:** the ARTEX facts are corrected, the harness no longer sends the `allow` rule that stopped ARTEX recording other assets, and every example keeps the panel on this machine. #173
+- **artex (in progress):** new and run only when you call it, for ARTEX on your own systems. Anything but this machine and the lab needs a scope file. #173
+- **global-rules:** a `.claude` settings template turns off AI attribution in commits and PRs. #171
+- **software-engineer:** the no-comments hook skips its whole-repo check after commands that only read. #172
+
+**Before you update**
+
+- `plans` now puts the spec, tasks and reports under `work/plans/<slug>/`, not the project root.
+- A test evidence check (`qa/verify.md`) from an earlier version reads as out of date once. Run the check again.
+- The new design and architecture checks can stop a build. `--no-design "<why>"` and `--no-architecture "<why>"` skip one, and the report says so.
+
 ## 6.1.0 (2026-12-29): exact words and output language in reports
 
 - **global-rules report-style:** reports now name the exact thing (`1.4.2` is a version, `c3e2c87` is a commit, `web-api:1.4.2` is an image) and never use a word that then needs "X here means Y". One language per message, English by default; open-weight models that slip into Chinese get translated back. The supported output languages are English, Thai and Chinese, with `tubsub`'s `--lang` guard. Loaded at session start through `session.md`.

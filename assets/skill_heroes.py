@@ -35,11 +35,11 @@ SKILLS = {
          ("Default", "plans runs the build pipeline"), ("Hand off", "the right skill takes it")],
         ["the right skill, picked for you,", "plans by default to build"]),
     "plans": (
-        ["One idea in,", "a tested PR out."],
-        ["Routes agent-kit, design and", "software-engineer through a spec."],
-        [("Team", "agent-kit sets up routing and board"), ("Clean", "design plus a councilled SRS"),
-         ("Build", "qa and devops, cheap and self-checked"), ("Ship", "ticket, report, PR into dev")],
-        ["a tested PR, built to a spec", "a council pressure-tested"]),
+        ["One request in,", "a tested result out."],
+        ["Tasks and report stay in your", "project. A ticket only if you ask."],
+        [("Spec", "new idea, large request or change"), ("Split", "subtasks, the riskiest one first"),
+         ("Build", "flow first, tests designed by qa"), ("Prove", "evidence checked, then the report")],
+        ["a tested result and a report", "anyone can read"]),
     "design": (
         ["Design from references,", "scored by a critic."],
         ["Four sub-skills: core, flow,", "banner-design, ref-library."],
@@ -91,8 +91,8 @@ SKILLS = {
         ["a change record with", "its SEV level and timeline"]),
     "software-engineer": (
         ["Build, test, ship", "and run it."],
-        ["Seven groups, one rule set:", "no comments, proof before done."],
-        [("devops", "infra change, report, rollback"), ("qa", "evidence that holds up in review"),
+        ["Eight groups, one rule set:", "no comments, proof before done."],
+        [("system-design", "architecture before code"), ("devops", "infra change, report, rollback"), ("qa", "evidence that holds up in review"),
          ("containers", "tools, small image, security audit"), ("vuln", "does this CVE reach you?"),
          ("release-docs", "one PDF for PM, BA and QA"), ("i18n", "English and Thai from day one")],
         ["a change, a test run, an image,", "a release: each one proven"]),
