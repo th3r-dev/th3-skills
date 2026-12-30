@@ -31,7 +31,7 @@ from pathlib import Path, PurePosixPath
 
 DOC = "ARCHITECTURE.md"
 REQUIREMENT = re.compile(r"\b(?:N?FR|CR|KEEP)-\d+\b")
-SPEC_ROW = re.compile(r"^\s*[-*|]\s*\**((?:N?FR|CR|KEEP)-\d+)\**\s*[:|]", re.M)
+SPEC_ROW = re.compile(r"^[ \t]*(?:(?:[-*|]|\d+[.)])[ \t]*)?\**((?:N?FR|CR|KEEP)-\d+)\**[ \t]*[:|]", re.M)
 SECTIONS = ("Setup", "Context", "Parts", "Data", "Interfaces", "Quality targets", "Deployment", "Decisions", "Code")
 SETUP = {"platform": "platform and hosting", "stack": "stack", "data store": "data store", "sign-in": "users and sign-in",
          "language": "UI languages", "repo": "repo and CI", "poc": "the PoC"}
@@ -314,8 +314,14 @@ Product code: {product}
 
 
 def selftest() -> int:
-    template = (Path(__file__).resolve().parent.parent / "templates" / DOC).read_text(encoding="utf-8")
+    templates = Path(__file__).resolve().parent.parent / "templates"
+    template = (templates / DOC).read_text(encoding="utf-8")
     assert all(f"\n## {name}\n" in template for name in (*SECTIONS, "Challenge")), "the template lost a section"
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "SRS.md").write_text("1. FR-1: a\nFR-2: b\n2) **NFR-3:** c\n* CR-4: d\n- FR-7 came up in review\n", encoding="utf-8")
+        change = (templates / "CHANGE.md").read_text(encoding="utf-8").replace("KEEP-n", "KEEP-9")
+        (Path(tmp) / "CHANGE.md").write_text(change, encoding="utf-8")
+        assert {"FR-1", "FR-2", "NFR-3", "CR-4", "KEEP-9"} <= specified(Path(tmp)) and "FR-7" not in specified(Path(tmp))
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp).resolve()
         root, poc = base / "shop", base / "shop-poc"
