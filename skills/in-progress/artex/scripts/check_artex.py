@@ -6,11 +6,10 @@
 
     uv run --no-build --locked --script skills/in-progress/artex/scripts/check_artex.py selfcheck [--verbose]
 
-Checks, each driven by the tables below:
+Checks:
   - SKILL.md frontmatter: name, description, and disable-model-invocation: true (user-invoked only)
+  - every page in PAGES exists with its minimum tables, its headings and the facts that go stale
   - every local markdown link in every .md resolves
-  - each reference has its required sections and minimum tables
-  - the facts that are easy to get stale (defaults, endpoint names) are still present
   - no invisible Unicode characters anywhere in the tree
 """
 from __future__ import annotations
@@ -22,156 +21,108 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "artex"
-SECTIONS = {
-    "SKILL.md": ["When it runs", "Safety gate", "Pick the job", "The task prompt formula",
-                 "Before creating a task", "Check"],
-    "references/install.md": ["Quick start", "Ports", "Environment variables", "Health, logs, backup",
-                              "Troubleshooting"],
-    "references/prompting.md": ["Goal = proof condition", "Task field cheat sheet",
-                                "Per-class goal templates", "Finding wording", "Stop conditions"],
-    "references/guardrails.md": ["Intercept rules", "Asset interception", "Target gate", "Turbo",
-                                 "Budgets", "Approvals audit"],
-    "references/ui-map.md": ["Sidebar", "Task detail tabs", "Which page answers what"],
-    "references/api.md": ["Auth", "Create a task", "Findings", "Health, traffic, logs"],
-    "references/findings.md": ["Severity", "Triage status", "Report state", "Verification and POE",
-                               "Evidence quotes", "Retests"],
-    "references/red-team.md": ["Rules of engagement", "Kill chain and ATT&CK", "Wording templates",
-                               "Mapped to ARTEX fields"],
-    "references/blue-team.md": ["Detection engineering", "IOC, IOA and TTP", "Triage",
-                                "Incident response lifecycle", "ARTEX controls and detections"],
-    "references/bench.md": ["Local labs", "Remote target gate", "Run the bench",
-                            "Task settings for a bench", "Reading the result"],
+SKILL = "SKILL.md"
+PAGES = {
+    SKILL: (1, ["When it runs", "Safety gate", "Pick the job", "The task prompt formula",
+                "Before creating a task", "Check"], []),
+    "references/install.md": (1, ["Quick start", "Ports", "Environment variables", "Health, logs, backup",
+                                  "Troubleshooting"],
+                              ["docker-compose.desktop.yml", "build-only", "`off`", "ARTEX_UNTRUSTED_BOUNDARY"]),
+    "references/prompting.md": (2, ["Goal = proof condition", "Task field cheat sheet",
+                                    "Per-class goal templates", "Finding wording", "Stop conditions"],
+                                ["prove_goal", "goal_met"]),
+    "references/guardrails.md": (2, ["Intercept rules", "Asset interception", "Target gate", "Turbo",
+                                     "Budgets", "Approvals audit"],
+                                 ["turbo: false", "decided_by", "argv", "target_gate",
+                                  "match_target", "match_type"]),
+    "references/ui-map.md": (2, ["Sidebar", "Task detail tabs", "Which page answers what"], []),
+    "references/api.md": (1, ["Auth", "Create a task", "Findings", "Health, traffic, logs"],
+                          ["/api/auth/login", "/api/tasks", "/api/intercept/history", "Bearer"]),
+    "references/findings.md": (2, ["Severity", "Triage status", "Report state", "Verification and POE",
+                                   "Evidence quotes", "Retests"],
+                               ["poe_level", "evidence_quotes", "verification_status", "reproduced"]),
+    "references/red-team.md": (2, ["Rules of engagement", "Kill chain and ATT&CK", "Wording templates",
+                                   "Mapped to ARTEX fields"], ["ATT&CK", "CVSS"]),
+    "references/blue-team.md": (1, ["Detection engineering", "IOC, IOA and TTP", "Triage",
+                                    "Incident response lifecycle", "ARTEX controls and detections"],
+                                ["Sigma", "YARA", "NIST SP 800-61"]),
+    "references/bench.md": (2, ["Local labs", "Remote target gate", "Run the bench",
+                                "Task settings for a bench", "Reading the result"],
+                            ["scope-file", "authorization", "owner"]),
 }
-TABLES = {
-    "SKILL.md": 1,
-    "references/install.md": 1,
-    "references/prompting.md": 2,
-    "references/guardrails.md": 2,
-    "references/ui-map.md": 2,
-    "references/api.md": 1,
-    "references/findings.md": 2,
-    "references/red-team.md": 2,
-    "references/blue-team.md": 1,
-    "references/bench.md": 2,
-}
-FACTS = {
-    "references/install.md": ["docker-compose.desktop.yml", "build-only", "`off`",
-                              "ARTEX_UNTRUSTED_BOUNDARY"],
-    "references/guardrails.md": ["turbo: false", "decided_by", "argv", "target_gate"],
-    "references/findings.md": ["poe_level", "evidence_quotes", "verification_status", "reproduced"],
-    "references/prompting.md": ["prove_goal", "goal_met"],
-    "references/api.md": ["/api/auth/login", "/api/tasks", "/api/intercept/history", "Bearer"],
-    "references/bench.md": ["scope-file", "authorization", "owner"],
-    "references/red-team.md": ["ATT&CK", "CVSS"],
-    "references/blue-team.md": ["Sigma", "YARA", "NIST SP 800-61"],
-}
-INVISIBLE = {chr(c) for c in (0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x00AD,
-                              *range(0x202A, 0x202F), *range(0x2066, 0x206A))}
+FIXED_FIELDS = {"name": NAME, "disable-model-invocation": "true"}
+LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+INVISIBLE = re.compile(r"[\u00AD\u200B-\u200D\u2060\u202A-\u202E\u2066-\u2069\uFEFF]")
 TEXT_EXTS = {".md", ".py", ".json", ".yml", ".yaml", ".svg", ".html", ".txt"}
 
 
-def frontmatter(text):
-    m = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
-    if not m:
-        return {}
-    pairs = (line.split(":", 1) for line in m.group(1).splitlines()
-             if ":" in line and not line.startswith(" "))
-    return {k: v for k, v in pairs}
+def page_problems(rel: str, text: str):
+    tables, headings, facts = PAGES[rel]
+    lower = text.lower()
+    yield from (f"{rel}: missing '{h}'" for h in headings if h.lower() not in lower)
+    yield from (f"{rel}: missing fact {f!r}" for f in facts if f not in text)
+    rows = sum(line.startswith("|") and line.endswith("|") and line.count("|") >= 3
+               for line in map(str.strip, text.splitlines()))
+    if rows < tables * 3:
+        yield f"{rel}: expected at least {tables} table(s), found ~{rows // 3}"
 
 
-def is_table_row(line):
-    s = line.strip()
-    return s.startswith("|") and s.endswith("|") and s.count("|") >= 3
+def frontmatter_problems(text: str):
+    head = re.match(r"---\n(.*?)\n---", text, re.DOTALL)
+    pairs = re.findall(r"^([\w-]+):(.*)$", head.group(1), re.MULTILINE) if head else []
+    fields = {key: value.strip() for key, value in pairs}
+    for key, wanted in FIXED_FIELDS.items():
+        if fields.get(key) != wanted:
+            yield f"{SKILL}: {key} should be {wanted}, is {fields.get(key)!r}"
+    if not fields.get("description"):
+        yield f"{SKILL}: missing description"
 
 
-def check_frontmatter(root):
-    fm = {k.strip(): v.strip()
-          for k, v in frontmatter((root / "SKILL.md").read_text(encoding="utf-8")).items()}
-    errs = []
-    if fm.get("name") != NAME:
-        errs.append(f"SKILL.md: name should be {NAME}, is {fm.get('name')!r}")
-    if not fm.get("description"):
-        errs.append("SKILL.md: missing description")
-    if fm.get("disable-model-invocation") != "true":
-        errs.append("SKILL.md: needs disable-model-invocation: true (runs only when the user calls it)")
-    return errs
+def file_problems(root: Path, path: Path):
+    rel = path.relative_to(root)
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix == ".md":
+        for link in LINK.findall(text):
+            if not link.startswith(("http", "#", "mailto:")) and not (path.parent / link.split("#")[0]).exists():
+                yield f"{rel}: broken link -> {link}"
+    for number, line in enumerate(text.splitlines(), 1):
+        hidden = INVISIBLE.search(line)
+        if hidden:
+            yield f"{rel}:{number}: invisible character U+{ord(hidden.group()):04X}"
 
 
-def check_links(root):
-    errs = []
-    for md in root.rglob("*.md"):
-        for link in re.findall(r"\[[^\]]*\]\(([^)\s]+)\)", md.read_text(encoding="utf-8")):
-            if link.startswith(("http", "#", "mailto:")):
-                continue
-            if not (md.parent / link.split("#")[0]).exists():
-                errs.append(f"{md.relative_to(root)}: broken link -> {link}")
-    return errs
+def problems(root: Path):
+    for rel in PAGES:
+        page = root / rel
+        if page.is_file():
+            yield from page_problems(rel, page.read_text(encoding="utf-8"))
+        else:
+            yield f"missing: {rel}"
+    if (root / SKILL).is_file():
+        yield from frontmatter_problems((root / SKILL).read_text(encoding="utf-8"))
+    for path in sorted(root.rglob("*")):
+        if path.suffix in TEXT_EXTS and path.is_file():
+            yield from file_problems(root, path)
 
 
-def check_sections(root):
-    errs = []
-    for rel, needed in SECTIONS.items():
-        p = root / rel
-        if not p.is_file():
-            errs.append(f"missing: {rel}")
-            continue
-        text = p.read_text(encoding="utf-8").lower()
-        errs += [f"{rel}: missing '{s}'" for s in needed if s.lower() not in text]
-    for rel, n in TABLES.items():
-        p = root / rel
-        rows = sum(is_table_row(line) for line in p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
-        if rows < n * 3:
-            errs.append(f"{rel}: expected at least {n} table(s), found ~{rows // 3}")
-    return errs
+def selfcheck(root: Path = ROOT, verbose: bool = False) -> int:
+    found = list(problems(root))
+    if verbose:
+        for rel in PAGES:
+            print(f"  {'BAD' if any(rel in p for p in found) else 'OK '} {rel}")
+    if not found:
+        print(f"OK: {NAME} skill tree structure is valid")
+        return 0
+    print("\n".join([f"FAIL: {len(found)} error(s)", *(f"  x {p}" for p in found)]))
+    return 1
 
 
-def check_facts(root):
-    errs = []
-    for rel, facts in FACTS.items():
-        p = root / rel
-        text = p.read_text(encoding="utf-8") if p.is_file() else ""
-        errs += [f"{rel}: missing fact {fact!r}" for fact in facts if fact not in text]
-    return errs
-
-
-def check_invisible(root):
-    errs = []
-    for p in root.rglob("*"):
-        if p.suffix not in TEXT_EXTS or not p.is_file():
-            continue
-        for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
-            ch = next((c for c in line if c in INVISIBLE), None)
-            if ch:
-                errs.append(f"{p.relative_to(root)}:{n}: invisible character U+{ord(ch):04X}")
-    return errs
-
-
-CHECKS = (check_frontmatter, check_links, check_sections, check_facts, check_invisible)
-
-
-def selfcheck(root=ROOT, verbose=False):
-    errors = []
-    for check in CHECKS:
-        found = check(root)
-        if verbose:
-            print(f"  {'OK ' if not found else 'BAD'} {check.__name__}")
-        errors += found
-    if errors:
-        print(f"FAIL: {len(errors)} error(s)")
-        for e in errors:
-            print(f"  x {e}")
-        return 1
-    print(f"OK: {NAME} skill tree structure is valid")
-    return 0
+def main() -> int:
+    parser = argparse.ArgumentParser(description=f"{NAME} skill structure checks")
+    parser.add_argument("command", choices=["selfcheck"])
+    parser.add_argument("--verbose", "-v", action="store_true")
+    return selfcheck(verbose=parser.parse_args().verbose)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="artex skill structure checks")
-    sub = parser.add_subparsers(dest="cmd")
-    sc = sub.add_parser("selfcheck", help="Validate skill tree structure")
-    sc.add_argument("--verbose", "-v", action="store_true")
-    args = parser.parse_args()
-    if args.cmd != "selfcheck":
-        parser.print_help()
-        sys.exit(1)
-    sys.exit(selfcheck(verbose=args.verbose))
+    sys.exit(main())
