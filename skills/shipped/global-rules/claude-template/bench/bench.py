@@ -76,7 +76,7 @@ def hook_cases():
         ("PostToolUse no_comments (Write)", ["uv", "run", "--no-project", "python",
          str(plugin / "skills/shipped/software-engineer/scripts/no_comments.py"), "--hook"],
          {"hook_event_name": "PostToolUse", "tool_name": "Write", "cwd": str(plugin),
-          "tool_input": {"file_path": "/tmp/bench_x.py", "content": "x = 1\n"}}),
+          "tool_input": {"file_path": "bench_x.py", "content": "x = 1\n"}}),
         ("PostToolUse no_comments (Bash)", ["uv", "run", "--no-project", "python",
          str(plugin / "skills/shipped/software-engineer/scripts/no_comments.py"), "--hook"],
          {"hook_event_name": "PostToolUse", "tool_name": "Bash", "cwd": str(plugin),
