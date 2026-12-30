@@ -128,8 +128,9 @@ def replace_text(path: Path, text: str) -> None:
 
 def save(folder: Path, plan: dict) -> None:
     plan["updated"] = now()
+    page = report(folder, plan)
     replace_text(folder / "track.json", json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
-    replace_text(folder / "REPORT.md", report(folder, plan))
+    replace_text(folder / "REPORT.md", page)
 
 
 def log(plan: dict, text: str) -> None:
@@ -783,6 +784,12 @@ def selftest() -> int:
         expect(1, "tests are NOT CHECKED", "close", "shop")
         (tests / "verify.md").write_text("# Evidence check: FAIL\n", encoding="utf-8")
         expect(1, "tests are FAIL", "close", "shop")
+        state, rows = (folder / "track.json").read_bytes(), (tests / "results.csv").read_bytes()
+        (tests / "results.csv").write_bytes(b"\xff")
+        with contextlib.suppress(UnicodeDecodeError):
+            call("add", "shop", "Again", "--check", "x")
+        assert (folder / "track.json").read_bytes() == state, "a task was saved although the report failed"
+        (tests / "results.csv").write_bytes(rows)
         expect(0, "3 of 3", "render", "shop")
         assert "1 of 2 passed." in page() and "Page is blank" in page() and "[a b.png](<qa/shots/a b.png>)" in page()
         (tests / "verify.md").write_text("# Evidence check: PASS\n", encoding="utf-8")
