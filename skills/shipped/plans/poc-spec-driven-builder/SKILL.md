@@ -36,7 +36,7 @@ each with a recommendation; and, for any other build with screens and no approve
 ([design system first](../../design/core/references/design-system.md); a small tool takes its
 [short way](../../design/core/references/design-system.md#a-small-tool-takes-the-short-way)). The same builds get one
 more message before their first build task: the main architecture choices (Step 2.4), with the design direction after
-them. No answer possible (a run told not to wait): take the recommendation, record it as `assumed`, and say so at the
+them. Approving the setup questions doesn't approve the architecture. No answer possible (a run told not to wait): take the recommendation, record it as `assumed`, and say so at the
 top of the report.
 
 Only break this rule if the user's message contains an explicit, irreversible constraint that's actually contradictory (e.g., they named two mutually exclusive databases) — then state the conflict plainly and pick one anyway, noting it's an assumption to revisit, rather than stopping.

@@ -111,9 +111,12 @@ the answers back to this session, so the person answers beside the pictures with
    end your turn or go on with work that doesn't depend on the answers:
    `uv run --script <plans>/scripts/review.py work/plans/<slug>/report/design.html`
    It prints the address first: pass it on if no page opened.
-3. Read its output when it exits (also saved beside the page as `.answers.toon`). `approved`: every question is answered,
-   so record `Decided by: user` and `Approved: user <date>`. `changes`: make them, then ask again. Exit 3 is no answer:
-   never fill it in.
+3. Read its output when it exits (also saved beside the page as `.answers.toon`; the next round deletes that file as it
+   starts). `approved`: every question is answered, so record what was asked: `Decided by: user` on a setup row,
+   `approved: user <date> <pick>` in `system.toon` for a design direction, and `Approved: user <date>` in
+   `ARCHITECTURE.md` only when the page showed the architecture's own choices. Approving the setup questions is not
+   architecture approval. `changes`: make them, then ask again. Exit 3 is no answer: never fill it in. Exit 2 naming a
+   CSP `<meta>`, a `<base href>` or a `<template>`: take it out of the page, the answer fields can't work with it.
 
 **Countdown and closing.** The page counts down 120 minutes and closes its tab once the answers are sent. At zero nothing
 is approved or filled in, and a tab with nothing entered closes too. To change this, write `work/plans/review.toon` for

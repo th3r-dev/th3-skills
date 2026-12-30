@@ -39,7 +39,8 @@ names the part it goes into, its tests come with it, and the reason is written.
    the spec, asked what breaks. Answer each objection under Challenge. No second reader possible: write
    `Challenged by: nobody, <why>`.
 5. **Show the main choices** before the first build task, the same way: what you took, instead of what, and why.
-   Record `Approved: user <date>, <what they picked>`, or `assumed, <why>` when nobody can answer.
+   Record `Approved: user <date>, <what they picked>`, or `assumed, <why>` when nobody can answer. Their approval of the
+   setup questions (step 2) is not this one.
 6. **Design the screens**, when there are any: design system and user flow
    ([design core](../../design/core/SKILL.md#build-from-a-short-prompt),
    [product design](../../design/core/references/product-design.md)). New screens or sections need their
