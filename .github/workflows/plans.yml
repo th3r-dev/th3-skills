@@ -35,6 +35,7 @@ jobs:
         run: |
           uv run --no-build --locked --script scripts/track.py --selftest
           uv run --no-build --locked --script scripts/check_architecture.py --selftest
+          uv run --no-build --locked --script scripts/review.py --selftest
       - name: Setup scripts parse
         run: |
           bash -n poc-spec-driven-builder/scripts/check_prereqs.sh

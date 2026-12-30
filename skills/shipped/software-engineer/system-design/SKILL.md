@@ -28,7 +28,7 @@ names the part it goes into, its tests come with it, and the reason is written.
 
 1. **Read what the PoC proved:** its report, spec, test results and measurements. Put the product's requirements in
    the plan's spec, with what the PoC left out on purpose: errors, empty lists, sign-in, real amounts of data.
-2. **Ask the setup questions** in one message, each with a
+2. **Ask the setup questions** in one message or [on a page](../../plans/SKILL.md#asking-on-a-page), each with a
    recommended answer. Skip what the user already said. Then stop and wait. Only in a run told not to wait, take the
    recommendation and mark the row `assumed`.
 3. **Write `ARCHITECTURE.md`** in the plan folder from
