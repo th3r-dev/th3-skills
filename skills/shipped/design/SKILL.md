@@ -50,4 +50,6 @@ They chain: `core` sets the rules and the review table; `ref-library` feeds its 
 - **A check the author didn't run decides when it's done:** core's `glance.py` page bench plus a
   fresh-context critic, flow's `flow_review.py`, banner-design's `bench.py`. Every built page or screen is benched, even a one-line request; a build handed over
   without its bench table is not done.
+- **Reports stay local.** A design report or presentation is an HTML page in the project that opens from disk. Nothing is uploaded
+  unless the user asks ([how](core/references/product-design.md#7-and-8-build-test-report)).
 - **No real client data** in any example, commit or public artifact; mock labels only.

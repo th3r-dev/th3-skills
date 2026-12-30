@@ -12,7 +12,7 @@ Screens come fifth here. Do the steps in order and leave the file each one names
 | 5. Look and parts | Which direction, and which ready-made parts carry it? | `design/system.toon` |
 | 6. Brand | What is it called, and how is it recognised? | `design/brand.md` |
 | 7. Build | The hardest screen first, shown to the user, then the rest | the app and its cover page |
-| 8. Test and report | Does it still do everything it did, and is it better? | `verify.md`, the plan's report |
+| 8. Test and report | Does it still do everything it did, and is it better? | `verify.md`, `report/index.html` |
 
 An approval the user already gave still holds: a new brand or a new library builds on the look they picked.
 
@@ -67,7 +67,7 @@ remembering, the voice, and what is not used. Say when a name hasn't been checke
 - **The cover page** answers three things without scrolling: what this is, what it looks like in use, how to get in. It shows the
   real parts with made-up data. No customer logos, numbers or promises that nobody can check.
 - **A tool only a team uses** may skip the cover. Write that in `brand.md` with the reason.
-- **To present it**, use the cover, before and after pictures and the flow. A banner or share picture comes from
+- **To present it**, build the [local report page](#7-and-8-build-test-report) from the cover, before and after pictures and the flow. A banner or share picture comes from
   [`banner-design`](../../banner-design/SKILL.md).
 
 ## 7 and 8. Build, test, report
@@ -80,4 +80,8 @@ changing the test. Then bench, score and run the check with `--product`:
 uv run --script scripts/verify_design.py <dir> --src <styles> --product [--rework]
 ```
 
-The report gives before and after, what the agent decided alone, who scored it, what got worse, and what nobody has tried yet.
+**The report is a local page**, `work/plans/<slug>/report/index.html`, in the product's own brand. It opens from disk with no
+connection: pictures and fonts sit beside it, and it links the plan's own files. Bench it like any other page and give the user
+the path. Don't upload it to a hosting or sharing service, a private one included, unless the user asks for that.
+
+It gives before and after, what the agent decided alone, who scored it, what got worse, and what nobody has tried yet.
