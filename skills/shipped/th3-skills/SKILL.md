@@ -55,7 +55,7 @@ uv run --no-project python scripts/onboard.py
 ## How to route
 
 1. **Name the job in one line.** What outcome does the user actually want?
-2. **Match the clearest row.** If two fit, pick the one that owns the *end* artifact (a tested build → `plans`, even if it also needs design).
+2. **Match the clearest row.** If two fit, pick the one that owns the *end* artifact (a tested build → `plans`, even if it also needs design). A poc that already works and now has to be a real product → `design` for its screens, inside a new `plans` plan opened with `--from`.
 3. **Default to `plans`** whenever something is getting built or proven and no single row is obviously it — `plans` writes the spec, splits it into tasks, builds, has `qa` check the evidence, and reports in the project. It opens a ticket and a PR only when the user wants them.
 4. **Open that skill's SKILL.md and follow it.** This front door only routes; the owning skill does the work.
 5. If nothing fits, say so and proceed without a skill — don't force one.

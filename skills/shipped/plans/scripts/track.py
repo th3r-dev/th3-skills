@@ -199,7 +199,8 @@ def design_warnings(folder: Path, plan: dict) -> list[str]:
     if plan.get("screens") not in DESIGNED:
         return []
     if plan["kind"] == "poc":
-        return ["**Throwaway screens.** They were not designed. Draw them again before this becomes a product."]
+        return ["**Throwaway screens.** They were not designed. Draw them again before this becomes a product.",
+                *([f"**Next:** {design_next(folder, plan).removeprefix('DESIGN NEXT: ')}."] if design_next(folder, plan) else [])]
     if plan.get("no_design"):
         return [f"**Design not checked:** {cell(plan['no_design'])}"]
     checked = folder / "design" / "verify.md"
@@ -274,6 +275,34 @@ def cell(text: object) -> str:
 
 def table(head: list[str], rows: list[list[object]]) -> list[str]:
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)]
+
+
+def grown(folder: Path) -> bool:
+    return any(load(p.parent).get("from") == folder.name for p in folder.parent.glob("*/track.json"))
+
+
+def design_picked(folder: Path) -> bool:
+    system = folder.parents[2] / "design" / "system.toon"
+    return system.is_file() and re.search(r"^approved: *\S", system.read_text(encoding="utf-8"), re.M) is not None
+
+
+def design_next(folder: Path, plan: dict) -> str:
+    slug = folder.name
+    if plan["kind"] == "poc":
+        if plan["closed"] and plan.get("screens") in DESIGNED and not grown(folder):
+            return (f"DESIGN NEXT: {slug} works, but nobody designed its screens. Before anything else is built on it, run "
+                    f"`init {slug}-product --title ... --kind large --from {slug} --screens new` and then the design skill")
+        return ""
+    if plan["closed"]:
+        return "" if plan.get("screens") in SCREENS else f"DESIGN NEVER CHECKED: say so with `screens {slug} none|same|new|rework --why ...`"
+    proven = plan["kind"] != "large" or (plan["tasks"] and plan["tasks"][0]["status"] == "done")
+    if needs_design(plan) and proven and not design_picked(folder):
+        return "DESIGN NEXT: no design/system.toon with an approved direction. Run the design skill before any task that draws a screen"
+    return ""
+
+
+def with_design(folder: Path, plan: dict, text: str) -> str:
+    return "\n".join(line for line in (text, design_next(folder, plan)) if line)
 
 
 def headline(folder: Path, plan: dict) -> str:
@@ -363,10 +392,13 @@ def cmd_init(folder: Path, args) -> str:
 
 def cmd_add(folder: Path, args) -> str:
     plan = load(folder)
+    if plan["kind"] == "poc" and plan["closed"] and plan.get("screens") in DESIGNED:
+        raise PlanError(f"{folder.name} is a closed poc and its screens were throwaway: don't grow it into the product. "
+                        f"Run `init {folder.name}-product --title ... --kind large --from {folder.name} --screens new`, then the design skill")
     for earlier in args.after:
         find(plan, earlier)
     task = {"id": len(plan["tasks"]) + 1, "title": args.task, "status": "todo", "check": args.check,
-            "after": args.after, "covers": args.covers, "by": "", "note": ""}
+            "after": args.after, "covers": [c for given in args.covers for c in given.split(",") if c], "by": "", "note": ""}
     plan["tasks"].append(task)
     plan["closed"] = ""
     save(folder, plan)
@@ -390,12 +422,13 @@ def cmd_move(folder: Path, args) -> str:
     if args.command == "reopen":
         plan["closed"] = ""
     save(folder, plan)
-    return f"T{task['id']} {STATUS_WORDS[target].lower()}"
+    return with_design(folder, plan, f"T{task['id']} {STATUS_WORDS[target].lower()}")
 
 
 def cmd_next(folder: Path, args) -> str:
-    tasks = ready(load(folder))
-    return "\n".join(f"T{t['id']} {t['title']} | done when: {t['check']}" for t in tasks) or "nothing can start now"
+    plan = load(folder)
+    tasks = "\n".join(f"T{t['id']} {t['title']} | done when: {t['check']}" for t in ready(plan)) or "nothing can start now"
+    return with_design(folder, plan, tasks)
 
 
 def cmd_note(folder: Path, args) -> str:
@@ -453,14 +486,14 @@ def cmd_close(folder: Path, args) -> str:
         log(plan, f"Closed without a design check: {args.no_design}")
     plan["closed"] = now()
     save(folder, plan)
-    return f"closed, report at {folder / 'REPORT.md'}"
+    return with_design(folder, plan, f"closed, report at {folder / 'REPORT.md'}")
 
 
 def list_plans(root: Path) -> str:
     rows = []
     for path in sorted(plans_dir(root).glob("*/track.json")):
         plan = load(path.parent)
-        rows.append(f"{path.parent.name}: {plan['title']} | {headline(path.parent, plan)}")
+        rows.append(with_design(path.parent, plan, f"{path.parent.name}: {plan['title']} | {headline(path.parent, plan)}"))
     return "\n".join(rows) or "no plans yet"
 
 
@@ -563,7 +596,7 @@ def selftest() -> int:
         expect(1, "already has a plan", "init", "shop", "--title", "again", "--kind", "poc", "--screens", "none")
         assert "# Shop \\| orders" in page() and "None, tracked here" in page() and "no tasks yet" in page()
         expect(1, "has no tasks", "close", "shop", "--no-tests", "x")
-        expect(0, "T1", "add", "shop", "Prove two buyers cannot take one item", "--check", "race test passes", "--covers", "FR-1")
+        expect(0, "T1", "add", "shop", "Prove two buyers cannot take one item", "--check", "race test passes", "--covers", "FR-1,")
         expect(0, "T2", "add", "shop", "Order page", "--check", "page lists orders")
         expect(0, "T3", "add", "shop", "Export", "--check", "file opens", "--after", "T2", "--covers", "FR-2")
         expect(1, "no task 9", "add", "shop", "Bad", "--check", "x", "--after", "9")
@@ -686,14 +719,27 @@ def selftest() -> int:
         del state["screens"], state["from"]
         (old / "track.json").write_text(json.dumps(state), encoding="utf-8")
         expect(1, "screens old none|same|new|rework", "close", "old", "--no-tests", "x")
+        (old / "track.json").write_text(json.dumps({**state, "closed": "2026-12-29 10:00"}), encoding="utf-8")
 
         idea = small("idea", "--kind", "poc", "--screens", "new")
         product = ("init", "product", "--title", "Product", "--kind", "large", "--from", "idea", "--screens")
         expect(1, "not a closed poc", *product, "new")
-        expect(0, "closed", "close", "idea", "--no-tests", "x")
+        expect(0, "DESIGN NEXT: idea works", "close", "idea", "--no-tests", "x")
+        expect(0, "init idea-product", "list")
+        expect(0, "DESIGN NEVER CHECKED", "list")
+        expect(1, "don't grow it into the product", "add", "idea", "Export", "--check", "a file")
         assert "> **Throwaway screens.**" in (idea / "REPORT.md").read_text(encoding="utf-8")
+        assert "> **Next:** idea works" in (idea / "REPORT.md").read_text(encoding="utf-8")
         expect(1, "were throwaway", *product, "rework")
         expect(0, "REPORT.md", *product, "new")
+        assert "idea works" not in call("list")[1]
+        expect(0, "T1", "add", "product", "Prove it", "--check", "it runs")
+        assert "DESIGN NEXT" not in call("next", "product")[1]
+        call("start", "product", "T1")
+        expect(0, "DESIGN NEXT: no design/system.toon", "finish", "product", "T1", "--proof", "ran")
+        (Path(tmp) / "design").mkdir()
+        (Path(tmp) / "design/system.toon").write_text("approved: user 2026-12-30, A\n", encoding="utf-8")
+        assert "DESIGN NEXT" not in call("next", "product")[1]
         assert "[idea](../idea/REPORT.md)" in (Path(tmp) / "work/plans/product/REPORT.md").read_text(encoding="utf-8")
         (Path(tmp) / "work/plans/fix/track.json").write_text("{", encoding="utf-8")
         expect(1, "not valid JSON", "next", "fix")

@@ -140,7 +140,7 @@ Add every task to the plan before building: `T add <slug> "<task>" --check "<how
 If ticket creation fails (auth expired, tracker down), don't let that block the work: `T note` it, run `scripts/ensure_branches.sh --local <slug>`, and carry on as if there were no ticket.
 
 ### Step 2.7 — Design the screens (`new` or `rework`)
-Read [`design core`](../../design/core/SKILL.md#build-from-a-short-prompt) and do its steps 0 to 5 before any screen code: inventory, facts, references, directions, the user's pick, the glance plan. In a rework, bench the old screens first with `glance.py --out P/design/before`, one address per state; screens behind a sign-in are served with sample data. After the build come its steps 6 to 8, with their results in `P/design/`. A `poc` skips this: its screens are throwaway, and the report says so.
+Read [`design core`](../../design/core/SKILL.md#build-from-a-short-prompt) and do its steps 0 to 5 before any screen code: inventory, facts, references, directions, the user's pick, the glance plan. In a rework, bench the old screens first with `glance.py --out P/design/before`, one address per state; screens behind a sign-in are served with sample data. After the build come its steps 6 to 8, with their results in `P/design/`. A `poc` skips this: its screens are throwaway, and the report says so. Once the poc works and the user keeps it, open the product plan with `--from <poc-slug>` and start here.
 
 ### Step 3 — Design the tests with qa (still before implementation)
 Read [`qa test-design`](../../software-engineer/qa/test-design/SKILL.md) and write the cases in `P/TEST_PLAN.md`, at least one per requirement, before writing implementation code. Prefer real executable tests over a prose plan when the stack is clear; the plan then names them.
@@ -193,6 +193,7 @@ Then tell the user, result first:
 - For `new` and `rework`: who picked the design and who scored it, with a before and after picture.
 - The assumptions, since these are the decisions they may want to overturn.
 - What isn't proven, and what a next step would need.
+- After a `poc` with screens that worked: that they aren't designed yet, and that the design step comes next (`T close` prints the command).
 - Where the report is and, without a ticket, which local branch holds the work.
 
 ### Step 6 — Ship it (only with a ticket)

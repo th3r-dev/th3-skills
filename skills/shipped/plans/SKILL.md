@@ -22,7 +22,8 @@ th3-skill that already owns that job, so nothing here re-implements what another
 
 ## Before anything else
 
-1. **Continue or start?** Run `T list`. When a plan already covers the request, read its `REPORT.md` and carry on from
+1. **Continue or start?** Run `T list`. A line that says `DESIGN NEXT` or `DESIGN NEVER CHECKED` comes before the request itself:
+   tell the user and do the design step first. When a plan already covers the request, read its `REPORT.md` and carry on from
    `T next <slug>`; don't start a second one. `T` is `uv run --script <plans>/scripts/track.py`.
 2. **Which kind?**
 
@@ -81,6 +82,10 @@ A test run that passes shows that a screen works, not that anyone designed it. S
 
 The report says at the top when the user didn't pick the design, when only its author scored it, or when `--no-design "<why>"`
 skipped the check. Say the same in the hand-over.
+
+**A poc that works is where design starts, not where the work ends.** As soon as its answer is yes and the user wants to keep it, or
+asks for one more thing on its screens, open the product plan and load the design skill without being asked. `T close` prints the
+command, and `T add` refuses to grow a closed poc that has screens. In a `large` plan the same moment is right after task 1.
 
 **From a poc to a product:** open a new plan with `T init <slug> --kind large --from <poc-slug> --screens new`. Carry over what the poc
 proved: its requirements, their tests, the core logic and what it learned. Its screens were made to answer a question, so design
