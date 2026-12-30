@@ -2,7 +2,8 @@
 
 # design
 
-Design toolkit, one skill with sub-skills.
+Design toolkit, one skill with sub-skills. It covers a whole product: decisions, user flow, look and ready-made parts, brand and
+cover page ([how](core/references/product-design.md)), and single screens, flows and banners.
 
 | Sub-skill | What it does |
 |---|---|

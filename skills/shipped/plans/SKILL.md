@@ -76,9 +76,11 @@ A test run that passes shows that a screen works, not that anyone designed it. S
 
 1. **Before the first edit of a rework:** bench the old screens into `design/before/`, and list what people do there today as `KEEP`
    rows. A rework changes the look, not what people can do.
-2. **Before any code:** references, directions, the user's pick, `design/system.toon`.
+2. **Before any code:** references, directions, the user's pick, `design/system.toon`. A product also needs `decisions.md`, `flow.md`
+   and `brand.md` beside it, in the order of [product design](../design/core/references/product-design.md).
 3. **After the build:** `glance.py`, then critics who saw only the pictures.
-4. `uv run --script <design>/core/scripts/verify_design.py work/plans/<slug>/design --src <styles> [--rework]`, from the project root.
+4. `uv run --script <design>/core/scripts/verify_design.py work/plans/<slug>/design --src <styles> [--rework] [--product]`, from the project root.
+   A plan opened with `--from <poc>` closes only on a `--product` check.
 
 The report says at the top when the user didn't pick the design, when only its author scored it, or when `--no-design "<why>"`
 skipped the check. Say the same in the hand-over.
@@ -89,7 +91,7 @@ command, and `T add` refuses to grow a closed poc that has screens. In a `large`
 
 **From a poc to a product:** open a new plan with `T init <slug> --kind large --from <poc-slug> --screens new`. Carry over what the poc
 proved: its requirements, their tests, the core logic and what it learned. Its screens were made to answer a question, so design
-them again; don't restyle them. Then add what the poc left out on purpose: errors, empty lists, sign-in, real amounts of data.
+them again from ready-made parts; don't restyle them. Then add what the poc left out on purpose: errors, empty lists, sign-in, real amounts of data.
 
 ## Tracking
 

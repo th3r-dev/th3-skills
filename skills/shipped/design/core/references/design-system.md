@@ -119,6 +119,7 @@ written outside the tokens. `--used <earlier system.toon>` also fails a list of 
 writes `kind: tool` and needs only hover, go and reduced. Give `sha256` when the capture is at
 `refs/<id>.png` and it is compared too.
 
+Take the parts from the product or a maintained library and map these tokens onto its variables ([how](product-design.md#5-look-and-parts)).
 Build the parts page first (every component, every state), look at it, then the screens. A new colour, corner or component
 later is a change to this file, shown to the user, not a one-off in a screen.
 

@@ -33,7 +33,8 @@ requirement, a planned case with no result), or the tests are not verified PASS.
 
 Screens: none (the work has no UI), same (a UI is used but looks as before), new, or rework (it looks different).
 new and rework also need design/verify.md, written by the design skill's verify_design.py, to say PASS. A poc is
-excused: its screens are throwaway, so a plan made --from it must draw them again.
+excused: its screens are throwaway, so a plan made --from it must draw them again, and closes only when
+verify_design.py ran with --product: decisions, flow and brand are written down too.
 One writer: only the main session runs the commands that change a plan; workers report back to it.
 """
 from __future__ import annotations
@@ -71,6 +72,7 @@ REQUIREMENT = re.compile(r"\b(?:N?FR|CR|KEEP)-\d+\b")
 SPEC_ROW = re.compile(r"^\s*[-*|]\s*\**((?:N?FR|CR|KEEP)-\d+)\**\s*[:|]", re.M)
 SCREENS = {"none": "None", "same": "Used, look unchanged", "new": "New", "rework": "Reworked"}
 DESIGNED = {"new", "rework"}
+AS_PRODUCT = "Checked as: a product"
 DESIGN_VERDICT = re.compile(r"^# Design check: (\w+)", re.M)
 DESIGN_FACTS = re.compile(r"^(Approved|Scored by): (.+)$", re.M)
 PICTURES = (".png", ".jpg", ".jpeg", ".webp")
@@ -192,6 +194,8 @@ def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
         return [f"the plan says it has no screens, but {pictures[0]} shows one: set same, new or rework"]
     if needs_design(plan) and not skip and (verdict := design_verdict(folder)) != "PASS":
         return [f"design is {verdict}: run the design skill and its verify_design.py, or give --no-design a reason"]
+    if needs_design(plan) and not skip and plan.get("from") and AS_PRODUCT not in (folder / "design" / "verify.md").read_text(encoding="utf-8"):
+        return ["this plan turns a poc into a product: run verify_design.py again with --product"]
     return []
 
 
@@ -740,6 +744,12 @@ def selftest() -> int:
         (Path(tmp) / "design").mkdir()
         (Path(tmp) / "design/system.toon").write_text("approved: user 2026-12-30, A\n", encoding="utf-8")
         assert "DESIGN NEXT" not in call("next", "product")[1]
+        checked = Path(tmp) / "work/plans/product/design/verify.md"
+        checked.parent.mkdir()
+        checked.write_text("# Design check: PASS\n\nApproved: user 2026-12-30, A\n", encoding="utf-8")
+        expect(1, "verify_design.py again with --product", "close", "product", "--no-tests", "x")
+        checked.write_text("# Design check: PASS\n\nChecked as: a product\n", encoding="utf-8")
+        expect(0, "closed", "close", "product", "--no-tests", "x")
         assert "[idea](../idea/REPORT.md)" in (Path(tmp) / "work/plans/product/REPORT.md").read_text(encoding="utf-8")
         (Path(tmp) / "work/plans/fix/track.json").write_text("{", encoding="utf-8")
         expect(1, "not valid JSON", "next", "fix")

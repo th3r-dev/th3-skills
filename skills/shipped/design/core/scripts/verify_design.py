@@ -5,7 +5,7 @@
 # ///
 """One verdict on a screen's design: the system, the page bench and the critic scores, checked together.
 
-  uv run --script verify_design.py <dir> --system design/system.toon --src <folder or file> [...] [--rework]
+  uv run --script verify_design.py <dir> --system design/system.toon --src <folder or file> [...] [--rework] [--product]
   uv run --script verify_design.py --selftest
 
 <dir> holds what the design steps leave behind:
@@ -14,6 +14,8 @@
   critics.csv         critic,by,dimension,score: by is fresh (a new session or agent that saw only the pictures),
                       self (whoever built it) or user; the median of each dimension counts
   before/glance.toon  the same bench on the old screens, taken before the first edit (--rework)
+
+--product is for a whole product: decisions.md, flow.md and brand.md must sit beside system.toon, each with real content.
 
 Dimensions: glance and fit (not generic) need 8, actions, composition, type, spacing and widths need 7, and motion
 needs 7 unless the system says kind: tool.
@@ -39,6 +41,8 @@ import system
 BARS = {"glance": 8, "fit": 8, "actions": 7, "composition": 7, "type": 7, "spacing": 7, "widths": 7, "motion": 7}
 BANDS = {"phone": (0, 600), "tablet": (600, 1000), "desktop": (1000, 10**6)}
 SCORERS = {"fresh": "a fresh critic", "self": "the author", "user": "the user"}
+PRODUCT = {"decisions.md": "what was chosen, instead of what, and why", "flow.md": "what people come to do, and each turn", "brand.md": "name, mark, voice and cover"}
+SHORTEST = 200
 COUNTS = ("words", "fold_words", "explainers", "longest_label")
 
 
@@ -112,6 +116,11 @@ def check_age(folder: Path, sources: list[Path]) -> list[str]:
     return problems
 
 
+def check_product(place: Path) -> list[str]:
+    return [f"{name} is missing or nearly empty: {holds}" for name, holds in PRODUCT.items()
+            if not (place / name).is_file() or len((place / name).read_text(encoding="utf-8").strip()) < SHORTEST]
+
+
 def compare(folder: Path) -> list[str]:
     lines = ["", "| Screens | Pictures | " + " | ".join(COUNTS) + " | findings |", "|---|---" + "|---" * (len(COUNTS) + 1) + "|"]
     for label, place in (("before", folder / "before"), ("after", folder)):
@@ -121,14 +130,16 @@ def compare(folder: Path) -> list[str]:
     return [*lines, "", "Each number is the highest of the pictures."]
 
 
-def verify(folder: Path, path: Path, sources: list[Path], rework: bool) -> tuple[bool, str]:
+def verify(folder: Path, path: Path, sources: list[Path], rework: bool, product: bool = False) -> tuple[bool, str]:
     meta = system.parse(path.read_text(encoding="utf-8"))[0]
     problems, medians, scorers = check_scores(folder, meta.get("kind") == "tool")
     problems = [*check_system(path, sources), *check_bench(folder), *problems, *check_age(folder, sources)]
     if rework and not read_bench(folder / "before" / "glance.toon")[1].get("views"):
         problems.append("no bench of the old screens: before/glance.toon")
+    if product:
+        problems += check_product(path.parent)
     scored = " and ".join(SCORERS[name] for name in SCORERS if name in scorers) or "nobody"
-    lines = [f"# Design check: {'FAIL' if problems else 'PASS'}", "", f"Approved: {meta.get('approved', 'nobody')}", "", f"Scored by: {scored}", ""]
+    lines = [f"# Design check: {'FAIL' if problems else 'PASS'}", "", f"Approved: {meta.get('approved', 'nobody')}", "", f"Scored by: {scored}", "", *(["Checked as: a product", ""] if product else [])]
     lines += [f"- {p}" for p in problems]
     if medians:
         lines += ["", "| Dimension | Score | Needs |", "|---|---|---|", *(f"| {name} | {medians[name]:g} | {bar} |" for name, bar in BARS.items() if name in medians)]
@@ -166,14 +177,20 @@ def selftest() -> int:
                 for age, path in enumerate((place / "critics.csv", place / "glance.toon", src)):
                     os.utime(path, (1000 - age, 1000 - age))
 
-            def says(text: str, ok: bool = False, rework: bool = True) -> None:
-                passed, page = verify(place, toon, [src], rework)
+            def says(text: str, ok: bool = False, rework: bool = True, product: bool = False) -> None:
+                passed, page = verify(place, toon, [src], rework, product)
                 assert passed is ok and text in page, (text, page)
 
             full = "".join(f"c1,self,{d},9\n" for d in BARS)
             put()
             says("# Design check: PASS", ok=True)
             says("| before | 3 | 30 | 20 | 0 | 2 | 1 |", ok=True)
+            says("- flow.md is missing", product=True)
+            for name in PRODUCT:
+                (root / name).write_text("word " * SHORTEST, encoding="utf-8")
+            says("Checked as: a product", ok=True, product=True)
+            (root / "brand.md").write_text("# Brand", encoding="utf-8")
+            says("- brand.md is missing or nearly empty", product=True)
             put(waivers="id,reason\nbox-crowd,\n")
             says("- box-crowd: fix it")
             put(bench=bench.replace("/a,390,30,20,0,2", "/a,390,90,70,0,2"))
@@ -217,6 +234,7 @@ def main() -> int:
     ap.add_argument("--system", default="design/system.toon")
     ap.add_argument("--src", nargs="+")
     ap.add_argument("--rework", action="store_true")
+    ap.add_argument("--product", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -225,7 +243,7 @@ def main() -> int:
         ap.error("give the folder and --src")
     try:
         folder, path, *sources = (system.inside_cwd(p) for p in (args.folder, args.system, *args.src))
-        passed, page = verify(folder, path, sources, args.rework)
+        passed, page = verify(folder, path, sources, args.rework, args.product)
     except (OSError, ValueError) as err:
         ap.error(str(err))
     (folder / "verify.md").write_text(page, encoding="utf-8")
