@@ -86,6 +86,44 @@ its checks.
 [`templates/`](templates/) (`agents/`, `commands/`, `team.json`, `mcp.json`) into the repo's `.claude/` and follow
 [`agent-kit team`](../agent-kit/team/SKILL.md). `CHANGE.md` stays here; the engine copies it into the plan's folder.
 
+## Asking on a page
+
+The questions above (ticket, setup, design direction, architecture choices) go on a page that opens in the browser and sends
+the answers back to this session, so the person answers beside the pictures with clicks.
+
+1. Mark each question in an HTML page, usually the design page in `work/plans/<slug>/report/`; for questions alone, write a
+   small one there:
+
+   ```html
+   <section data-ask="database" data-options="SQLite, one file|PostgreSQL">
+     <h3>Database</h3>
+     <p>Easy to back up, enough for one business.</p>
+   </section>
+   ```
+
+   The first option is your recommendation, and the page says so. Without `data-options` the person types the answer.
+   The page numbers the questions and adds Previous, Next and a jump to the ones left, so don't count or number them in
+   your own headings. Put each one where it shows without switching a tab or a view.
+2. Run it in the background and give that command a time limit no shorter than the page's countdown (Claude Code:
+   `timeout: 7200000`, 2 hours, its longest), or the agent's default limit can stop it before the person answers. Then
+   end your turn or go on with work that doesn't depend on the answers:
+   `uv run --script <plans>/scripts/review.py work/plans/<slug>/report/design.html`
+   It prints the address first: pass it on if no page opened.
+3. Read its output when it exits (also saved beside the page as `.answers.toon`). `approved`: every question is answered,
+   so record `Decided by: user` and `Approved: user <date>`. `changes`: make them, then ask again. Exit 3 is no answer:
+   never fill it in.
+
+**Countdown and closing.** The page counts down 120 minutes and closes its tab once the answers are sent. At zero nothing
+is approved or filled in, and a tab with nothing entered closes too. To change this, write `work/plans/review.toon` for
+every plan, or `work/plans/<slug>/review.toon` for one (in Claude Code keep `minutes` at 120 or less):
+
+```
+minutes: 60
+close: false
+```
+
+Can't keep a command running, or no browser on this machine: ask in chat, in one numbered message.
+
 ## Screens are designed, not only built
 
 A test run that passes shows that a screen works, not that anyone designed it. So a plan with `new` or `rework` screens leaves the
@@ -170,4 +208,5 @@ Background and the skills this pipeline is built on: [`references/best-practices
 
 ## Check
 
-`uv run --script scripts/track.py --selftest` and `uv run --script scripts/check_architecture.py --selftest`
+`uv run --script scripts/track.py --selftest`, `uv run --script scripts/check_architecture.py --selftest` and
+`uv run --script scripts/review.py --selftest`

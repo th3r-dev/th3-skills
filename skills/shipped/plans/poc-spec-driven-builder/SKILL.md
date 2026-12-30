@@ -30,7 +30,7 @@ Default behavior for this skill is autonomous execution. When something is unspe
 2. Write it into the spec's **Assumptions** section with a one-line rationale.
 3. Keep going.
 
-Some questions come before this rule starts, in one message: whether the user wants a ticket (Step 0.5); for a product
+Some questions come before this rule starts, in one message or [on a page](../SKILL.md#asking-on-a-page): whether the user wants a ticket (Step 0.5); for a product
 made from a PoC or a system that grows, the [setup questions](../../software-engineer/system-design/SKILL.md#setup-questions),
 each with a recommendation; and, for any other build with screens and no approved design system, the design direction
 ([design system first](../../design/core/references/design-system.md); a small tool takes its
