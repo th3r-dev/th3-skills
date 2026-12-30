@@ -1,0 +1,22 @@
+✔ checksum matches the published CRC-16/CCITT-FALSE check value (0.535875ms)
+✔ TS_003 payment patterns (1.405583ms)
+✔ a checksum with its leading zeros dropped still counts (1.24825ms)
+✔ TS_004 broken codes are refused with a reason (0.144875ms)
+✔ TS_016 one more pattern is a data change (0.125166ms)
+✔ money stays whole satang (0.097833ms)
+✔ amount, date and sender from slip text (5.0435ms)
+✔ amount above its label, and a label written with a split sara am (0.129834ms)
+✔ only two labelled readings that match are sure (0.146625ms)
+✔ one picture alone (1.245ms)
+✔ the same slip twice names the first; two slips of the same amount are two bills (0.142959ms)
+✔ a slip already saved, and the same monthly bill on another date (0.120791ms)
+✔ a bill and its slip pair only when the amount fits one of each (0.605375ms)
+✔ a pair becomes one bill: payee from the bill, bank, reference and date from the slip (0.126917ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.461042

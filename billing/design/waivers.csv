@@ -1,0 +1,4 @@
+id,reason
+fold_words,"The words over the budget are the bills themselves: names, banks and dates. With no bills the phone page has 28 words in all."
+longest_label,"A bill row is one button, so its name, amount and bank are counted as its label."
+empty-side,"Only the empty list on a wide screen: there is nothing to put there yet, and the add card holds the right side."

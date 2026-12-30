@@ -1,0 +1,39 @@
+$ track.py close scan-billing
+not done
+  - tests are OUT OF DATE: run the qa evidence check, or give --no-tests a reason
+  - design is FAIL: run the design skill and its verify_design.py, or give --no-design a reason
+exit 1
+
+$ verify_design.py
+# Design check: FAIL
+
+Approved: assumed
+
+Scored by: nobody
+
+- system: no-ref bg cites assumed
+- system: no-ref card cites assumed
+- system: no-ref ink cites assumed
+- system: no-ref soft cites assumed
+- system: no-ref line cites assumed
+- system: no-ref act cites assumed
+- system: no-ref on cites assumed
+- system: no-ref warn cites assumed
+- system: no-ref no components listed
+- system: no-motion no row for hover
+- system: no-motion no row for go
+- system: no-motion no row for reduced
+- system: raw-colour index.html:10 #14513f
+- no glance.toon: run glance.py --out on this folder
+- no score for glance
+- no score for fit
+- no score for actions
+- no score for composition
+- no score for type
+- no score for spacing
+- no score for widths
+
+| Screens | Pictures | words | fold_words | explainers | longest_label | findings |
+|---|---|---|---|---|---|---|
+
+Each number is the highest of the pictures.

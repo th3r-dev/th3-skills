@@ -1,0 +1,66 @@
+{
+  "title": "Billing app screens, designed",
+  "kind": "change",
+  "goal": "The same app with a look the user picked, and nothing people could do is lost",
+  "ticket": "",
+  "screens": "rework",
+  "from": "",
+  "created": "2026-12-30 19:25",
+  "updated": "2026-12-30 20:07",
+  "closed": "2026-12-30 20:07",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Rebuild the screens in the picked look",
+      "status": "done",
+      "check": "every old test passes on the new screens",
+      "after": [],
+      "covers": [
+        "CR-1",
+        "CR-2",
+        "CR-3",
+        "CR-4",
+        "CR-5",
+        "CR-6",
+        "CR-7",
+        "CR-8",
+        "CR-9",
+        "KEEP-1",
+        "KEEP-2",
+        "KEEP-3",
+        "KEEP-4"
+      ],
+      "by": "",
+      "note": "Old tests pass on the new screens; four fields first, the picture beside the amount, one press per period"
+    },
+    {
+      "id": 2,
+      "title": "Scan several pictures and check them against each other",
+      "status": "done",
+      "check": "repeats, saved slips and a paid bill are named; nothing is stored twice",
+      "after": [],
+      "covers": [
+        "CR-10",
+        "CR-11",
+        "CR-12"
+      ],
+      "by": "",
+      "note": "Five pictures at once: the repeat, the saved slip and the paid bill are named, and only new bills are stored"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-30 20:04",
+      "text": "T1 done: Old tests pass on the new screens; four fields first, the picture beside the amount, one press per period"
+    },
+    {
+      "at": "2026-12-30 20:04",
+      "text": "T2 done: Five pictures at once: the repeat, the saved slip and the paid bill are named, and only new bills are stored"
+    },
+    {
+      "at": "2026-12-30 20:04",
+      "text": "The user picked layout B with colours A and asked for it to be easier to use; the way it became easier is the agent's reading of that"
+    }
+  ],
+  "no_design": ""
+}

@@ -1,0 +1,113 @@
+{
+  "title": "Plans can't close a UI nobody designed",
+  "kind": "change",
+  "goal": "A plan with new or reworked screens closes only with a passing design check, and the report says when the user did not pick the design",
+  "ticket": "",
+  "created": "2026-12-30 19:22",
+  "updated": "2026-12-30 20:08",
+  "closed": "2026-12-30 20:08",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "The design skill writes a design verdict from its own checks",
+      "status": "done",
+      "check": "each fault alone turns the verdict to FAIL",
+      "after": [],
+      "covers": [
+        "CR-3",
+        "CR-4",
+        "KEEP-3"
+      ],
+      "by": "",
+      "note": "14 single faults each turn the verdict to FAIL with the fault named; a complete folder passes"
+    },
+    {
+      "id": 2,
+      "title": "Closing a plan needs that verdict when screens are new or reworked",
+      "status": "done",
+      "check": "tracker selftest",
+      "after": [
+        1
+      ],
+      "covers": [
+        "CR-1",
+        "CR-2",
+        "CR-5",
+        "CR-6",
+        "CR-7",
+        "KEEP-1",
+        "KEEP-2"
+      ],
+      "by": "",
+      "note": "Selftest covers each refusal and each line at the top of the report"
+    },
+    {
+      "id": 3,
+      "title": "Every route to a visual change goes through design",
+      "status": "done",
+      "check": "router, flow-coder and the change template name it",
+      "after": [
+        2
+      ],
+      "covers": [
+        "CR-8"
+      ],
+      "by": "",
+      "note": "Router, front door, flow-coder and change template all name design for a visual change"
+    },
+    {
+      "id": 4,
+      "title": "Billing app reworked through the new gate",
+      "status": "done",
+      "check": "refused as it was, closes after the rework",
+      "after": [
+        3
+      ],
+      "covers": [
+        "CR-2"
+      ],
+      "by": "",
+      "note": "Refused as it first closed (13 system findings, no bench, no scores); closes after the rework with a passing design check"
+    },
+    {
+      "id": 5,
+      "title": "A working poc hands over to design",
+      "status": "done",
+      "check": "selftest, and the guides name it",
+      "after": [],
+      "covers": [
+        "CR-9"
+      ],
+      "by": "",
+      "note": "Closing a poc prints the design step, add refuses to grow it, old plans are flagged"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-30 19:23",
+      "text": "T1 done: 14 single faults each turn the verdict to FAIL with the fault named; a complete folder passes"
+    },
+    {
+      "at": "2026-12-30 19:25",
+      "text": "T2 done: Selftest covers each refusal and each line at the top of the report"
+    },
+    {
+      "at": "2026-12-30 19:25",
+      "text": "T3 done: Router, front door, flow-coder and change template all name design for a visual change"
+    },
+    {
+      "at": "2026-12-30 20:08",
+      "text": "Screens: none. scripts and guides only"
+    },
+    {
+      "at": "2026-12-30 20:08",
+      "text": "T4 done: Refused as it first closed (13 system findings, no bench, no scores); closes after the rework with a passing design check"
+    },
+    {
+      "at": "2026-12-30 20:08",
+      "text": "T5 done: Closing a poc prints the design step, add refuses to grow it, old plans are flagged"
+    }
+  ],
+  "screens": "none",
+  "no_design": ""
+}

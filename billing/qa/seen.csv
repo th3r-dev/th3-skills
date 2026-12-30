@@ -1,0 +1,29 @@
+step,screenshot,seen,sha
+TS_001,ease-03.png,"yes: Edit bill with amount, Money in, name and date; Siam Commercial Bank beside More details",64ec34afc149
+TS_002,ease-07.png,"yes: the slip fills the card above 1,234.56",006f48c492a7
+TS_003,screens-11.png,yes: the Delete button reads Delete for good? and three bills are listed,032cdc813394
+TS_003-2,screens-12.png,yes: Deleted. shows and two bills are left,03ac4118076e
+TS_004,ease-01.png,"yes: Last month chosen, two November bills",22486fd137a6
+TS_004-2,ease-02.png,yes: two date fields and one June bill,bcffdc4ae7a8
+TS_005,ease-06.png,"yes: slip picture and 1,234.56 in the form",dfbff48dc0e1
+TS_006,ease-08.png,yes: phone list down to the last bill,3d072fce7c09
+TS_006-2,ease-09.png,"yes: phone screen with only Edit bill, Save in view",c8f7dbd46be1
+TS_008,ease-05.png,"yes: Save or cancel this bill first. in red, the note still typed",a6781d7abaf0
+TS_010,screens-04.png,"yes: one bill of 1,234.56 in the list, Saved.",9cbe46416c06
+TS_010-2,screens-06.png,"yes: This slip is already saved, in red",8b1d7d6f27a1
+TS_010-3,screens-08.png,"yes: The QR code is damaged or was changed, 55.20 marked to check",aa6566efa68c
+TS_010-4,screens-13.png,yes: one bill left for the typed name,8ed035204e69
+TS_010-5,screens-01.png,yes: That passcode is not right.,4579bf82f055
+TS_010-6,reports-03.png,yes: No connection message under the filled form,b5a89b7523ba
+TS_010-8,reports-02.png,yes: Thai list from 1 December with totals,d7b6c2f5de5b
+TS_010-9,screens-16.png,yes: the typed bill of 9.99 is in the list,f8c8f54c26c8
+TS_011,ease-04.png,"yes: bank, slip reference, payee, two references and a typed note",a414170b149c
+TS_011-2,screens-14.png,"yes: Thai labels, the typed name still there",2d189bd6c0db
+TS_013,screens-15.png,"yes: Thai form on a narrow phone, nothing cut off",d2c852f152bd
+TS_013-2,many-07.png,"yes: two pictures on a narrow phone, nothing cut off",e207e9a09b91
+TS_014,many-01.png,"yes: five rows: two ready, 3 same as 1, 4 paid by 5, 5 pays 4",90d7a00a0641
+TS_014-2,many-04.png,"yes: four rows, 2 same as 1, 4 already saved",6de57048c67e
+TS_016,many-02.png,"yes: TEST SHOP 990.00 with the picture, Same amount as picture 5, Keep apart",f35160c0d689
+TS_016-2,many-03.png,yes: one bill of 990.00 out,f27ccc459f06
+TS_017,many-05.png,"yes: three bills listed, two pictures marked already saved",ec40387f2f0a
+TS_017-2,many-06.png,"yes: 0 saved, both marked already saved",99f96e297772

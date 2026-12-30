@@ -1,0 +1,78 @@
+budget:
+  explainers: 0
+  fold_words: 40
+  longest_label: 3
+views[15]{view,width,words,fold_words,explainers,longest_label,findings,over}:
+  "http://127.0.0.1:8830/?state=login",390,6,6,0,2,1,instant-press
+  "http://127.0.0.1:8830/?state=login",820,6,6,0,2,1,instant-press
+  "http://127.0.0.1:8830/?state=login",1440,6,6,0,2,2,empty-side|instant-press
+  "http://127.0.0.1:8830/?state=list",390,193,53,1,3,3,explainers|fold_words|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=list",820,202,87,1,3,3,explainers|fold_words|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=list",1440,202,100,1,3,4,explainers|fold_words|box-crowd|empty-side|focus|instant-press
+  "http://127.0.0.1:8830/?state=empty",390,50,50,2,3,2,explainers|fold_words|focus|instant-press
+  "http://127.0.0.1:8830/?state=empty",820,50,50,2,3,2,explainers|fold_words|focus|instant-press
+  "http://127.0.0.1:8830/?state=empty",1440,50,50,2,3,3,explainers|fold_words|empty-side|focus|instant-press
+  "http://127.0.0.1:8830/?state=form",390,217,44,1,29,3,explainers|fold_words|longest_label|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=form",820,226,54,1,29,3,explainers|fold_words|longest_label|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=form",1440,226,54,1,29,4,explainers|fold_words|longest_label|box-crowd|empty-side|focus|instant-press
+  "http://127.0.0.1:8830/?state=scan",390,229,50,1,29,3,explainers|fold_words|longest_label|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=scan",820,238,59,1,29,3,explainers|fold_words|longest_label|box-crowd|focus|instant-press
+  "http://127.0.0.1:8830/?state=scan",1440,238,66,1,29,4,explainers|fold_words|longest_label|box-crowd|empty-side|focus|instant-press
+explainer_samples[15]{view,width,text}:
+  "http://127.0.0.1:8830/?state=list",390,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=list",820,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=list",1440,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=empty",390,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=empty",390,No bills match. Change the dates or add a bill.
+  "http://127.0.0.1:8830/?state=empty",820,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=empty",820,No bills match. Change the dates or add a bill.
+  "http://127.0.0.1:8830/?state=empty",1440,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=empty",1440,No bills match. Change the dates or add a bill.
+  "http://127.0.0.1:8830/?state=form",390,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=form",820,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=form",1440,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=scan",390,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=scan",820,The picture is read on this device and is never sent.
+  "http://127.0.0.1:8830/?state=scan",1440,The picture is read on this device and is never sent.
+findings[41]{view,width,id,where,note}:
+  "http://127.0.0.1:8830/?state=login",390,instant-press,button.main,1 of 1 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=login",820,instant-press,button.main,1 of 1 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=login",1440,instant-press,button.main,1 of 1 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=login",1440,empty-side,page,right half empty for 72% of the first screen
+  "http://127.0.0.1:8830/?state=list",390,box-crowd,page,12 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=list",390,instant-press,button,28 of 28 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=list",390,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=list",820,box-crowd,page,22 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=list",820,instant-press,button,28 of 28 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=list",820,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=list",1440,box-crowd,page,24 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=list",1440,instant-press,button,28 of 28 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=list",1440,empty-side,page,right half empty for 33% of the first screen
+  "http://127.0.0.1:8830/?state=list",1440,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=empty",390,instant-press,button,4 of 4 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=empty",390,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=empty",820,instant-press,button,4 of 4 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=empty",820,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=empty",1440,instant-press,button,4 of 4 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=empty",1440,empty-side,page,right half empty for 49% of the first screen
+  "http://127.0.0.1:8830/?state=empty",1440,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=form",390,box-crowd,page,12 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=form",390,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=form",390,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=form",820,box-crowd,page,22 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=form",820,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=form",820,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=form",1440,box-crowd,page,24 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=form",1440,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=form",1440,empty-side,page,right half empty for 33% of the first screen
+  "http://127.0.0.1:8830/?state=form",1440,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=scan",390,box-crowd,page,12 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=scan",390,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=scan",390,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=scan",820,box-crowd,page,22 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=scan",820,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=scan",820,focus,input,no outline or ring on keyboard focus
+  "http://127.0.0.1:8830/?state=scan",1440,box-crowd,page,24 boxed actions in one screenful
+  "http://127.0.0.1:8830/?state=scan",1440,instant-press,button,30 of 30 boxed actions change with no transition
+  "http://127.0.0.1:8830/?state=scan",1440,empty-side,page,right half empty for 38% of the first screen
+  "http://127.0.0.1:8830/?state=scan",1440,focus,input,no outline or ring on keyboard focus

@@ -1,0 +1,51 @@
+attribute: data-testid
+elements[49]{screen,id,role,message,states,does}:
+  form,form-title,heading,form.new|form.edit,default,
+  form,form-picture,button,form.picture,small|large,shows the scanned picture
+  form,form-in,radio,form.in,default|chosen,
+  form,form-out,radio,form.out,default|chosen,
+  form,form-party,combobox,form.party,default|error,
+  form,form-more,button,form.more,closed|open,shows six more fields
+  form,form-delete,button,list.delete,default|confirm,removes the bill
+  list,list-this,radio,list.this,default|chosen,
+  list,list-last,radio,list.last,default|chosen,
+  list,list-all,radio,list.all,default|chosen,
+  list,list-dates,radio,list.dates,default|chosen,shows two date fields
+  list,list-row[],button,,default|current,opens the bill
+  list,list-empty,status,list.empty|list.none,shown,
+  list,list-reset,button,list.reset,default,shows every bill
+  login,login-passcode,textbox,login.passcode,default,
+  login,login-submit,button,login.submit,default|disabled,opens the bills
+  login,login-error,alert,,shown,
+  top,top-language,combobox,top.language,default,changes the words
+  top,top-signout,button,top.signout,default,ends the session
+  scan,scan-file,button,scan.button,default|disabled,reads a picture
+  scan,scan-type,button,scan.type,default,opens an empty form
+  scan,scan-status,status,,shown,
+  form,form-amount,textbox,form.amount,default|check|error,
+  form,form-check,status,form.check,shown,
+  form,form-date,textbox,form.date,default|error,
+  form,form-bank,combobox,form.bank,default,
+  form,form-reference,textbox,form.reference,default,
+  form,form-payee-id,textbox,form.payeeId,default,
+  form,form-ref1,textbox,form.ref1,default,
+  form,form-ref2,textbox,form.ref2,default,
+  form,form-note,textbox,form.note,default,
+  form,form-save,button,form.save,default|disabled,keeps the bill
+  form,form-cancel,button,form.cancel,default,
+  form,form-error,alert,,shown,
+  list,list-from,textbox,list.from,default,
+  list,list-to,textbox,list.to,default,
+  list,list-party,searchbox,list.party,default,
+  list,list-error,alert,,shown,
+  list,list-in,status,list.in,default,
+  list,list-out,status,list.out,default,
+  list,list-excel,button,list.excel,default|disabled,downloads a workbook
+  list,list-pdf,button,list.pdf,default|disabled,downloads a PDF
+  batch,batch-title,heading,batch.title,default,
+  batch,batch-row[],button,,disabled|default,opens the picture's bill
+  batch,batch-save,button,batch.save,default|disabled,saves every ready picture
+  batch,batch-drop,button,batch.drop,default|confirm,forgets the pictures
+  batch,batch-error,alert,,shown,
+  form,form-pair,status,batch.asone,shown,
+  form,form-apart,button,batch.apart,shown,splits a bill from its slip

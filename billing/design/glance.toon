@@ -1,0 +1,26 @@
+budget:
+  explainers: 0
+  fold_words: 40
+  longest_label: 3
+views[18]{view,width,words,fold_words,explainers,longest_label,findings,over}:
+  "http://127.0.0.1:8830/?state=login",390,6,6,0,2,0,-
+  "http://127.0.0.1:8830/?state=login",820,6,6,0,2,0,-
+  "http://127.0.0.1:8830/?state=login",1440,6,6,0,2,0,-
+  "http://127.0.0.1:8830/?state=list",390,128,70,0,10,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=list",820,128,77,0,10,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=list",1440,139,88,0,10,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=empty",390,28,28,0,3,0,-
+  "http://127.0.0.1:8830/?state=empty",820,28,28,0,3,0,-
+  "http://127.0.0.1:8830/?state=empty",1440,39,39,0,3,1,empty-side
+  "http://127.0.0.1:8830/?state=form",390,33,32,0,3,0,-
+  "http://127.0.0.1:8830/?state=form",820,33,32,0,3,0,-
+  "http://127.0.0.1:8830/?state=form",1440,153,101,0,10,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=scan",390,42,33,0,3,0,-
+  "http://127.0.0.1:8830/?state=scan",820,42,31,0,3,0,-
+  "http://127.0.0.1:8830/?state=scan",1440,162,100,0,10,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=many",390,49,49,0,9,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=many",820,49,49,0,9,0,fold_words|longest_label
+  "http://127.0.0.1:8830/?state=many",1440,169,118,0,10,0,fold_words|longest_label
+explainer_samples[0]{view,width,text}:
+findings[1]{view,width,id,where,note}:
+  "http://127.0.0.1:8830/?state=empty",1440,empty-side,page,right half empty for 71% of the first screen

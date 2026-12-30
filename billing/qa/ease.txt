@@ -1,0 +1,12 @@
+✔ one press shows this month, last month or all; dates open two fields (10290.55325ms)
+✔ a bill opens from its row, by mouse and keyboard, with four fields first (1511.731458ms)
+✔ a dropped or pasted picture is read and shown beside the amount (5422.30775ms)
+✔ names are offered, and on a phone Scan is in reach and a bill has the screen (4118.30775ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21828.764125

@@ -1,0 +1,6 @@
+track.py on 3.10: selftest ok
+track.py on 3.13: selftest ok
+verify_design.py: selftest ok
+system.py: selftest ok
+glance.py (with an installed Chromium): selftest ok
+system.py, glance.py changed since the base: 0 files

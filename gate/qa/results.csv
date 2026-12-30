@@ -1,0 +1,15 @@
+step,title,kind,claim,status,expected,actual,screenshot,data
+TS_001,A plan must say whether it has screens,feature,CR-1,pass,init refuses without it; close names the command,Both refusals come out as expected,,selftest.txt
+TS_002,Design check before closing,feature,CR-2,pass,"Refused when not run, failed or stale; closes on a pass","Refused in all three, closed on the pass",,selftest.txt
+TS_003,Each fault alone,feature,CR-3,pass,The fault is named and the verdict is FAIL,Each single fault fails and is named,,selftest.txt
+TS_004,Rework without the old bench,feature,CR-4,pass,FAIL naming the old screens,"FAIL, old screens named",,selftest.txt
+TS_005,Who picked and who scored,feature,CR-5,pass,Three lines at the top of the report,All three lines are there,,selftest.txt
+TS_006,"No screens, but a screenshot in the results",feature,CR-6,pass,Refused,Refused,,selftest.txt
+TS_007,A product from a poc,feature,CR-7,pass,"same is refused, new is linked","same refused, new linked",,selftest.txt
+TS_008,Visual changes are sent to design,feature,CR-8,pass,"Router, flow-coder and change template name it",All three name it,,routes.txt
+TS_009,The billing app as it closed,feature,CR-2,pass,"Refused, with the system findings listed","Refused; 13 system findings, no page bench, no scores",,before.txt
+TS_010,The billing app after the rework,feature,CR-2,pass,Closes with before and after,"Design check and evidence check pass, plan closed",,after.txt
+TS_011,A plan without screens,feature,KEEP-1,pass,Closes as before,Closed,,selftest.txt
+TS_012,Tests can't run,feature,KEEP-2,pass,Closes with the reason in the report,"Closed, reason shown",,selftest.txt
+TS_013,Design scripts unchanged,feature,KEEP-3,pass,"Own checks pass, files unchanged","0 files changed, own checks pass",,selftest.txt
+TS_014,A poc that worked,feature,CR-9,pass,"The design step is named, add is refused, an old plan is flagged","Named, refused and flagged",,selftest.txt

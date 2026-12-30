@@ -1,0 +1,34 @@
+step,title,kind,claim,status,expected,actual,screenshot,data
+TS_001,The form starts with four fields,feature,CR-1,pass,"Amount, in or out, name and date; the bank shows beside More details","3 boxes and one choice, More details: Siam Commercial Bank",ease-03.png,
+TS_002,The picture is beside the amount and grows on a press,feature,CR-2,pass,The slip is shown above the amount; a press makes it larger,168 px to 410 px high,ease-07.png,
+TS_003,Delete asks once more,feature,CR-3,pass,The button changes to a question and nothing is deleted yet,Delete for good? 3 stored,screens-11.png,
+TS_003-2,Correct one bill and delete another,feature,CR-3,pass,25.05 out in the list and stored; the deleted bill is gone after a second press,"25.05 out in the list, 2 bills stored",screens-12.png,
+TS_004,Last month in one press,feature,CR-4,pass,"Two bills, from the first to the last day of last month","2 bills, 2026-11-01 to 2026-11-30",ease-01.png,
+TS_004-2,Own dates,feature,CR-4,pass,Two date fields open and only the bill from six months ago is left,1 bill,ease-02.png,
+TS_005,A dropped picture is read,feature,CR-5,pass,"The form fills with 1,234.56","1,234.56",ease-06.png,
+TS_006,Scan stays in reach on a phone,feature,CR-6,pass,The button sits at the bottom of the screen and does not cover the last bill,"Button 12 px from the bottom, last bill in view",ease-08.png,
+TS_006-2,An open bill has the whole phone screen,feature,CR-6,pass,The list is out of the way and Save is in view,Save ends at 587 of 844 px,ease-09.png,
+TS_007,Names already used are offered,feature,CR-7,pass,The four names in the list are offered in the name box,"TEST SHOP, SAMPLE WATER CO and the two ทดสอบ names are offered",,ease.txt
+TS_008,Another bill does not replace unsaved typing,feature,CR-8,pass,The page asks to save or cancel first and the note is still there,Save or cancel this bill first.,ease-05.png,
+TS_009,The look comes from the design record,feature,CR-9,pass,No colour outside the record; every value names a reference,"12 colours and 11 parts, each with a reference, 0 differences",,system.txt
+TS_010,The saved bill is in the list and the database,feature,KEEP-1,pass,"One row of 1,234.56 in the list and 123456 satang in the database","1,234.56 in the list, 123456 satang stored",screens-04.png,
+TS_010-2,The same slip is refused,feature,KEEP-1,pass,"A message names the saved bill, the form keeps its text, one bill stays stored","This slip is already saved: นายทดสอบ นามสมมุติ, 30 Dec 2026. 1 stored",screens-06.png,
+TS_010-3,A changed code is not used,feature,KEEP-1,pass,The page says the QR code is damaged or changed and leaves the payee empty,"The QR code is damaged or was changed, so its details were not used.",screens-08.png,
+TS_010-4,Filter by name,feature,KEEP-1,pass,"One row left, 1,234.56 in and 0.00 out","1,234.56 in, 0.00 out",screens-13.png,
+TS_010-5,A wrong passcode is refused,feature,KEEP-1,pass,The page says the passcode is not right and shows no bills,That passcode is not right.,screens-01.png,
+TS_010-6,Read a slip with no connection,feature,KEEP-1,pass,"The app opens, fills 1234.56 and says to save again when online","1,234.56: No connection. What you typed is still here, so save again when you are online.",reports-03.png,
+TS_010-7,Excel report,feature,KEEP-1,pass,"620 bills and the same totals as the database, dates as dates, long references whole","620 bills, 1783140.15 in, 598214.75 out, reference 0000000000000000359",,bills.xlsx
+TS_010-8,The list behind the PDF report,feature,KEEP-1,pass,"Only bills from 1 December on, with totals","26 bills, 85,761.41 in, 25,680.18 out",reports-02.png,
+TS_010-9,The session ends while typing,feature,KEEP-1,pass,After signing in again the typed bill is still there and saves,999 satang stored,screens-16.png,
+TS_011,Every other field is one press away,feature,KEEP-2,pass,"Bank, slip reference, payee, two references and note","6 more fields, note typed",ease-04.png,
+TS_011-2,Switch to Thai with a form open,feature,KEEP-2,pass,Every label is Thai and the typed text is still there,บันทึก / กำลังพิมพ์,screens-14.png,
+TS_012,The picture stays on the device,feature,KEEP-3,pass,"The only thing sent is the bill's text, to this app only","1 request, 169 characters of text, no other address contacted",,sent.json
+TS_013,A 320 px phone screen,feature,KEEP-4,pass,"No sideways page scroll, every amount and button in view, every control at least 44 px high and named","Page width fits 320 px, 0 amounts or buttons out of view, 0 controls too small, 0 without a name",screens-15.png,
+TS_013-2,Several pictures on a small phone,feature,KEEP-4,pass,Rows and buttons fit 320 px,No sideways scroll,many-07.png,
+TS_014,Five pictures at once,feature,CR-10,pass,"Each picture has a row; picture 3 is the same slip as 1, and 5 pays the bill in 4","1. Ready, 2. Ready, 3. Same as picture 1, 4. Paid by picture 5?, 5. Pays picture 4?",many-01.png,
+TS_014-2,Compared with saved bills too,feature,CR-10,pass,"Picture 2 repeats picture 1, and picture 4 is already saved","1. Ready, 2. Same as picture 1, 3. Ready, 4. Already saved",many-04.png,
+TS_015,The rules that compare pictures,feature,CR-10,pass,A pair only when one bill fits one slip; equal amounts alone are two bills,"Five groups of comparisons give the expected answer, with repeats, saved slips and two possible matches",,unit.txt
+TS_016,A bill and its slip open as one,feature,CR-11,pass,"TEST SHOP, 990.00 out, with the slip's bank, and a way to keep them apart",Same amount as picture 5. Saved as one bill.,many-02.png,
+TS_016-2,The pair is stored once,feature,CR-11,pass,"One bill of 990.00 out, not two","1 stored, 990.00 out",many-03.png,
+TS_017,Only new bills are stored,feature,CR-12,pass,"Three bills in all; the two repeats stay in the list of pictures, marked as saved","3 stored, left: 2. Already saved, 4. Already saved",many-05.png,
+TS_017-2,Repeats are refused even when the list hides them,feature,CR-12,pass,Still three bills stored,"3 stored, before: 1. Ready, 2. Ready",many-06.png,

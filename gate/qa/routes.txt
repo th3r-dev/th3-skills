@@ -1,0 +1,10 @@
+skills/shipped/plans/templates/CHANGE.md:43:| Screens and translations | <none, same, new or rework> | <none, or the design steps, and the words in every language> |
+skills/shipped/software-engineer/flow-coder/SKILL.md:28:**A change to how a screen looks starts in [`design`](../../design/core/SKILL.md#build-from-a-short-prompt)**, before Phase 1: a new
+skills/shipped/plans/SKILL.md:41:   `new`, or `rework` (it looks different after). For `new` and `rework`, [the design phase](#screens-are-designed-not-only-built)
+skills/shipped/plans/SKILL.md:57:| 1 · Clean the requirement | [`design`](../design/SKILL.md) when there are real screens or flows; the engine writes the SRS or the change spec, and a council pressure-tests it | 1–2.5 | `SRS.md` or `CHANGE.
+skills/shipped/plans/SKILL.md:63:build has screens and no approved [design system](../design/core/references/design-system.md), the design direction,
+skills/shipped/plans/SKILL.md:71:## Screens are designed, not only built
+skills/shipped/plans/SKILL.md:73:A test run that passes shows that a screen works, not that anyone designed it. So a plan with `new` or `rework` screens leaves the
+skills/shipped/plans/SKILL.md:77:1. **Before the first edit of a rework:** bench the old screens into `design/before/`, and list what people do there today as `KEEP`
+skills/shipped/plans/SKILL.md:87:asks for one more thing on its screens, open the product plan and load the design skill without being asked. `T close` prints the
+skills/shipped/plans/SKILL.md:91:proved: its requirements, their tests, the core logic and what it learned. Its screens were made to answer a question, so design

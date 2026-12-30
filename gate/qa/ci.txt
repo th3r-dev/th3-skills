@@ -1,0 +1,13 @@
+ok   layout             Self-test
+ok   layout             Check
+ok   layout             Release version and notes
+ok   layout             No comments in code
+ok   plans              Script self-checks (stdlib only, nothing installed)
+ok   plans              Setup scripts parse
+ok   design             Install
+ok   design             Script self-checks
+ok   th3-skills         Selftest
+ok   th3-skills         Dry run on the repo
+ok   software-engineer  Install
+ok   software-engineer  Run tests
+ok   software-engineer  Script self-checks

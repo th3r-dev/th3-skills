@@ -1,0 +1,7 @@
+[
+ {
+  "url": "http://localhost:8811/api/bills",
+  "method": "POST",
+  "body": "{\"direction\":\"in\",\"date\":\"2026-12-30\",\"satang\":123456,\"party\":\"นายทดสอบ นามสมมุติ\",\"bank\":\"004\",\"reference\":\"015000000000001\",\"payeeId\":\"\",\"ref1\":\"\",\"ref2\":\"\",\"note\":\"\"}"
+ }
+]

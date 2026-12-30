@@ -1,0 +1,52 @@
+approved: user 2026-12-30, layout B with colours A, reworked to be easier to use
+css: public/tokens.css
+kind: tool
+category: bill keeping tool
+picked: user
+refs[5]{id,url,taken,sha256,from,decides}:
+  R1,https://demo.mercury.com/transactions,2026-12-30,c1356957605538e7a6a35d00c86c9f9d4aba738b18afdad4a8c5ce9ed9360c8c,peer,"totals above the list; plain filter row; colour change in 160 ms"
+  R2,https://demo.hledger.org/journal,2026-12-30,cd1f72f4172d5affdb4dd3c6e5bbf42ab94fede6746f0978b899e0295fdd204f,peer,"bills under their date; money out in red with a minus"
+  R3,https://design-system.service.gov.uk/components/summary-list/,2026-12-30,f3edd4789ca569fda074d80bccb9e4f5427b73e7fc25e1186350561231779234,peer,"one blue text action per thing; plain labels above fields"
+  R4,https://wise.com/gb/currency-converter/gbp-to-thb-rate,2026-12-30,d510e89d03adf5d506ca0cd64b3010e63da8fdba325260327a8b03db49bbd6de,peer,"white card on a coloured ground; the amount is the largest thing in the form; pill button"
+  R5,https://react.carbondesignsystem.com/iframe.html?id=components-datatable-toolbar--default&viewMode=story,2026-12-30,60e62c8366fc74bb873505f2ae1401d12c67f91ad17cd66cdf218afc80b7bac3,peer,"one filled button and the search on the list's own bar"
+tokens[12]{name,value,role,ref}:
+  bg,#eef1f4,page ground,R4
+  card,#ffffff,cards and fields,R4
+  ink,#16191d,text,R1
+  soft,#565d66,second text,R1
+  line,#d5dae0,dividers,R5
+  edge,#7f8792,field borders,R3
+  act,#16191d,the one next step,R1
+  press,#3a424c,the same on hover,R1
+  on,#ffffff,text on the action,R1
+  link,#0b5a94,text actions and focus,R3
+  out,#a32a1c,money out and errors,R2
+  tint,#f1f4f7,amount box and row hover,R4
+pairs[11]{text,ground,min}:
+  ink,bg,4.5
+  ink,tint,4.5
+  soft,bg,4.5
+  soft,tint,4.5
+  on,act,4.5
+  on,press,4.5
+  link,bg,4.5
+  link,card,4.5
+  out,bg,4.5
+  out,tint,4.5
+  edge,card,3
+components[11]{name,form,states,ref}:
+  main button,"black pill, 48 px, one per view",rest|hover|focus|disabled,R4
+  text action,"blue word, 44 px high, no box",rest|hover|focus|disabled,R3
+  field,"label above, 44 px, 10 px corners",rest|focus,R3
+  amount box,"tinted box, 36 px figures",rest|focus|check,R4
+  choice,"words on a line, the chosen one bold and underlined",rest|hover|focus|chosen,R1
+  bill row,"name and bank left, amount right, the whole row opens it",rest|hover|focus|current,R2
+  picture row,"44 px picture, name and state left, amount right, red words when it needs a look",rest|hover|focus|waiting,R5
+  day group,"date above a white card, 16 px corners",rest,R2
+  totals,"30 px figures above the list",rest|unknown,R1
+  search,"one field on the list's bar",rest|focus,R5
+  picture,"168 px high in the form, full width on a press",small|large,R4
+motion[3]{when,what,ms,ref}:
+  hover,colour change,160,R1
+  go,none: the form opens at once,0,R3
+  reduced,no transitions,0,R3
