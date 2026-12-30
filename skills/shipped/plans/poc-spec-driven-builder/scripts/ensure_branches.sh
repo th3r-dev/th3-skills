@@ -2,15 +2,20 @@
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
-  echo "Usage: $0 <ticket-id> <slug>" >&2
+  echo "Usage: $0 <ticket-id> <slug>    branch off dev for a ticket and its PR" >&2
+  echo "       $0 --local <slug>        local branch, nothing is fetched or pushed" >&2
   exit 1
 fi
 
 TICKET_ID="$1"
 SLUG="$2"
-FEAT_BRANCH="feat/${TICKET_ID}-${SLUG}"
 
-git fetch origin --quiet 2>/dev/null || true
+if [ "$TICKET_ID" = --local ]; then
+  FEAT_BRANCH="feat/${SLUG}"
+else
+  FEAT_BRANCH="feat/${TICKET_ID}-${SLUG}"
+  git fetch origin --quiet 2>/dev/null || true
+fi
 
 DEFAULT_BRANCH="$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@' || true)"
 if [ -z "$DEFAULT_BRANCH" ]; then
@@ -21,6 +26,21 @@ if [ -z "$DEFAULT_BRANCH" ]; then
   else
     DEFAULT_BRANCH="$(git branch --show-current)"
   fi
+fi
+
+if [ "$TICKET_ID" = --local ]; then
+  CURRENT="$(git branch --show-current)"
+  if [ -n "$CURRENT" ] && [ "$CURRENT" != "$DEFAULT_BRANCH" ] && [ "$CURRENT" != dev ]; then
+    echo "✓ staying on ${CURRENT}"
+    exit 0
+  fi
+  if git show-ref --verify --quiet "refs/heads/${FEAT_BRANCH}"; then
+    echo "Branch ${FEAT_BRANCH} already exists locally — check it out manually if that's intentional." >&2
+    exit 1
+  fi
+  git checkout -b "${FEAT_BRANCH}"
+  echo "✓ on ${FEAT_BRANCH} (local, from ${CURRENT:-a detached commit})"
+  exit 0
 fi
 
 if git show-ref --verify --quiet refs/heads/dev; then

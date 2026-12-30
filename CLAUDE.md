@@ -37,6 +37,7 @@ uv run --no-project python -m pytest -q
 - containers: then `uv run --no-project python podman/scripts/reclaim.py --help`, `… setup/scripts/doctor.py --selftest`, `… security-audit/scripts/audit.py --selftest`
 - software-engineer: `uv run --no-project python -m pytest -q release-docs flow-coder`, then `… scripts/no_comments.py --selftest`
 - agent-kit: no pytest; `uv run --script cost/scripts/agent_guard.py --selftest`, `uv run --script prompt-cache/scripts/pcache.py --self-test`, `uv run --script persist/scripts/persist.py --selftest`
+- plans: no pytest; `uv run --script scripts/track.py --selftest`
 - goalcup (in-progress): `uv run --script scripts/kit.py --selftest`, `uv run --script kit/goalcup-run/scripts/deadline.py --selftest`
 - event-setup (in-progress): `uv run --script scripts/event.py --selftest`
 

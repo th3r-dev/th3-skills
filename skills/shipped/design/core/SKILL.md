@@ -50,7 +50,8 @@ everything below serves it.
 
 **Design system first** (detail and checks: [references/design-system.md](references/design-system.md))
 
-- Open style choices become three working directions on one board; the user picks direction, colours and pictures before
+- Open style choices become three working directions on one board, two for a
+  [small tool](references/design-system.md#a-small-tool-takes-the-short-way); the user picks direction, colours and pictures before
   any screen is built. The pick is frozen in `design/system.toon`, where each token and component cites a reference.
 - The theme lives in the pictures and the words. Header, buttons and fields stay plain.
 
@@ -157,10 +158,11 @@ over the result with its bench.
    the browser when none is connected. An approved design or an earlier build's list doesn't replace this step for what they
    leave open. Save them as `refs/R01.png`…, write one line per ref on
    what to take, and one line on what not to copy. This step is a gate: no build starts until
-   `scripts/system.py design/system.toon --search` passes.
+   `scripts/system.py design/system.toon --search` passes. A [small tool](references/design-system.md#a-small-tool-takes-the-short-way)
+   takes 3 to 5 good tools as references instead and skips the search log.
    Skipping it silently is the main reason a page comes back as the stock template.
 4. **Direction** ([design-system.md](references/design-system.md)), when the product has no system: the board with three
-   working, moving directions, then one question to the user. No screen is built before the answer. Freeze it and run
+   working, moving directions (a small tool: two, still), then one question to the user. No screen is built before the answer. Freeze it and run
    `scripts/system.py`.
 5. **Glance plan** ([see-first.md](references/see-first.md)): the object that says what this
    product is, the states (default, error on the field, busy), the one next press. Then list every action with its

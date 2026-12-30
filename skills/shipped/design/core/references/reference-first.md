@@ -10,7 +10,8 @@ product's system leaves open (see the order of authority in [SKILL.md](../SKILL.
 
 ## How many, and what
 
-- **9 to 12 references** for a new page or a redesign; 3 to 5 for one component or state.
+- **9 to 12 references** for a new page or a redesign; 3 to 5 for one component or state, or for a
+  [small tool](design-system.md#a-small-tool-takes-the-short-way).
 - Mix whole pages (layout, rhythm) with crops of single parts (a nav, a pricing table, a form).
 - Match the kind of work ([taste.md](taste.md#1-classify-the-work-first)): an admin tool takes
   references from good tools, not from award-winning landing pages.

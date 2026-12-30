@@ -35,11 +35,11 @@ SKILLS = {
          ("Default", "plans runs the build pipeline"), ("Hand off", "the right skill takes it")],
         ["the right skill, picked for you,", "plans by default to build"]),
     "plans": (
-        ["One idea in,", "a tested PR out."],
-        ["Routes agent-kit, design and", "software-engineer through a spec."],
-        [("Team", "agent-kit sets up routing and board"), ("Clean", "design plus a councilled SRS"),
-         ("Build", "qa and devops, cheap and self-checked"), ("Ship", "ticket, report, PR into dev")],
-        ["a tested PR, built to a spec", "a council pressure-tested"]),
+        ["One request in,", "a tested result out."],
+        ["Tasks and report stay in your", "project. A ticket only if you ask."],
+        [("Spec", "new idea, large request or change"), ("Split", "subtasks, the riskiest one first"),
+         ("Build", "flow first, tests designed by qa"), ("Prove", "evidence checked, then the report")],
+        ["a tested result and a report", "anyone can read"]),
     "design": (
         ["Design from references,", "scored by a critic."],
         ["Four sub-skills: core, flow,", "banner-design, ref-library."],

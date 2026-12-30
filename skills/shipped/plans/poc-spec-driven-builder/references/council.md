@@ -1,12 +1,16 @@
-# Council review of the SRS
+# Council review of the spec
 
 Five advisors attack the draft SRS from opposed angles, review each other blind, and a chairman turns
-that into edits to the spec. It runs once, between Step 2 (SRS) and Step 2.5 (ticket), because a flaw
+that into edits to the spec. It runs once, between Step 2 (spec) and Step 2.5 (tasks), because a flaw
 found here costs one edit; found after the tests are written, it costs the tests too.
 
 Method after Karpathy's LLM Council (different models answer, then rank each other anonymously),
 in the form popularised by `aiwithremy/claude-skills-llm-council`: one model, five thinking lenses
 instead of five models. Text here is our own; that repo carries no license.
+
+**For a change to a shipped feature** the spec is `CHANGE.md`: read "SRS" below as that file, "FR" as `CR` and `KEEP`,
+§7 Success criteria as its "Done means", log edits in its §9, and append the verdict as §10. The Contrarian also asks which user or caller of
+today's behaviour this breaks; the Executor also asks whether it can be undone.
 
 ## The five lenses
 

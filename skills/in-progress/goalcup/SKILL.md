@@ -66,8 +66,8 @@ what the agent reads must be in the disclosed copy.
    `--with design` copies only its page-building core (about 170 KB of 11 MB: no Figma, banner, reference-download or cutaway parts).
    A product with screens needs it: without it the first rehearsal came out working and plain.
    Every extra skill is more context on every turn, so add only what the product needs, and practise
-   with the same kit you will run. `goalcup-run` wins where an extra skill disagrees (`plans` would open a
-   ticket and a PR into `dev`, and only `main` is judged). Installing another kit removes the skills and
+   with the same kit you will run. `goalcup-run` wins where an extra skill disagrees (`plans` asks about a
+   ticket and works on a feature branch, and only `main` is judged). Installing another kit removes the skills and
    the hook the earlier one added.
 4. **Clean the account.** claude.ai connectors and synced plugins arrive at every launch. Turn off every one
    the run must not reach (mail, drive, trackers); they are context and a privacy leak.
