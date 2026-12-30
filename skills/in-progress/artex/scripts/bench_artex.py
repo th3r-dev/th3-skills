@@ -50,6 +50,7 @@ from datetime import date
 
 LAB_HOSTS = ("localhost", "host.docker.internal", "dvwa", "juice-shop")
 TERMINAL = ("done", "failed", "timeout")
+DECODE_PASSES = 5
 EXCLUDED_PATHS = "excluded_endpoints"
 EXCLUDED_TESTS = "excluded_test_types"
 KNOWN_EXCLUSIONS = (EXCLUDED_PATHS, EXCLUDED_TESTS, "excluded_finding_classes")
@@ -221,8 +222,10 @@ def scope_authorizes(scope: dict, url: str) -> bool:
 
 def normal_path(path: str) -> str:
     """One spelling for the ways a server may read a path: decoded, dot segments resolved, lower case."""
-    while (decoded := urllib.parse.unquote(path)) != path:
-        path = decoded
+    for _ in range(DECODE_PASSES):
+        path = urllib.parse.unquote(path)
+    if path != urllib.parse.unquote(path):
+        raise BenchError(f"{path}: percent-encoded more than {DECODE_PASSES} times")
     parts: list[str] = []
     for segment in path.replace("\\", "/").split("/"):
         name = segment.split(";")[0]
@@ -680,6 +683,8 @@ def selftest_exclusions(check) -> None:
     for path in ("/admin/delete", "/Admin/Delete/7", "/admin%2Fdelete", "/admin%252Fdelete",
                  "//admin/./x/../delete", "/admin;v=1/delete"):
         check("excluded endpoint" in refusal(TEST_URL + path, TEST_EXCLUSIONS), f"excluded target refused: {path}")
+    deep = "/%" + "25" * DECODE_PASSES + "61dmin/delete"
+    check("percent-encoded" in refusal(TEST_URL + deep, TEST_EXCLUSIONS), "too deeply encoded target refused")
     for path in ("/", "/admin", "/admin/deleted-items"):
         check(refusal(TEST_URL + path, TEST_EXCLUSIONS) == "", f"not excluded: {path}")
     for entry in ("/api/*/x", "/orders/{id}", "/p?a=1", "admin", TEST_URL + "/admin", "//host/x"):
