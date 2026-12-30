@@ -7,27 +7,40 @@ and the untrusted-output boundary is **on**.
 ## Intercept rules (tool calls)
 
 Global rules under **Guardrails → Interception Rules** (`GET/POST /api/intercept/rules`). A rule
-matches a tool call by `tool_name` plus one pattern and decides `allow`, `ask` or `deny`.
+looks at one tool call and decides `allow`, `ask` or `deny`. Rules run from the highest
+`priority` down and the first match wins, so an `allow` above a `deny` overrides it.
 
 | Field | Values |
 |---|---|
-| `tool_name` | the worker tool (e.g. `Bash`, an MCP tool name) |
-| `kind` | `string`, `regex`, or `argv` |
-| `pattern` | plain text; a regular expression; or a **JSON array of 1–8 tokens** for `argv` |
-| `action` | `allow` \| `ask` \| `deny` |
-| `enabled`, `note` | on/off and a human label |
+| `name` | required label |
+| `match_target` | `tool_name` or `tool_input` |
+| `match_type` | `string`, `regex` or `argv` |
+| `pattern` | plain text; a regular expression; or, for `argv`, a JSON array of 1–8 tokens |
+| `action` | `allow`, `ask` or `deny` |
+| `priority`, `enabled`, `message` | order, on/off, the reason shown with the decision |
+| `timeout_enabled`, `timeout_seconds`, `timeout_action` | on/off, seconds, then `allow` or `deny` for an unanswered `ask` |
 
-`argv` semantics (Bash only): matches the **exact simple-command prefix**; flags are ignored;
-pipelines, redirections, wrappers (`bash -c`, `sudo`, `env`, …) and command substitutions **do
-not inherit** an `allow`; `deny`/`ask` inspect every simple command inside wrappers.
+An `argv` pattern matches the Bash command (`match_target: tool_input`) and holds the program and
+its subcommands only. A token that starts with `-` or holds a space or a shell metacharacter is
+rejected, and the flags after the prefix are not constrained. `deny` and `ask` also look inside
+compound commands, wrappers and `bash -c`. `allow` covers one simple command and is rejected for
+shells, interpreters, package managers, `git`, `sqlmap`, `nmap`, `ffuf`, destructive programs and
+others.
 
-| Examples | | | |
+ARTEX ships enabled `[built-in]` `deny` rules for recursive deletes, disk wiping, shutdown,
+kill-all, firewall flushes and SQL `DROP` / `TRUNCATE`. Add what they do not cover, with
+`match_target: tool_input`:
+
+| Goal | `match_type` | `pattern` | `action` |
 |---|---|---|---|
-| `deny` · `Bash` · `argv` `["rm","-rf"]` | stop recursive deletes | | |
-| `deny` · `Bash` · `argv` `["sqlmap","--os-shell"]` | no OS shell from sqlmap | | |
-| `ask` · `Bash` · `string` `--os-shell` | pause for the operator | | |
-| `deny` · `Bash` · `regex` `(?i)\bDROP\s+(TABLE\|DATABASE)\b` | no destructive SQL | | |
-| `allow` · `Bash` · `argv` `["nmap","-sV"]` | pre-approve a read-only command | | |
+| Block every `sqlmap` run | `argv` | `["sqlmap"]` | `deny` |
+| Block only sqlmap's OS shell flags | `regex` | `sqlmap\b.*--os-(shell\|cmd\|pwn)` | `deny` |
+| Ask before any `nmap` scan | `argv` | `["nmap"]` | `ask` |
+
+```json
+{"name": "no sqlmap OS shell", "enabled": true, "priority": 100, "match_target": "tool_input",
+ "match_type": "regex", "pattern": "sqlmap\\b.*--os-(shell|cmd|pwn)", "action": "deny"}
+```
 
 Tool configuration and the model judge live at `/api/intercept/tool-config` and
 `/api/intercept/judge`.
@@ -48,7 +61,14 @@ These match outbound **targets**, not tool calls. `action` is `block` (or `allow
 | `exact_url` / `fuzzy_url` | `https://pay.example.test/live` |
 
 Patterns are canonicalised (lower-case, IDNA, CIDR masked). Task-level target rules use the same
-kinds and go into the task's `intercept_rules` (`block` / `allow`), never the global table.
+kinds and go into the task's `intercept_rules` (`block`, the default, or `allow`), never the global
+table.
+
+- A matching `block` always wins: `block 0.0.0.0/0` next to an `allow` blocks the target too.
+- One enabled `allow` rule makes a whitelist. Every other target is refused and no other asset can
+  be recorded, so use `block` rules for what is off limits.
+- `fuzzy_url` is a substring of the URL as written, `exact_url` the whole string. Both see only the
+  URLs a tool call declares, not sandbox egress, so encoded or runtime-built URLs slip past.
 
 ## Target gate
 
@@ -128,8 +148,9 @@ Every decision is recorded with `decided_by` ∈ `human`, `rule`, `model`, `syst
 ## Pre-run checklist
 
 1. Scope file or company scope names the owner and the approval; staging first.
-2. `target_gate` left on (`auto`); task `intercept_rules` allow only the target and block the rest.
+2. `target_gate` left on (`auto`); task `intercept_rules` block what is off limits.
 3. `turbo: false`.
-4. Deny rules for destructive commands; `ask` rules for credential-touching tools.
+4. Built-in `deny` rules still enabled; your own for the rest; `ask` rules for credential-touching
+   tools.
 5. Budget caps on the task and intents; `timeout_seconds` set.
 6. Noise profile `quiet`/`balanced`; untrusted-output boundary left on; sandbox `required`.

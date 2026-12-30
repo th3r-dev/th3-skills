@@ -69,7 +69,7 @@ timeline).
 | Prompt-injection defence | **Untrusted-output boundary** (nonce-tagged tool output), **antipoll** guard |
 | Telemetry | **Tool Execution** (every Bash/MCP call), **LLM Recording** (every model call), **Traffic** (HTTP), **Logs** (`/api/logs/history`) |
 | Audit trail | Approval records, task sessions, finding lineage, traffic bindings |
-| Response analogue | task pause / cancel / kill with cause; `steer_work`; **Workspace** notes; backups (`scripts/backup.sh` + `keys/`) |
+| Response analogue | task pause / intent cancel / kill with cause; `steer_work`; **Workspace** notes; backups (`scripts/backup.sh` + `keys/`) |
 | Verification of a fix | finding **retests** (`reproduced` / `fixed` / `inconclusive`) |
 
 ## Purple-team loop

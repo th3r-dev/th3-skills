@@ -20,7 +20,7 @@ curl -s -X POST $BASE/api/auth/init \
 # log in; the break-glass user name is ARTEX
 TOKEN=$(curl -s -X POST $BASE/api/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"ARTEX","password":"<password>"}' | python3 -c 'import sys,json; print(json.load(sys.stdin)["token"])')
+  -d '{"username":"ARTEX","password":"<password>"}' | uv run --no-project python -c 'import sys,json; print(json.load(sys.stdin)["token"])')
 
 curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/tasks
 ```
@@ -48,8 +48,7 @@ curl -s -X POST $BASE/api/tasks \
     "plan_heartbeat_seconds": 600,
     "seed_first_intent": false,
     "intercept_rules": [
-      {"enabled": true, "action": "allow", "kind": "domain_suffix", "pattern": "staging.example.test", "note": "the only allowed host"},
-      {"enabled": true, "action": "block", "kind": "cidr", "pattern": "0.0.0.0/0", "note": "everything else is out of scope"}
+      {"enabled": true, "action": "block", "kind": "fuzzy_url", "pattern": "/admin/delete", "note": "off limits"}
     ],
     "credentials": [{"domain": "staging.example.test", "username": "tester", "password": "", "note": "test account"}]
   }'
@@ -66,7 +65,7 @@ Task read/control:
 | Method & path | Use |
 |---|---|
 | `GET /api/tasks`, `GET /api/tasks/{id}` | list / detail (terminal status: `done`, `failed`, `timeout`) |
-| `POST /api/tasks/{id}/control` | `{"action":"pause"}` \| `resume` \| `cancel` (and `resume_planning`) |
+| `POST /api/tasks/{id}/control` | `{"action":"pause"}` \| `resume` \| `resume_planning` |
 | `PATCH /api/tasks/{id}` | edit fields |
 | `PUT /api/tasks/{id}/llm` | profile chain and rotation |
 | `GET /api/tasks/{id}/llm/resolution` | which profile an intent resolves to |
@@ -84,7 +83,7 @@ Intent control inside a task: `POST /api/tasks/{id}/intents/{iid}/control`,
 | `GET/POST /api/tasks/{id}/scope`, `DELETE .../scope/{sid}` | task scope rows |
 | `GET/POST /api/tasks/{id}/path-scope` | path-level scope |
 | `GET/POST /api/tasks/{id}/goals`, `PATCH/DELETE .../goals/{gid}` | goals (the planner reads them) |
-| `GET/POST /api/tasks/{id}/constraints` | constraints |
+| `GET/POST /api/tasks/{id}/constraints` | `{"kind":"allow"\|"deny","text":…}`, injected into agent prompts, not enforced |
 | `GET/POST /api/tasks/{id}/intercept-rules` | **target** rules for this task (`block` / `allow`) |
 | `POST /api/tasks/{id}/intercept-rules/{rid}/toggle` | enable/disable |
 | `GET /api/tasks/{id}/target-pins`, `POST .../{pid}/revoke` | pinned approved targets |

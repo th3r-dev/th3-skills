@@ -82,8 +82,9 @@ in [`references/prompting.md`](references/prompting.md).
 1. Scope file or company scope names the owner and the approval; test staging first.
 2. `target_gate`: leave `auto`/`on` for scoped tasks; never `off` unless the owner asked.
 3. `turbo: false` (or leave Turbo off in the UI). Confirm with the owner if they want it on.
-4. Intercept rules for destructive commands (deny `sqlmap --os-shell`, `rm -rf`, `DROP TABLE`, etc.)
-   and a budget cap; noise profile `quiet`/`balanced` unless the owner approves more.
+4. ARTEX's `[built-in]` deny rules (recursive deletes, disk wipes, `DROP`) left enabled, your own
+   for the rest (e.g. `sqlmap --os-shell`), and a budget cap; noise profile `quiet`/`balanced`
+   unless the owner approves more.
 5. Task mode: `goal` for a proof question, `coverage` (profile `web_api`, `auth_access`,
    `recon_surface`) to exhaust the surface.
 6. Watch the run: Sessions, Graph, Coverage graph, Approvals; read Findings and Traffic after.

@@ -78,7 +78,7 @@ former quote no longer appears → verdict `fixed`."
 | Impact / retest | `status` (`confirmed`, `fixed`, `false_positive`, `risk_accepted`…), retest verdicts, `report_state` |
 | ATT&CK in report | finding title with `T####`; `cwe` field; CVSS in the report body |
 | Credentials / opsec | task `credentials`; `require_credential` / `save_task_credential`; budgets; noise profile |
-| Stop / cleanup | `prove_goal`; `kill_work`; `steer_work`; task pause/cancel |
+| Stop / cleanup | `prove_goal`; `kill_work`; `steer_work`; task pause; intent cancel |
 
 ## Safety gate
 

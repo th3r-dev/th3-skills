@@ -165,4 +165,4 @@ release's Compose file into a local copy of it; pulling images alone does not up
 | container crash-loops `self-test failed ... Bash can create files in /app/data` | Docker Desktop / WSL2 bind mounts; add `-f docker-compose.desktop.yml` or move repo to ext4 |
 | UI unreachable from another machine | `ARTEX_BIND_ADDR=0.0.0.0` or tunnel/proxy |
 | model connection test fails on local server | add `host:port` to `ARTEX_LLM_PRIVATE_ENDPOINTS` |
-| 404 / wrong app on `:8787` | another process holds the port; change `-addr` or stop it (`-addr :8790 -proxy :8791`) |
+| 404 / wrong app on `:8787` | another process holds the port; change `-addr` or stop it (`-addr 127.0.0.1:8790 -proxy 127.0.0.1:8791`) |

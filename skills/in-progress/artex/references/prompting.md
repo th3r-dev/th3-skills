@@ -16,6 +16,9 @@ Constraints: <scope, exclusions, minimum-impact, forbidden actions>.
 Stop when proven or the scope is exhausted.
 ```
 
+A task with no company scope grants operator scope to the first host its goal names, so name your
+own target first and check any goal you reuse.
+
 | Weak goal | Why it fails | Stronger proof condition |
 |---|---|---|
 | "find all web vulnerabilities on staging.example.com" | no proof condition, no stop condition | "Prove whether an unauthenticated visitor can read another customer's orders on https://staging.example.com/api/orders/{id}. Success = order JSON of another user captured as evidence and recorded as one finding (POE 3+)." |
@@ -40,7 +43,7 @@ Fields are the same in the create sheet and `POST /api/tasks` (UI names in paren
 | `task_mode` | `goal` (stop when the goal is proven) or `coverage` (Active-SLAM frontier) | `goal` for a proof question, `coverage` to exhaust the surface |
 | `coverage_profile` | `web_api`, `auth_access`, `recon_surface` | `web_api` for web apps |
 | `coverage_risk_classes` | restrict frontier classes | optional |
-| `intercept_rules` | **task-level target rules**: `action: block \| allow`, `kind` in `exact_domain`, `fuzzy_domain`, `domain_suffix`, `exact_ip`, `fuzzy_ip`, `cidr`, `exact_url`, `fuzzy_url` | block everything that is **not** the target (e.g. `domain_suffix` of the staging domain as `allow`, plus blocks for payment gateways) |
+| `intercept_rules` | **task-level target rules**: `action: block \| allow`, `kind` in `exact_domain`, `fuzzy_domain`, `domain_suffix`, `exact_ip`, `fuzzy_ip`, `cidr`, `exact_url`, `fuzzy_url` | `block` what is off limits (payment gateways, excluded paths); one `allow` rule turns the list into a whitelist |
 | `target_gate` | refuse outbound targets that are not approved; omitted = ON for scoped tasks, OFF otherwise | leave `auto` / `true`; never `false` unless the owner says so |
 | `turbo` | auto-accept approvals (recorded `decided_by: turbo`); omitted = **ON** | **`false`** for any real assessment |
 | `credentials` | test accounts (`domain`, `username`, `password`, `note`); empty password = the agent registers one via `require_credential` | declare the test account, never real production credentials |
