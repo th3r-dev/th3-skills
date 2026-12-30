@@ -19,13 +19,15 @@ Run:
   uv run --script glance.py --out <dir> <url> [<url> ...] [--widths 390,820,1440] [--wait 1500] [--waive id,id]
   uv run --script glance.py --selftest
 <dir> may sit in the working folder or the system temp folder; for a scratchpad, run from it with the
-page as an absolute path, so a bench never writes into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png. Exit 1 when a view goes over budget
-or has a finding not listed in --waive (ids, comma separated).
+page as an absolute path, so a bench never writes into the repo. Writes <dir>/glance.toon and <dir>/<n>-<width>{,-blur}.png.
+glance.toon says when it was taken, so verify_design.py sees a second run even when the numbers are the same. Exit 1 when
+a view goes over budget or has a finding not listed in --waive (ids, comma separated).
 """
 import argparse
 import os
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 BUDGET = {"explainers": 0, "fold_words": 40, "longest_label": 3}
@@ -233,7 +235,7 @@ def toon_value(v):
 
 def to_toon(rows, budget):
     keys = ["view", "width", "words", "fold_words", "explainers", "longest_label", "findings", "over"]
-    out = ["budget:"] + [f"  {k}: {v}" for k, v in budget.items()]
+    out = [f"taken: {datetime.now().isoformat()}", "budget:"] + [f"  {k}: {v}" for k, v in budget.items()]
     out.append(f"views[{len(rows)}]{{{','.join(keys)}}}:")
     out += ["  " + ",".join(toon_value(r[k]) for k in keys) for r in rows]
     samples = [(r["view"], r["width"], s) for r in rows for s in r["explainer_samples"]]
@@ -292,7 +294,8 @@ def selftest():
     row = {"view": "/a", "width": 390, "words": 1, "fold_words": 1, "explainers": 1, "longest_label": 1, "findings": 1, "over": "-",
            "explainer_samples": ["one\ntwo: three"], "found": [{"id": "stock-copy", "where": "p", "note": "welcome\nback: now"}]}
     lines = to_toon([row], BUDGET).splitlines()
-    assert all(line.startswith(("  ", "budget:", "views[", "explainer_samples[", "findings[")) for line in lines), lines
+    assert lines[0].startswith("taken: "), "two benches with the same numbers must still differ"
+    assert all(line.startswith(("  ", "taken: ", "budget:", "views[", "explainer_samples[", "findings[")) for line in lines), lines
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         wordy = d / "wordy.html"

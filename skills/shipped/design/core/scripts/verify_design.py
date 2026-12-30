@@ -24,13 +24,18 @@ needs 7 unless the system says kind: tool.
 Fails when system.py has a finding, a bench finding has no reason, a width band is missing, a score is missing or
 low, the styles changed after the bench, or the scores are older than the bench. Writes <dir>/verify.md and exits 0
 only on PASS. Paths must sit inside the folder it runs from.
+
+verify.md ends with a hash of each file it was judged from. A later run goes by those hashes, so a fresh checkout gives
+the same verdict; file times decide only what no earlier verdict saw.
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
 import csv
+import hashlib
 import io
+import json
 import os
 import re
 import statistics
@@ -46,6 +51,7 @@ SCORERS = {"fresh": "a fresh critic", "self": "the author", "user": "the user"}
 PRODUCT = {"decisions.md": "what was chosen, instead of what, and why", "flow.md": "what people come to do, and each turn", "brand.md": "name, mark, voice and cover"}
 SHORTEST = 200
 COUNTS = ("words", "fold_words", "explainers", "longest_label")
+INPUTS = re.compile(r"^<!-- inputs (\{.*\}) -->$", re.M)
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -109,16 +115,54 @@ def check_scores(folder: Path, tool: bool) -> tuple[list[str], dict[str, float],
     return problems, medians, {row["by"] for row in rows if row.get("by") in SCORERS}
 
 
-def check_age(folder: Path, sources: list[Path]) -> list[str]:
+def fingerprint(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
+def named(path: Path) -> str:
+    return Path(os.path.relpath(path)).as_posix()
+
+
+def design_files(folder: Path) -> dict[str, str]:
+    found = [*folder.glob("*.toon"), *folder.glob("*.csv"), folder / "before" / "glance.toon"]
+    return {p.relative_to(folder).as_posix(): fingerprint(p) for p in sorted(found) if p.is_file()}
+
+
+def styles(sources: list[Path]) -> list[Path]:
+    return [p for p in system.styled_files(sources) if p.is_file()]
+
+
+def earlier(folder: Path) -> dict:
+    page = folder / "verify.md"
+    found = INPUTS.search(page.read_text(encoding="utf-8")) if page.is_file() else None
+    with contextlib.suppress(ValueError):
+        return json.loads(found[1]) if found else {}
+    return {}
+
+
+def overtaken(source: Path, made: Path, name: str, saw: str | None, had: str | None, before: dict) -> bool:
+    newer = source.stat().st_mtime > made.stat().st_mtime
+    if not before:
+        return newer
+    changed = fingerprint(source) != saw
+    if fingerprint(made) == had:
+        return changed or name in before.get("late", [])
+    return changed and newer
+
+
+def check_age(folder: Path, sources: list[Path], before: dict) -> tuple[list[str], list[str]]:
     bench, scores = folder / "glance.toon", folder / "critics.csv"
-    problems = []
+    files, seen = before.get("files", {}), before.get("sources", {})
+    problems, late = [], []
     if bench.is_file():
-        newer = sorted({p.name for p in system.styled_files(sources) if p.stat().st_mtime > bench.stat().st_mtime})
+        newer = [p for p in styles(sources) if overtaken(p, bench, named(p), seen.get(named(p)), files.get("glance.toon"), before)]
+        late = [named(p) for p in newer]
         if newer:
-            problems.append(f"changed after the bench, run it again: {', '.join(newer)}")
-        if scores.is_file() and scores.stat().st_mtime < bench.stat().st_mtime:
-            problems.append("the scores are older than the bench: score the version being handed over")
-    return problems
+            problems.append(f"changed after the bench, run it again: {', '.join(sorted({p.name for p in newer}))}")
+        if scores.is_file() and overtaken(bench, scores, scores.name, files.get("glance.toon"), files.get(scores.name), before):
+            late.append(scores.name)
+            problems.append("the scores are older than the bench: score the version being handed over, under new critic names")
+    return problems, late
 
 
 def written(path: Path) -> bool:
@@ -142,7 +186,8 @@ def compare(folder: Path) -> list[str]:
 def verify(folder: Path, path: Path, sources: list[Path], rework: bool, product: bool = False) -> tuple[bool, str]:
     meta = system.parse(path.read_text(encoding="utf-8"))[0]
     problems, medians, scorers = check_scores(folder, meta.get("kind") == "tool")
-    problems = [*check_system(path, sources), *check_bench(folder), *problems, *check_age(folder, sources)]
+    aged, late = check_age(folder, sources, earlier(folder))
+    problems = [*check_system(path, sources), *check_bench(folder), *problems, *aged]
     if rework and not read_bench(folder / "before" / "glance.toon")[1].get("views"):
         problems.append("no bench of the old screens: before/glance.toon")
     if product:
@@ -155,7 +200,8 @@ def verify(folder: Path, path: Path, sources: list[Path], rework: bool, product:
     waivers = read_csv(folder / "waivers.csv")
     if waivers:
         lines += ["", "Accepted on purpose:", "", *(f"- {row.get('id')}: {row.get('reason')}" for row in waivers)]
-    return not problems, "\n".join([*lines, *compare(folder), ""])
+    read = {"files": design_files(folder), "sources": {named(p): fingerprint(p) for p in styles(sources)}, "late": late}
+    return not problems, "\n".join([*lines, *compare(folder), "", f"<!-- inputs {json.dumps(read, ensure_ascii=False)} -->", ""])
 
 
 def selftest() -> int:
@@ -235,6 +281,36 @@ def selftest() -> int:
             put()
             os.utime(place / "critics.csv", (1, 1))
             says("- the scores are older than the bench")
+
+            def judged() -> None:
+                (place / "verify.md").write_text(verify(place, toon, [src], True)[1], encoding="utf-8")
+
+            def checkout(*newest_first: Path) -> None:
+                for age, path in enumerate(newest_first):
+                    os.utime(path, (3000 - age, 3000 - age))
+
+            put()
+            judged()
+            checkout(src, place / "glance.toon", place / "critics.csv")
+            says("# Design check: PASS", ok=True)
+            src.write_text(src.read_text(encoding="utf-8") + "a{}", encoding="utf-8")
+            os.utime(src, (1, 1))
+            says("- changed after the bench, run it again: tokens.css")
+            put()
+            judged()
+            (place / "glance.toon").write_text("taken: later\n" + bench, encoding="utf-8")
+            checkout(place / "critics.csv", place / "glance.toon", src)
+            says("- the scores are older than the bench")
+            (place / "verify.md").unlink()
+            put()
+            os.utime(src, (2000, 2000))
+            judged()
+            checkout(place / "critics.csv", place / "glance.toon", src)
+            says("- changed after the bench, run it again: tokens.css")
+            judged()
+            (place / "glance.toon").write_text("taken: again\n" + bench, encoding="utf-8")
+            (place / "critics.csv").write_text((place / "critics.csv").read_text(encoding="utf-8").replace("c1,", "c2,"), encoding="utf-8")
+            says("# Design check: PASS", ok=True)
         finally:
             os.chdir(here)
     print("selftest ok")
@@ -260,7 +336,7 @@ def main() -> int:
     except (OSError, ValueError) as err:
         ap.error(str(err))
     (folder / "verify.md").write_text(page, encoding="utf-8")
-    print(page)
+    print(INPUTS.sub("", page).rstrip())
     return 0 if passed else 1
 
 

@@ -188,6 +188,8 @@ over the result with its bench.
    until a critic sees it.
    Save the scores as `critics.csv` and run [`scripts/verify_design.py`](scripts/verify_design.py) on the bench folder: it puts the system,
    the bench and the scores into one verdict, and [`plans`](../../plans/SKILL.md) closes on it. Scores by `self` count and are shown as such.
+   Give each round's critics new names (`c1`, `c2`, then `c3`, `c4`): the verdict compares the files with the ones it
+   judged last, so a re-score that writes the same rows reads as the old one.
    **Gate:** below the bar on any score, nothing is published, deployed or merged. After the third
    round, ask the user in one question: ship at the current score (name it and the faults left) or
    run another round. An earlier stop is the same question, never a silent hand-over.
