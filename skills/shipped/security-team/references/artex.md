@@ -65,7 +65,8 @@ the authoritative record of the effective configuration. Full precedence table:
 | **8789** | `artex-runner` execution API, internal to compose (not published) |
 | **5432** | PostgreSQL, internal to compose (not published) |
 
-For a bench or a second instance pick free ports: `./artex -addr :8790 -proxy 127.0.0.1:8791`.
+For a bench or a second instance pick free ports: `./artex -addr 127.0.0.1:8790 -proxy 127.0.0.1:8791`.
+Keep the host: a bare `:8790` puts the panel on every interface.
 
 ## Approval gates
 
@@ -110,7 +111,7 @@ and Chromium for the browser tools.
 ```bash
 ./install.sh                  # installs Go deps + frontend
 ./build.sh --release          # or: CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
-./start.sh -addr :8787 -proxy 127.0.0.1:8788
+./start.sh -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
 ```
 
 Source development: `go run ./cmd/artex` plus `cd web && npm run dev` (UI on :5173), or

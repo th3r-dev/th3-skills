@@ -26,6 +26,7 @@ import argparse
 import ipaddress
 import json
 import os
+import re
 import sys
 import time
 from urllib.parse import urlparse
@@ -103,10 +104,9 @@ def _scope_row(url: str) -> dict:
         kind = "exact_host"
     return {"kind": kind, "value": host, "reason": "security-team bench target (operator approved)"}
 
-def _create_task(base: str, expected: dict, token: str, timeout: int) -> str:
-    """Create an ARTEX task and return the task ID."""
+def _task_payload(expected: dict, timeout: int) -> dict:
     url = expected["url"]
-    payload = {
+    return {
         "name": f"security-team bench {expected['target']}",
         "description": f"security-team bench against {url} (web_api profile)",
         "goal": (f"Prove all web vulnerabilities reachable on {url}. Success = each vulnerability "
@@ -120,20 +120,16 @@ def _create_task(base: str, expected: dict, token: str, timeout: int) -> str:
         "timeout_seconds": int(timeout),
         "plan_heartbeat_seconds": 600,
         "seed_first_intent": False,
-        "intercept_rules": [{
-            "enabled": True,
-            "action": "allow",
-            "kind": "exact_url",
-            "pattern": url,
-            "note": "bench target",
-        }],
     }
-    resp = _artex_api(base, "post", "/tasks", token, json=payload)
+
+def _create_task(base: str, expected: dict, token: str, timeout: int) -> str:
+    """Create an ARTEX task and return the task ID."""
+    resp = _artex_api(base, "post", "/tasks", token, json=_task_payload(expected, timeout))
     task_id = resp.get("id") or resp.get("task_id") or resp.get("ID")
     if not task_id:
         print(f"ERROR: ARTEX returned no task ID: {resp}")
         sys.exit(2)
-    row = _scope_row(url)
+    row = _scope_row(expected["url"])
     _artex_api(base, "post", f"/tasks/{task_id}/scope", token, json=row)
     print(f"  task created: {task_id} (scope: {row['kind']} {row['value']})")
     return str(task_id)
@@ -191,9 +187,14 @@ def _classify_finding(finding: dict) -> set[str]:
         "security-misconfiguration": ["misconfiguration", "misconfig", "default credential"],
     }
     for cls, keywords in mapping.items():
-        if any(kw in text for kw in keywords):
+        if any(_has_keyword(text, kw) for kw in keywords):
             classes.add(cls)
     return classes
+
+def _has_keyword(text: str, keyword: str) -> bool:
+    if len(keyword) > 4:
+        return keyword in text
+    return re.search(rf"\b{keyword}s?\b", text) is not None
 
 def _compare(findings: list[dict], expected: dict) -> tuple[bool, list[str]]:
     """Compare findings against expected. Returns (passed, messages)."""
@@ -300,6 +301,10 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         ({"name": "OS Command Injection", "tags": ["rce"]}, {"command-injection"}),
         ({"name": "Nothing special here"}, set()),
         ({"name": "CSRF on password change", "summary": "cross-site request forgery"}, {"csrf"}),
+        ({"name": "Insecure resource handling"}, set()),
+        ({"name": "Brute force on login"}, {"brute-force"}),
+        ({"name": "RCEs through the importer"}, {"command-injection"}),
+        ({"name": "sqlite database exposed"}, set()),
     ]
     for finding, want in test_cases:
         got = _classify_finding(finding)
@@ -350,6 +355,10 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
         errors += 1
     else:
         print("  OK   scope row: IP target -> ip")
+
+    assert "intercept_rules" not in _task_payload({"target": "dvwa", "url": "http://localhost:8080"}, 60), \
+        "an allow rule whitelists one URL, so ARTEX records no other asset"
+    print("  OK   payload: no allow whitelist")
 
     print("\n  validating expected-findings files:")
     errors += cmd_validate(_args)

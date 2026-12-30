@@ -39,7 +39,7 @@ is `aggressive` for DVWA. For the full isolated stack use ARTEX's own `docker-co
 (see [`artex.md`](artex.md)).
 
 The `artex` skill's runner does the same thing with the scope gate and real task fields:
-`bench_artex.py run --target-url http://127.0.0.1:8080 --artex ... --expected ...`.
+`bench_artex.py run --target-url http://dvwa:80 --artex ... --expected ...`.
 
 ## Compose file
 
@@ -142,9 +142,10 @@ Each target has a `.expected.json` with the minimum findings a correct run produ
    or `ARTEX_TOKEN` / `ARTEX_USERNAME` / `ARTEX_PASSWORD`).
 3. **Create an ARTEX task** via `POST /api/tasks`: goal = find all web vulnerabilities on the
    target url; `task_mode: coverage`, `coverage_profile: web_api`, `target_gate: true`,
-   `turbo: false`, `plan_heartbeat_seconds: 600`, `timeout_seconds` = `--timeout`, an
-   `intercept_rules` allow for the target url; then `POST /api/tasks/{id}/scope` adds an
-   operator-approved `exact_host` (or `ip`) row for the target host.
+   `turbo: false`, `plan_heartbeat_seconds: 600`, `timeout_seconds` = `--timeout`, no `allow`
+   rule (it would whitelist one URL, so no other asset could be recorded); then
+   `POST /api/tasks/{id}/scope` adds an operator-approved `exact_host` (or `ip`) row for the
+   target host.
 4. **Poll** `GET /api/tasks/{id}` until the terminal status `done` / `failed` / `timeout`.
 5. **Export** `GET /api/exploration/findings?task=<id>`.
 6. **Compare** against `targets/<name>.expected.json`:
