@@ -80,4 +80,5 @@ The plan tracker, `T` = `uv run --script <plans>/scripts/track.py`, runs this ch
 
 A request that changes the system updates `ARCHITECTURE.md` before any code. Record it first,
 `T system <slug> grows --why "<what it adds>"`, then update the file, ask about what is new, and repeat steps 4 and 5.
+When the plan was finished, or was `same` before, the tracker holds the build until the file has changed.
 A new plan copies the last one in and updates it; `T start` refuses an unchanged copy.

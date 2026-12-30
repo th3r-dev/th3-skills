@@ -43,7 +43,9 @@ th3-skill that already owns that job, so nothing here re-implements what another
    deployment or new sections) or `same`. A throwaway poc answers `same`, since nothing in it is kept. A plan that grows,
    whatever its kind, gets [system design](../software-engineer/system-design/SKILL.md) before its first build task.
    A new request added to a finished plan says it too (`T add ... --system same|grows`). When the answer changes on the
-   way, say it with `T system <slug> grows --why "<what>"`.
+   way, say it with `T system <slug> grows --why "<what>"`. After a change from `same`, on a finished plan, or with
+   `T add --system grows`, `ARCHITECTURE.md` and the design check count as stale until each one changes. Saying it for
+   the first time on a running plan, or saying it again, marks nothing: update them all the same.
 
    A bug fix, or a change that is clear and fits in one file, needs no plan: use
    [`flow-coder`](../software-engineer/flow-coder/SKILL.md). When it changes how a screen looks, start at
@@ -147,7 +149,7 @@ skipped the check or let the build start first. Say the same in the hand-over.
 
 **A poc that works is where the product starts, not where the work ends.** As soon as its answer is yes and the user wants to keep it, or
 asks for one more thing on it, open the product plan and start system design without being asked. `T close` prints the command for a poc
-with screens, and `T add` refuses to grow any closed poc. In a `large` plan the same moment is right after task 1. `--from`
+with screens, and `T add` and `T system <slug> grows` refuse to grow any closed poc. In a `large` plan the same moment is right after task 1. `--from`
 takes a closed `poc`, or a closed `large` plan that was built as a proof.
 
 **PoC code is evidence, not the codebase.** Make a new, empty folder, and run there
@@ -174,7 +176,7 @@ T finish <slug> T2 --proof "<what the check showed>"
 T block | drop | reopen <slug> T2 --why "<reason>"
 T note  <slug> "<decision>"
 T screens <slug> rework --why "<reason>"    # the answer changed on the way
-T system <slug> grows --why "<what>"         # ARCHITECTURE.md must be updated after this
+T system <slug> grows --why "<what>"         # update ARCHITECTURE.md after this
 T close <slug>                              # exit 0 only when tasks, spec, test plan, architecture and verified results agree
 ```
 
