@@ -14,7 +14,10 @@ each requirement id in the plan's spec is owned by a part, each quality target h
 folders are apart, and no product source file is mostly PoC lines without being listed as ported. A ported file brings
 its tests, unless it is markup or a *.config.* file. Tests, vendor and
 build folders, work/, design/ and files under 10 real lines are not compared. --built also needs the product folder
-and the tests of ported files to be there. Paths are read from the project root. Exit 1 lists what is wrong.
+and the tests of ported files to be there.
+
+A product made from a PoC needs the PoC folder for the copy check. Once that check has passed with the folder there,
+track.py records it in track.json, and after that a missing folder, or `PoC code: none`, is a caution, not a failure. Paths are read from the project root. Exit 1 lists what is wrong.
 """
 from __future__ import annotations
 
@@ -187,22 +190,46 @@ def real_lines(path: Path) -> list[str]:
     return [line for line in map(str.strip, text.splitlines()) if len(line) > REAL_LINE]
 
 
+def compared(product: Path, listed: set[str]):
+    for path in code_files(product):
+        inside = path.relative_to(product)
+        if inside.as_posix() in listed or TEST_FOLDERS & set(inside.parts[:-1]) or TEST_NAME.search(inside.name):
+            continue
+        own = real_lines(path)
+        if len(own) >= TINY:
+            yield inside.as_posix(), own
+
+
 def copies(source: Path, product: Path, listed: set[str]) -> list[str]:
     origin: dict[str, str] = {}
     for path in code_files(source):
         for line in real_lines(path):
             origin.setdefault(line, path.relative_to(source).as_posix())
     found = []
-    for path in code_files(product):
-        inside = path.relative_to(product)
-        if inside.as_posix() in listed or TEST_FOLDERS & set(inside.parts[:-1]) or TEST_NAME.search(inside.name):
-            continue
-        own = real_lines(path)
+    for name, own in compared(product, listed):
         shared = [origin[line] for line in own if line in origin]
-        if len(own) >= TINY and len(shared) * 2 > len(own):
-            found.append(f"{inside.as_posix()}: {len(shared) / len(own):.0%} of its lines are the PoC's "
+        if len(shared) * 2 > len(own):
+            found.append(f"{name}: {len(shared) / len(own):.0%} of its lines are the PoC's "
                          f"(most from {Counter(shared).most_common(1)[0][0]}) and it is not listed as ported")
     return found
+
+
+def copy_checked(folder: Path, root: Path) -> str:
+    """The `PoC code` folder when the copy check can run now and finds nothing, else an empty string."""
+    page = folder / DOC
+    if not page.is_file():
+        return ""
+    text = page.read_text(encoding="utf-8")
+    poc, product = field(text, "PoC code"), field(text, "Product code")
+    if not poc or not product or says_none(poc) or says_none(product):
+        return ""
+    source, made = (root / poc).resolve(), (root / product).resolve()
+    if not source.is_dir() or not made.is_dir() or made.is_relative_to(source) or source.is_relative_to(made):
+        return ""
+    listed = ported(sections(text), made, False)[0]
+    if not (listed or any(compared(made, listed))) or copies(source, made, listed):
+        return ""
+    return PurePosixPath(poc).as_posix()
 
 
 def code_folders(folder: Path, root: Path, text: str, parts: dict, built: bool) -> list[str]:
@@ -213,14 +240,17 @@ def code_folders(folder: Path, root: Path, text: str, parts: dict, built: bool) 
     listed, found = ported(parts, made, built)
     if built and not made.is_dir():
         found.append(f"Product code: {product} is not there")
+    checked = state(folder).get("copy_checked", "")
     if says_none(poc):
         origin = state(folder).get("from")
-        return [*found, f"PoC code: says none, but this plan was built from {origin}"] if origin else found
+        return [*found, f"PoC code: says none, but this plan was built from {origin}"] if origin and not checked else found
     source = (root / poc).resolve()
     if made.is_relative_to(source) or source.is_relative_to(made):
         return [*found, f"the product and the PoC must be separate folders, neither inside the other: {product}, {poc}"]
     if not source.is_dir():
-        return [*found, f"PoC code: {poc} is not a folder"]
+        if checked == PurePosixPath(poc).as_posix():
+            return found
+        return [*found, f"PoC code: {poc} is not a folder, and the copy check has to pass once with it there"]
     return [*found, *copies(source, made, listed)]
 
 
@@ -241,7 +271,7 @@ def problems(folder: Path, root: Path, built: bool = False) -> list[str]:
     ]
 
 
-def cautions(folder: Path) -> list[str]:
+def cautions(folder: Path, root: Path, checked: str = "") -> list[str]:
     page = folder / DOC
     if not page.is_file():
         return []
@@ -253,6 +283,9 @@ def cautions(folder: Path) -> list[str]:
         found.append("**Only its author has checked this architecture.**")
     if assumed := [r.get("question", "") for r in rows(sections(text).get("setup", "")) if r.get("decided by", "").lower().startswith("assumed")]:
         found.append(f"**Setup assumed, not asked:** {', '.join(assumed)}.")
+    poc = field(text, "PoC code")
+    if checked and poc and (says_none(poc) or not (root / poc).is_dir()):
+        found.append("**The PoC folder is not here.** The copy check passed when it was, and has not run since.")
     return found
 
 
@@ -351,13 +384,13 @@ def selftest() -> int:
         changed("Approved: user", "Approved: the agent,", "Approved: must say")
         for said in ("user pending", "not yet", "pending", "user, soon"):
             changed("Approved: user 2026-01-01", f"Approved: {said}", "Approved: must say")
-            assert any("not approved" in c for c in cautions(plan)), said
+            assert any("not approved" in c for c in cautions(plan, root)), said
         changed("Approved: user", "**Approved:** assumed,", "")
-        assert any("not approved" in c for c in cautions(plan)) and any("Stack, UI languages" in c for c in cautions(plan))
+        assert any("not approved" in c for c in cautions(plan, root)) and any("Stack, UI languages" in c for c in cautions(plan, root))
         changed("Challenged by: fresh", "Challenged by: self", "Challenged by: must say")
         changed("Challenged by: fresh, a reader who saw this file and the spec", "Challenged by: nobody", "Challenged by: must say")
         changed("Challenged by: fresh, a reader who saw this file and the spec", "Challenged by: nobody, no second agent here", "")
-        assert any("Only its author" in c for c in cautions(plan))
+        assert any("Only its author" in c for c in cautions(plan, root))
         changed("| two buyers, one item | a unique key |\n", "", "## Challenge is empty")
         changed("its starter | assumed", "its starter | me", "setup 'Stack' does not say who decided")
         changed("| Repo and CI | a new repo, lint and tests | assumed |\n", "", "setup has no row for repo and CI")
@@ -387,6 +420,21 @@ def selftest() -> int:
         says(doc=SAMPLE.format(poc="none, there was no PoC", product="."))
         (plan / "track.json").write_text('{"from": "idea"}', encoding="utf-8")
         says("this plan was built from idea", SAMPLE.format(poc="none", product="."))
+
+        (plan / DOC).write_text(good, encoding="utf-8")
+        (root / "src" / "cart.js").write_text(code, encoding="utf-8")
+        assert copy_checked(plan, root) == "", "a product that is a copy is not checked"
+        (root / "src" / "cart.js").unlink()
+        assert copy_checked(plan, root) == "", "an empty product has nothing checked"
+        (root / "src" / "cart.js").write_text(code.replace("item", "new"), encoding="utf-8")
+        assert copy_checked(plan, root) == "../shop-poc"
+        gone = SAMPLE.format(poc="../gone", product=".")
+        says("is not a folder", gone)
+        (plan / "track.json").write_text('{"from": "idea", "copy_checked": "../gone"}', encoding="utf-8")
+        says(doc=gone)
+        assert any("PoC folder is not here" in c for c in cautions(plan, root, "../gone"))
+        says(doc=SAMPLE.format(poc="none, deleted", product="."))
+        says("is not a folder", SAMPLE.format(poc="../other", product="."))
     print("selftest ok")
     return 0
 
@@ -403,8 +451,10 @@ def main(argv: list[str]) -> int:
     if not args.folder:
         ap.error("give the plan folder")
     root = project_root(args.root)
-    found = problems((root / args.folder).resolve(), root, args.built)
+    folder = (root / args.folder).resolve()
+    found = problems(folder, root, args.built)
     print("\n".join(f"- {p}" for p in found) or "architecture PASS")
+    print("".join(f"{c}\n" for c in cautions(folder, root, state(folder).get("copy_checked", ""))), end="")
     return 1 if found else 0
 
 

@@ -65,7 +65,7 @@ import tempfile
 from pathlib import Path
 
 from check_architecture import DOC as ARCHITECTURE
-from check_architecture import REQUIREMENT, SAMPLE, cautions, project_root, specified
+from check_architecture import REQUIREMENT, SAMPLE, cautions, copy_checked, project_root, specified
 from check_architecture import problems as architecture_problems
 
 KINDS = {"poc": "Prove an idea", "large": "Large request, riskiest idea first", "change": "Change to a shipped feature"}
@@ -133,6 +133,8 @@ def replace_text(path: Path, text: str) -> None:
 
 
 def save(folder: Path, plan: dict) -> None:
+    if plan.get("from") and (poc := copy_checked(folder, folder.parents[2])):
+        plan["copy_checked"] = poc
     plan["updated"] = now()
     page = report(folder, plan)
     replace_text(folder / "track.json", json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
@@ -354,7 +356,7 @@ def architecture_warnings(folder: Path, plan: dict) -> list[str]:
     lines = [f"**Architecture not checked:** {cell(plan['no_architecture'])}"] if plan.get("no_architecture") else []
     if plan.get("built_early"):
         lines.append(f"**Built before its design:** {cell(plan['built_early'])}")
-    return [*lines, *cautions(folder)]
+    return [*lines, *cautions(folder, folder.parents[2], plan.get("copy_checked", ""))]
 
 
 def architecture_next(folder: Path, plan: dict) -> str:
@@ -1044,9 +1046,13 @@ def selftest() -> int:
         for said in ("pending", "not yet", "user, tomorrow"):
             system.write_text(f"approved: {said}\n", encoding="utf-8")
             expect(1, "no design/system.toon with an approved direction", "start", "product", "T1")
+        for name in ("poc/cart.js", "app/shop.js"):
+            (Path(tmp) / name).write_text("".join(f"export const {name[:3]}{n} = {n} * price;\n" for n in range(20)), encoding="utf-8")
         approve()
         expect(0, "in progress", "start", "product", "T1")
         assert "[Architecture](ARCHITECTURE.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
+        (Path(tmp) / "poc/cart.js").unlink()
+        (Path(tmp) / "poc").rmdir()
         system.unlink()
         expect(0, "DESIGN NEXT: no design/system.toon", "finish", "product", "T1", "--proof", "ran")
         approve()
@@ -1058,6 +1064,7 @@ def selftest() -> int:
         judge(checked, "# Design check: PASS\n\nChecked as: a product")
         expect(0, "closed", "close", "product", "--no-tests", "x")
         assert "[idea](../idea/REPORT.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
+        assert "> **The PoC folder is not here.**" in (made / "REPORT.md").read_text(encoding="utf-8")
         expect(1, "say whether this new request grows the system", "add", "product", "Sign-in", "--check", "it asks")
         expect(0, "ARCHITECTURE NEXT: product", "add", "product", "Sign-in", "--check", "it asks", "--system", "grows")
         expect(0, "record it before it starts", "add", "product", "Export", "--check", "a file")
