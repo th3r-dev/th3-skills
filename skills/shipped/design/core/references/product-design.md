@@ -42,8 +42,8 @@ Mark which rows the user picked. Always answer these:
 
 Start from moments, not pages: the end of the day with a pile of slips, the same slip twice, a phone call halfway through.
 Draw one flowchart from opening the app to being done, and a table with four columns: the moment, what the person wants, what the
-screen does, what it must never do. The last column becomes tests. It goes in `work/plans/<slug>/design/flow.md`: `track.py` starts
-no build task on new screens or sections without it. For the flowchart beside real screens in Figma, use
+screen does, what it must never do. The last column becomes tests. It goes in `work/plans/<slug>/design/flow.md`, or the project's
+`design/flow.md`: `track.py` starts no build task on new screens or sections without one of them. For the flowchart beside real screens in Figma, use
 [`flow`](../../flow/SKILL.md).
 
 ## 5. Look and parts

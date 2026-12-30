@@ -42,8 +42,8 @@ names the part it goes into, its tests come with it, and the reason is written.
    Record `Approved: user <date>, <what they picked>`, or `assumed, <why>` when nobody can answer.
 6. **Design the screens**, when there are any: design system and user flow
    ([design core](../../design/core/SKILL.md#build-from-a-short-prompt),
-   [product design](../../design/core/references/product-design.md)). New screens or sections need the plan's
-   `design/flow.md` before any code, server code included.
+   [product design](../../design/core/references/product-design.md)). New screens or sections need their
+   `design/flow.md`, in the plan or in the project, before any code, server code included.
 7. **Split into parts**, one task each. The first is the walking skeleton: starter, lint, test, CI, README, env
    example, and one thin slice through every layer, end to end.
 8. **Build one part at a time** with [flow-coder](../flow-coder/SKILL.md) and [qa](../qa/SKILL.md), each tested before

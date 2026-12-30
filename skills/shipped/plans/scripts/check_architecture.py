@@ -8,18 +8,23 @@
   check_architecture.py <plan folder> [--root <project root>] [--built]
   check_architecture.py --selftest
 
-templates/ARCHITECTURE.md is the shape. It passes when the user approved it or it says it was assumed, a reader who
-didn't write it challenged it (or it says why nobody did), every section is filled, each setup row says who decided,
-each requirement id in the plan's spec is owned by a part, each quality target has a number, the product and PoC
-folders are apart, and no product source file is mostly PoC lines without being listed as ported. A ported file brings
-its tests, unless it is markup or a *.config.* file. Tests, vendor and build folders, dot folders, work/, design/, files
-under 10 real lines and framework starter files are not compared: *.config.*, *.d.ts, main.jsx/tsx, layout.jsx/tsx,
-globals.css, index.css, App.css, reportWebVitals, setupTests, polyfills, and Django's manage.py, settings.py, wsgi.py
-and asgi.py. --built also needs the product folder
+templates/ARCHITECTURE.md is the shape. It passes when the user approved it (with the date) or it says it was assumed,
+a reader who didn't write it challenged it (or it says why nobody did), every section is filled, each setup row says who
+decided, each requirement id in the plan's spec is owned by a part, the quality targets are a table with a number in each
+row, the product and PoC folders are apart, and no product source file is mostly PoC lines without being listed as
+ported. A ported file brings its tests, unless it is markup or a *.config.* file. --built also needs the product folder
 and the tests of ported files to be there.
 
+The copy check leaves out tests, vendor and build folders, dot folders, work/, design/, files under 10 real lines and
+framework starter files: *.config.*, *.d.ts, main.jsx/tsx, layout.jsx/tsx, globals.css, index.css, App.css,
+reportWebVitals, setupTests, polyfills, and Django's manage.py, settings.py, wsgi.py and asgi.py.
+
+The plan folder, PoC code and Product code are read from the project root. The files in the Code table are read from the
+product folder, and their PoC files from the PoC folder.
+
 A product made from a PoC needs the PoC folder for the copy check. Once that check has passed with the folder there,
-track.py records it in track.json, and after that a missing folder, or `PoC code: none`, is a caution, not a failure. Paths are read from the project root. Exit 1 lists what is wrong.
+track.py records it in track.json, and after that a missing folder, or `PoC code: none`, is a caution, not a failure.
+Exit 1 lists what is wrong.
 """
 from __future__ import annotations
 
@@ -162,6 +167,13 @@ def part_rows(folder: Path, body: str) -> list[str]:
     return found
 
 
+def target_gaps(body: str) -> list[str]:
+    table = rows(body)
+    if not table:
+        return ["## Quality targets has no table of targets and numbers"] if filled(body) else []
+    return [f"quality target '{r.get('target', '')}' has no number" for r in table if not re.search(r"\d", r.get("number", ""))]
+
+
 def ported(parts: dict, product: Path, built: bool) -> tuple[set[str], list[str]]:
     names = {r.get("part", "").lower() for r in rows(parts.get("parts", ""))}
     listed, found = set(), []
@@ -271,8 +283,7 @@ def problems(folder: Path, root: Path, built: bool = False) -> list[str]:
         *sign_off(text, parts),
         *setup_rows(parts.get("setup", "")),
         *part_rows(folder, parts.get("parts", "")),
-        *(f"quality target '{r.get('target', '')}' has no number" for r in rows(parts.get("quality targets", ""))
-          if not re.search(r"\d", r.get("number", ""))),
+        *target_gaps(parts.get("quality targets", "")),
         *code_folders(folder, root, text, parts, built),
     ]
 
@@ -402,6 +413,8 @@ def selftest() -> int:
         changed("| Repo and CI | a new repo, lint and tests | assumed |\n", "", "setup has no row for repo and CI")
         changed("FR-1, FR-2", "FR-1", "no part owns FR-2")
         changed("| 1 s |", "| fast |", "quality target 'order saved' has no number")
+        changed("| Target | Number | Checked by |\n|---|---|---|\n| order saved | 1 s | test/order.test.js |\n",
+                "Fast enough for a few users.\n", "## Quality targets has no table")
         changed("## Deployment", "## Shipping", "## Deployment is missing")
 
         (root / "src" / "cart.js").write_text(code, encoding="utf-8")

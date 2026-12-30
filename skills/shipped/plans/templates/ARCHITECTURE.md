@@ -60,6 +60,8 @@ when it is listed under Code.
 
 ## Code
 
+Both folders are read from the project root. Product file and Tests are read from the product folder, PoC file from the PoC's.
+
 PoC code: <folder of the PoC or spike, or none>
 Product code: <folder the product is built in, outside the PoC>
 

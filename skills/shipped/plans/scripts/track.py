@@ -62,10 +62,11 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from check_architecture import DOC as ARCHITECTURE
-from check_architecture import REQUIREMENT, SAMPLE, cautions, copy_checked, project_root, specified
+from check_architecture import REQUIREMENT, SAMPLE, cautions, copy_checked, project_root, specified, state
 from check_architecture import problems as architecture_problems
 
 KINDS = {"poc": "Prove an idea", "large": "Large request, riskiest idea first", "change": "Change to a shipped feature"}
@@ -143,6 +144,11 @@ def save(folder: Path, plan: dict) -> None:
 
 def fingerprint(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16] if path.is_file() else ""
+
+
+def born(folder: Path) -> tuple[str, float]:
+    told = state(folder)
+    return told.get("created", ""), told.get("born", 0)
 
 
 def log(plan: dict, text: str) -> None:
@@ -302,7 +308,7 @@ def architecture_gaps(folder: Path, plan: dict, built: bool = False) -> list[str
     if page.is_file() and plan.get("stale", {}).get(ARCHITECTURE) == fingerprint(page):
         found.append(f"{ARCHITECTURE} is older than what this plan now adds: update it, then have it challenged and approved again")
     copied = [p.parent.name for p in folder.parent.glob(f"*/{ARCHITECTURE}")
-              if page.is_file() and p != page and p.read_bytes() == page.read_bytes()]
+              if page.is_file() and fingerprint(p) == fingerprint(page) and born(p.parent) < born(folder)]
     if copied:
         found.append(f"{ARCHITECTURE} is {copied[0]}'s, unchanged: add what this plan brings, then have it challenged and approved again")
     return found
@@ -311,9 +317,9 @@ def architecture_gaps(folder: Path, plan: dict, built: bool = False) -> list[str
 def flow_missing(folder: Path, plan: dict) -> bool:
     screens = plan.get("screens")
     adds = screens == "new" or (screens == "rework" and plan.get("system") == "grows")
-    flow = folder / "design" / "flow.md"
+    flows = (folder / "design" / "flow.md", folder.parents[2] / "design" / "flow.md")
     return (adds and plan["kind"] != "poc"
-            and not (flow.is_file() and len(flow.read_text(encoding="utf-8").strip()) >= SHORTEST))
+            and not any(f.is_file() and len(f.read_text(encoding="utf-8").strip()) >= SHORTEST for f in flows))
 
 
 def system_unsaid(folder: Path, plan: dict) -> list[str]:
@@ -348,7 +354,7 @@ def design_gaps(folder: Path, plan: dict) -> list[str]:
     if needs_design(plan) and not design_picked(folder):
         gaps.append("no design/system.toon with an approved direction")
     if flow_missing(folder, plan):
-        gaps.append(f"no user flow for the new screens in {folder / 'design' / 'flow.md'}")
+        gaps.append(f"no user flow for the new screens in {folder / 'design' / 'flow.md'} or the project's design/flow.md")
     return gaps
 
 
@@ -551,7 +557,7 @@ def check_origin(folder: Path, origin: str, screens: str) -> tuple[Path, dict]:
 
 
 def earlier_architecture(folder: Path) -> str:
-    found = sorted((p for p in folder.parent.glob(f"*/{ARCHITECTURE}") if p.parent != folder), key=lambda p: p.stat().st_mtime)
+    found = sorted((p for p in folder.parent.glob(f"*/{ARCHITECTURE}") if p.parent != folder and p.is_file()), key=lambda p: born(p.parent))
     if not found:
         return ""
     return (f"This project's architecture is {found[-1].relative_to(folder.parents[2]).as_posix()}: if this plan changes it, "
@@ -565,7 +571,7 @@ def cmd_init(folder: Path, args) -> str:
     folder.mkdir(parents=True, exist_ok=True)
     plan = {"title": args.title, "kind": args.kind, "goal": args.goal, "ticket": args.ticket,
             "screens": args.screens, "system": args.system, "from": args.origin,
-            "created": now(), "updated": now(), "closed": "", "tasks": [], "log": []}
+            "created": now(), "born": time.time(), "updated": now(), "closed": "", "tasks": [], "log": []}
     save(folder, plan)
     if source:
         earlier["grown_into"] = os.path.relpath(folder, source.parents[2])
@@ -1123,8 +1129,18 @@ def selftest() -> int:
         (again / "CHANGE.md").write_text("- CR-1: another\n", encoding="utf-8")
         (again / "ARCHITECTURE.md").write_bytes((grow / "ARCHITECTURE.md").read_bytes())
         expect(1, "is grow's, unchanged", "start", "again", "1")
+        assert "ARCHITECTURE NEXT: grow" not in call("list")[1], "the original was blamed for its copy"
         document(again)
         expect(0, "in progress", "start", "again", "1")
+        os.utime(made / "ARCHITECTURE.md")
+        assert "architecture is work/plans/again/ARCHITECTURE.md" in call(
+            "init", "latest", "--title", "x", "--kind", "change", "--screens", "none", "--system", "same")[1]
+
+        rooted = plan("rooted", "--kind", "change", "--screens", "new", "--system", "same")
+        expect(1, "no user flow for the new screens", "start", "rooted", "1")
+        (Path(tmp) / "design/flow.md").write_text("word " * SHORTEST, encoding="utf-8")
+        expect(0, "in progress", "start", "rooted", "1")
+        (Path(tmp) / "design/flow.md").unlink()
 
         bare = plan("bare", "--kind", "change", "--screens", "none", "--system", "same")
         document(bare)
