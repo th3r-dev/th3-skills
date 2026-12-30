@@ -27,7 +27,8 @@ A plan lives in work/plans/SLUG/ under the project root (--root, default the git
 folder). track.json is the state; REPORT.md is written from it on every command, so never edit REPORT.md.
 
 In a `large` plan the first task proves the riskiest idea: nothing else starts until it is done.
-Test results come from the qa skill: qa/results.csv, and qa/verify.md written by verify_evidence.py.
+Test results come from the qa skill: qa/results.toon, else qa/results.csv, and qa/verify.md written by
+verify_evidence.py.
 `close` exits 1 while a task is open, a requirement in the spec has no task, a requirement a finished task
 covers has no passing test, the results don't match TEST_PLAN.md (an unknown case, a case filed under another
 requirement, a planned case with no result), or the tests are not verified PASS.
@@ -156,17 +157,43 @@ def ready(plan: dict) -> list[dict]:
     return [t for t in plan["tasks"] if t["status"] == "todo" and not waiting_for(plan, t)]
 
 
+def results_file(folder: Path) -> Path | None:
+    return next((p for p in (folder / "qa" / "results.toon", folder / "qa" / "results.csv") if p.is_file()), None)
+
+
+def toon_rows(path: Path) -> list[dict]:
+    rows, row = [], None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        body = line.strip()
+        if not body or re.fullmatch(r"\[\d+\]:", body):
+            continue
+        if body.startswith("- "):
+            row, body = {}, body[2:]
+            rows.append(row)
+        if row is None or ":" not in body:
+            continue
+        key, _, value = body.partition(":")
+        value = value.strip()
+        try:
+            row[key.strip()] = str(json.loads(value)).strip() if value.startswith('"') else value
+        except ValueError:
+            raise PlanError(f"{path}: cannot read {body[:60]!r}") from None
+    return rows
+
+
 def results(folder: Path) -> list[dict]:
-    path = folder / "qa" / "results.csv"
-    if not path.is_file():
+    path = results_file(folder)
+    if not path:
         return []
+    if path.suffix == ".toon":
+        return toon_rows(path)
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return [{k: (v or "").strip() for k, v in row.items() if isinstance(v, (str, type(None))) and k} for row in csv.DictReader(handle)]
 
 
 def test_verdict(folder: Path) -> str:
-    rows, checked = folder / "qa" / "results.csv", folder / "qa" / "verify.md"
-    if not rows.is_file():
+    rows, checked = results_file(folder), folder / "qa" / "verify.md"
+    if not rows:
         return "NOT RUN"
     if not checked.is_file():
         return "NOT CHECKED"
@@ -846,6 +873,17 @@ def selftest() -> int:
         expect(0, "T1", "add", "cut", "Do it", "--check", "x", "--covers", "CR-1")
         expect(0, "dropped", "drop", "cut", "1", "--why", "not now")
         expect(1, "no task covers CR-1", "close", "cut", "--no-tests", "x")
+
+        expect(0, "REPORT.md", "init", "toon", "--title", "Toon", "--kind", "change", "--screens", "none", "--system", "same")
+        qa = Path(tmp) / "work/plans/toon/qa"
+        qa.mkdir()
+        (qa / "results.csv").write_text("step,title,claim,status\nTS_001,Old,CR-1,FAIL\n", encoding="utf-8")
+        (qa / "results.toon").write_text('[1]:\n  - step: TS_001\n    title: "New: from toon"\n    claim: CR-1\n    status: PASS\n', encoding="utf-8")
+        expect(0, "no tasks yet", "render", "toon")
+        toon_page = (qa.parent / "REPORT.md").read_text(encoding="utf-8")
+        assert "1 of 1 passed." in toon_page and "New: from toon" in toon_page, toon_page
+        (qa / "results.toon").write_text('[1]:\n  - step: "TS_001\n', encoding="utf-8")
+        expect(1, "results.toon: cannot read", "render", "toon")
 
         expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change", "--screens", "none", "--system", "same")
         expect(0, "T1", "add", "fix", "Copy", "--check", "text shows")
