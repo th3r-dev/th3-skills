@@ -131,7 +131,7 @@ A test run that passes shows that a screen works, not that anyone designed it. S
 `verify_design.py` turns them into the verdict `T close` reads:
 
 1. **Before the first edit of a rework:** bench the old screens into `design/before/`, and list what people do there today as `KEEP`
-   rows. A rework changes the look, not what people can do.
+   rows. A rework changes the look, not what people can do. `T close` refuses a rework without that bench.
 2. **Before any code:** references, directions, the user's pick, `design/system.toon`. A plan that adds screens or sections
    writes their user flow to `work/plans/<slug>/design/flow.md`. `T start` refuses a build task on new or reworked screens
    without an approved `system.toon`, and on new screens or sections without the flow. A product also needs `decisions.md`

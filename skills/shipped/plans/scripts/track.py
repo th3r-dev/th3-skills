@@ -34,8 +34,8 @@ covers has no passing test, the results don't match TEST_PLAN.md (an unknown cas
 requirement, a planned case with no result), or the tests are not verified PASS.
 
 Screens: none (the work has no UI), same (a UI is used but looks as before), new, or rework (it looks different).
-new and rework also need design/verify.md, written by the design skill's verify_design.py, to say PASS. A poc is
-excused: its screens are throwaway, so a plan made --from it must draw them again, and closes only when
+new and rework also need design/verify.md, written by the design skill's verify_design.py, to say PASS, and a rework
+needs the old screens' bench in design/before/glance.toon. A poc is excused: its screens are throwaway, so a plan made --from it must draw them again, and closes only when
 verify_design.py ran with --product: decisions, flow and brand are written down too.
 
 System: grows when the plan adds a part, stored data, sign-in or roles, deployment or new sections; same when it
@@ -219,6 +219,10 @@ def needs_design(plan: dict) -> bool:
     return plan.get("screens") in DESIGNED and plan["kind"] != "poc"
 
 
+def benched(path: Path) -> bool:
+    return path.is_file() and re.search(r"^views\[[1-9]", path.read_text(encoding="utf-8"), re.M) is not None
+
+
 def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
     screens = plan.get("screens")
     if screens not in SCREENS:
@@ -228,6 +232,9 @@ def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
         return [f"the plan says it has no screens, but {pictures[0]} shows one: set same, new or rework"]
     if needs_design(plan) and not skip and (verdict := design_verdict(folder, plan.get("grew", 0))) != "PASS":
         return [f"design is {verdict}: run the design skill and its verify_design.py, or give --no-design a reason"]
+    if screens == "rework" and needs_design(plan) and not skip and not benched(folder / "design" / "before" / "glance.toon"):
+        return ["a rework needs the old screens benched before the first edit, in design/before/glance.toon: run glance.py on the "
+                "old version with --out design/before, or give --no-design a reason"]
     if needs_design(plan) and not skip and plan.get("from") and AS_PRODUCT not in (folder / "design" / "verify.md").read_text(encoding="utf-8"):
         return ["this plan turns a poc into a product: run verify_design.py again with --product"]
     return []
@@ -916,6 +923,11 @@ def selftest() -> int:
         os.utime(verdict, (1, 1))
         expect(1, "design is OUT OF DATE", "close", "look", "--no-tests", "x")
         os.utime(verdict)
+        expect(1, "design/before/glance.toon", "close", "look", "--no-tests", "x")
+        (look / "design/before").mkdir()
+        (look / "design/before/glance.toon").write_text("views[0]{view,width}:\n", encoding="utf-8")
+        expect(1, "design/before/glance.toon", "close", "look", "--no-tests", "x")
+        (look / "design/before/glance.toon").write_text("views[1]{view,width}:\n  /a,390\n", encoding="utf-8")
         expect(0, "closed", "close", "look", "--no-tests", "x")
         top = (look / "REPORT.md").read_text(encoding="utf-8").split("## Tasks")[0]
         assert "has not picked this design" in top and "only by whoever built it" in top and "| Screens | Reworked |" in top
