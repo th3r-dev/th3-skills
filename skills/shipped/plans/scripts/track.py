@@ -650,7 +650,9 @@ def cmd_ticket(folder: Path, args) -> str:
 
 def cmd_screens(folder: Path, args) -> str:
     plan = load(folder)
-    plan["screens"], plan["closed"] = args.screens, ""
+    plan["screens"] = args.screens
+    if not (plan["closed"] and plan["kind"] == "poc"):
+        plan["closed"] = ""
     log(plan, f"Screens: {SCREENS[args.screens].lower()}. {args.why}")
     save(folder, plan)
     return f"screens {args.screens}"
@@ -1182,6 +1184,8 @@ def selftest() -> int:
         expect(1, "don't grow it into the product", "add", "spike", "More", "--check", "x")
         expect(0, "system same", "system", "spike", "same", "--why", "nothing in it is kept")
         assert "**Closed " in (spike / "REPORT.md").read_text(encoding="utf-8")
+        expect(0, "screens same", "screens", "spike", "same", "--why", "one form")
+        assert "**Closed " in (spike / "REPORT.md").read_text(encoding="utf-8"), "screens reopened a closed poc"
         expect(1, "don't grow it into the product", "system", "spike", "grows", "--why", "keep it")
 
         with tempfile.TemporaryDirectory() as beside:
