@@ -54,6 +54,8 @@ everything below serves it.
   [small tool](references/design-system.md#a-small-tool-takes-the-short-way); the user picks direction, colours and pictures before
   any screen is built. The pick is frozen in `design/system.toon`, where each token and component cites a reference.
 - The theme lives in the pictures and the words. Header, buttons and fields stay plain.
+- Parts come from the product, then a maintained library, then by hand ([product-design.md](references/product-design.md#5-look-and-parts)).
+  A whole product also needs decisions, a flow, a brand and a cover before its screens.
 
 **Actions** (detail and checks: [references/actions.md](references/actions.md))
 
@@ -168,7 +170,7 @@ over the result with its bench.
    product is, the states (default, error on the field, busy), the one next press. Then list every action with its
    job and form ([actions.md](references/actions.md#1-pick-the-form-from-what-the-action-does)), and one line each for header,
    first screen, type, widths and motion ([page-structure.md](references/page-structure.md)).
-6. **Build** the default state at every width, then the error and busy states, with labelled inputs, a visible
+6. **Build** from ready-made parts ([which](references/product-design.md#5-look-and-parts)): the default state at every width, then the error and busy states, with labelled inputs, a visible
    focus ring and 44 px targets on phones. Give every control, error and empty state its test id, and list
    them in `design/elements.toon` ([testable elements](../../software-engineer/qa/test-design/references/testable-elements.md)).
    New product with no language named: English and Thai, with the switch ([languages.md](references/languages.md)).
@@ -184,6 +186,8 @@ over the result with its bench.
    Glance ≥ 8 of 9, "not generic" ≥ 8 and **every one of the others ≥ 7**, medians; otherwise fix the top faults, at most three rounds. The score that counts
    is the one on the version being handed over: a fix after the last critic round has not passed
    until a critic sees it.
+   Save the scores as `critics.csv` and run [`scripts/verify_design.py`](scripts/verify_design.py) on the bench folder: it puts the system,
+   the bench and the scores into one verdict, and [`plans`](../../plans/SKILL.md) closes on it. Scores by `self` count and are shown as such.
    **Gate:** below the bar on any score, nothing is published, deployed or merged. After the third
    round, ask the user in one question: ship at the current score (name it and the faults left) or
    run another round. An earlier stop is the same question, never a silent hand-over.

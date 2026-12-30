@@ -33,9 +33,9 @@ uv run --no-project python scripts/onboard.py
 
 | When the work is… | Route to |
 |---|---|
-| Plan then build: an idea to prove, a large request to split into subtasks, a change to a shipped feature that needs a spec, "track the tasks" (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
+| Plan then build: an idea to prove, a proven PoC to turn into a product, a large request to split into subtasks, a change to a shipped feature that needs a spec, "track the tasks" (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
 | Write or change code inside an existing project: flow first, data-driven, no hardcoded values, no comments | [`flow-coder`](../software-engineer/flow-coder/SKILL.md) |
-| A screen, page, component, flow, UI copy, a banner, a look to learn from ("like Linear") | [`design`](../design/SKILL.md) |
+| A screen, page, component, flow, UI copy, a banner, a look to learn from ("like Linear"); a brand, a cover or landing page, a poc that has to become a product ("rebrand", "make it a real product"); making an existing UI look or work better ("rework the UI", "ปรับ UI", "ทำให้สวยขึ้น") | [`design`](../design/SKILL.md) |
 | Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../software-engineer/qa/SKILL.md) |
 | ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../software-engineer/devops/SKILL.md) |
 | A game — idea to playable, Roblox, VFX, engine MCP, game UI, 3D models, its thumbnail or key art | moved to [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio): use its `/game-dev` skill and commands there; nothing in th3-skills builds games |
@@ -55,7 +55,7 @@ uv run --no-project python scripts/onboard.py
 ## How to route
 
 1. **Name the job in one line.** What outcome does the user actually want?
-2. **Match the clearest row.** If two fit, pick the one that owns the *end* artifact (a tested build → `plans`, even if it also needs design).
+2. **Match the clearest row.** If two fit, pick the one that owns the *end* artifact (a tested build → `plans`, even if it also needs design). A poc that already works and now has to be a real product → `design` for its screens, inside a new `plans` plan opened with `--from`.
 3. **Default to `plans`** whenever something is getting built or proven and no single row is obviously it — `plans` writes the spec, splits it into tasks, builds, has `qa` check the evidence, and reports in the project. It opens a ticket and a PR only when the user wants them.
 4. **Open that skill's SKILL.md and follow it.** This front door only routes; the owning skill does the work.
 5. If nothing fits, say so and proceed without a skill — don't force one.

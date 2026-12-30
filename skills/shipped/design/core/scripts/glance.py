@@ -208,7 +208,6 @@ def focus_findings(page, limit=12):
             break
         if not state["ring"] and all(f["where"] != state["where"] for f in found):
             found.append({"id": "focus", "where": state["where"], "note": "no outline or ring on keyboard focus"})
-    page.mouse.click(1, 1)
     return found
 
 
@@ -264,11 +263,11 @@ def measure(urls, widths, out, wait, waive=frozenset()):
                 page.wait_for_timeout(wait)
                 stats = page.evaluate(MEASURE)
                 found = page.evaluate(SLOP)
-                found += [f for f in focus_findings(page) if f not in found]
                 page.screenshot(path=str(out / f"{i}-{w}.png"), full_page=True)
                 page.evaluate(REDACT)
                 page.wait_for_timeout(100)
                 page.screenshot(path=str(out / f"{i}-{w}-blur.png"), full_page=True)
+                found += [f for f in focus_findings(page) if f not in found]
                 page.close()
                 row = {"view": url, "width": w, **stats, "found": found, "findings": len(found)}
                 row["over"] = "|".join(over(row, BUDGET, waive)) or "-"
@@ -316,6 +315,12 @@ def selftest():
         bad, good = measure([boxes.as_uri(), forms.as_uri()], [1440], d / "wide", 0)
         assert {"boxed-nav", "box-crowd", "instant-press", "empty-side", "nav-texture", "odd-corner"} <= {f["id"] for f in bad["found"]}, bad["found"]
         assert good["found"] == [], good["found"]
+        still, moved = d / "still.html", d / "moved.html"
+        panel = "<body{}><h1>Open panel</h1><button style='padding:14px'>Save</button>"
+        still.write_text(panel.format(""))
+        moved.write_text(panel.format(" onclick='this.textContent=0' onkeydown='this.textContent=0'"))
+        measure([still.as_uri(), moved.as_uri()], [820], d / "touch", 0)
+        assert (d / "touch" / "1-820.png").read_bytes() == (d / "touch" / "2-820.png").read_bytes(), "the picture was taken after a key or a click"
         rows = measure([wordy.as_uri(), quiet.as_uri(), slop.as_uri(), thai.as_uri()], [390], d / "out", 0, frozenset({"contrast"}))
         a, b, c, t = rows
         assert (t["words"], t["longest_label"], t["over"]) == (3, 2, "-"), t
