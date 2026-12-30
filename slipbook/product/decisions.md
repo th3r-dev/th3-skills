@@ -14,3 +14,7 @@ The user picked the layout (cards, big amount) and the colours (white, black, bl
 | Name | Slipbook, สมุดสลิป | "Bills" | Says slip and ledger in both languages. Not checked as a trademark |
 | Brand colour | The approved blue `#0b5a94` | A new colour | It was only on links; now it is the cover, the mark and money in |
 | Typeface | Anuphan, served from the site | System font | Thai and Latin drawn together; one family |
+| Language of the files | The one chosen in the app, down to file name, sheet name, bank names and dates (2569 in Thai) | A separate choice in the download menu | One switch to learn; change it, then download again |
+| PDF layout | A bank statement's: who made it, the period, totals, then the lines | The plain table it was | The reader already knows how to read one. No running balance, because the app doesn't know the balance in the bank |
+| Finding a slip | The same search field takes a name or a reference (slip, Ref. 1, Ref. 2), spaces ignored | A second field | One place to look. When this month has none, one press looks in all dates |
+| Look of the Excel sheet | The house document style from the documentation skill (picked by the user) | Slipbook's blue | The same look as the team's other documents. Headings are on row 5, below the title and totals |

@@ -3,7 +3,7 @@ css: web/src/tokens.css
 kind: tool
 category: bill keeping tool
 picked: user
-refs[7]{id,url,taken,sha256,from,decides}:
+refs[10]{id,url,taken,sha256,from,decides}:
   R1,https://demo.mercury.com/transactions,2026-12-30,c1356957605538e7a6a35d00c86c9f9d4aba738b18afdad4a8c5ce9ed9360c8c,peer,"totals above the list; plain filter row; colour change in 160 ms"
   R2,https://demo.hledger.org/journal,2026-12-30,cd1f72f4172d5affdb4dd3c6e5bbf42ab94fede6746f0978b899e0295fdd204f,peer,"bills under their date; money out in red with a minus"
   R3,https://design-system.service.gov.uk/components/summary-list/,2026-12-30,f3edd4789ca569fda074d80bccb9e4f5427b73e7fc25e1186350561231779234,peer,"one blue text action per thing; plain labels above fields"
@@ -11,6 +11,9 @@ refs[7]{id,url,taken,sha256,from,decides}:
   R5,https://react.carbondesignsystem.com/iframe.html?id=components-datatable-toolbar--default&viewMode=story,2026-12-30,60e62c8366fc74bb873505f2ae1401d12c67f91ad17cd66cdf218afc80b7bac3,peer,"one filled button and the search on the list's own bar"
   R6,https://ui.shadcn.com,2026-12-30,,peer,"the parts: button, table, panel, menu, field, segmented choice"
   R7,https://arrows.to,2026-12-30,,gallery,"cover: one headline, one way in, the product itself as the picture"
+  R8,https://sheffield.ac.uk/media/85526/download,2026-12-30,,gallery,"PDF: name top left, printed date top right, page 1 of 1, columns under one rule"
+  R9,https://exeter.ac.uk/v8media/universityofexeter/internationalstudentsupport/newwebsitepdfs/Example_bank_statement.pdf,2026-12-30,,gallery,"PDF: in and out in columns of their own"
+  R10,https://github.com/th3r-dev/th3-skills/blob/main/skills/shipped/documentation/doc-style/references/theme.md,2026-12-30,,user,"Excel: fonts, grey headings, borders, dates"
 tokens[12]{name,value,role,ref}:
   bg,#eef1f4,page ground,R4
   card,#ffffff,cards and fields,R4
@@ -36,7 +39,7 @@ pairs[11]{text,ground,min}:
   out,bg,4.5
   out,tint,4.5
   edge,card,3
-components[12]{name,form,states,ref}:
+components[14]{name,form,states,ref}:
   button,"library button, black for the one next step, 10 px corners, 40 px high and 44 on phones",rest|hover|focus|disabled,R6
   text button,"the same part without a box; red word for delete",rest|hover|focus|confirm,R6
   field,"library field, label above, 10 px corners",rest|focus|error,R6
@@ -49,6 +52,8 @@ components[12]{name,form,states,ref}:
   totals,"what is left at 36 px, in and out at 24 px",rest|unknown,R1
   menu,"library menu for the two downloads",closed|open|disabled,R6
   cover,"blue ground, one headline, a slip going into the ledger, one white button",rest,R7
+  PDF report,"mark and name, period, four totals, one row per bill with its reference below the name, labelled total, page of pages",one page|many pages,R8
+  Excel sheet,"house document style: centred title, grey key block, bordered table, merged total, TH Sarabun New 16",one sheet,R10
 motion[3]{when,what,ms,ref}:
   hover,colour change,150,R6
   go,the panel slides in 40 px and fades in,200,R6

@@ -15,3 +15,5 @@
 | TS_011 | KEEP-5 | Excel and PDF | browser | 620 bills | same totals |
 | TS_012 | KEEP-6 | Type, correct, delete, leave, sign in again | browser | several bills | nothing lost |
 | TS_013 | KEEP-7 | A year at 200 bills a day | measured | 73,000 bills | inside the free plan |
+| TS_014 | CR-7 | Find a slip by its reference from another month | browser | 620 bills | one bill, its reference shown |
+| TS_015 | CR-8 | Download both files in each language | browser | English, Thai | headings, bank names, dates, sheet and file name in that language |

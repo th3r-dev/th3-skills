@@ -21,6 +21,9 @@ The app works, but its parts were written by hand, one screen at a time. The rig
 - CR-5: On a wide screen the list of slips stays beside the open bill. Replaces: row 3
 - CR-6: One line per bill, at least 12 on a laptop screen. Replaces: row 1
 
+- CR-7: The search field finds a bill by its slip reference, Ref. 1 or Ref. 2 as well as by name, and one press widens it to all dates. Replaces: new
+- CR-8: Excel and PDF follow the language chosen in the app, carry its name, and label their totals; the PDF is laid out like a bank statement. Replaces: a plain table
+
 ## 4. What must not change
 - KEEP-1: reading slips and codes, comparing them, pairing, refusing repeats, saving the ready ones together
 - KEEP-2: works at 320 px, by keyboard, with 44 px controls on phones, in both languages

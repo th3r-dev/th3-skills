@@ -20,3 +20,5 @@
 | TS_012 | feature | PASS | Correct one bill and delete another |  |
 | TS_012-2 | feature | PASS | The session ends while typing |  |
 | TS_013 | feature | PASS | A year at 200 bills a day |  |
+| TS_014 | feature | PASS | Find a slip by its reference from another month |  |
+| TS_015 | feature | PASS | Files in the chosen language |  |
