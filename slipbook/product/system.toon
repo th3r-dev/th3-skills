@@ -1,0 +1,55 @@
+approved: user 2026-12-30, layout B with colours A, reworked to be easier to use
+css: web/src/tokens.css
+kind: tool
+category: bill keeping tool
+picked: user
+refs[7]{id,url,taken,sha256,from,decides}:
+  R1,https://demo.mercury.com/transactions,2026-12-30,c1356957605538e7a6a35d00c86c9f9d4aba738b18afdad4a8c5ce9ed9360c8c,peer,"totals above the list; plain filter row; colour change in 160 ms"
+  R2,https://demo.hledger.org/journal,2026-12-30,cd1f72f4172d5affdb4dd3c6e5bbf42ab94fede6746f0978b899e0295fdd204f,peer,"bills under their date; money out in red with a minus"
+  R3,https://design-system.service.gov.uk/components/summary-list/,2026-12-30,f3edd4789ca569fda074d80bccb9e4f5427b73e7fc25e1186350561231779234,peer,"one blue text action per thing; plain labels above fields"
+  R4,https://wise.com/gb/currency-converter/gbp-to-thb-rate,2026-12-30,d510e89d03adf5d506ca0cd64b3010e63da8fdba325260327a8b03db49bbd6de,peer,"white card on a coloured ground; the amount is the largest thing in the form; pill button"
+  R5,https://react.carbondesignsystem.com/iframe.html?id=components-datatable-toolbar--default&viewMode=story,2026-12-30,60e62c8366fc74bb873505f2ae1401d12c67f91ad17cd66cdf218afc80b7bac3,peer,"one filled button and the search on the list's own bar"
+  R6,https://ui.shadcn.com,2026-12-30,,peer,"the parts: button, table, panel, menu, field, segmented choice"
+  R7,https://arrows.to,2026-12-30,,gallery,"cover: one headline, one way in, the product itself as the picture"
+tokens[12]{name,value,role,ref}:
+  bg,#eef1f4,page ground,R4
+  card,#ffffff,cards and fields,R4
+  ink,#16191d,text,R1
+  soft,#565d66,second text,R1
+  line,#d5dae0,dividers,R5
+  edge,#7f8792,field borders,R3
+  act,#16191d,the one next step,R1
+  press,#3a424c,the same on hover,R1
+  on,#ffffff,text on the action,R1
+  link,#0b5a94,text actions and focus,R3
+  out,#a32a1c,money out and errors,R2
+  tint,#f1f4f7,amount box and row hover,R4
+pairs[11]{text,ground,min}:
+  ink,bg,4.5
+  ink,tint,4.5
+  soft,bg,4.5
+  soft,tint,4.5
+  on,act,4.5
+  on,press,4.5
+  link,bg,4.5
+  link,card,4.5
+  out,bg,4.5
+  out,tint,4.5
+  edge,card,3
+components[12]{name,form,states,ref}:
+  button,"library button, black for the one next step, 10 px corners, 40 px high and 44 on phones",rest|hover|focus|disabled,R6
+  text button,"the same part without a box; red word for delete",rest|hover|focus|confirm,R6
+  field,"library field, label above, 10 px corners",rest|focus|error,R6
+  amount,"the same field, 64 px high, 36 px figures on tint",rest|focus|check,R4
+  segmented choice,"library toggle group on a tint track, the chosen one filled",rest|hover|focus|chosen,R6
+  bill table,"library table, one line per bill, the whole row opens it",rest|hover|focus|current,R1
+  side panel,"library sheet from the right, whole screen on phones, list and form side by side when wide",open|closed,R6
+  slip row,"48 px picture, name and state left, amount right, icon and red words when it needs a look",rest|hover|focus|waiting|current,R5
+  month bars,"two 12 px bars a month, blue in and red out, the month is the button",rest|hover|focus|chosen,R1
+  totals,"what is left at 36 px, in and out at 24 px",rest|unknown,R1
+  menu,"library menu for the two downloads",closed|open|disabled,R6
+  cover,"blue ground, one headline, a slip going into the ledger, one white button",rest,R7
+motion[3]{when,what,ms,ref}:
+  hover,colour change,150,R6
+  go,the panel slides in 40 px and fades in,200,R6
+  reduced,no transitions,0,R3

@@ -1,0 +1,99 @@
+{
+  "title": "Slipbook: the billing app as a product",
+  "kind": "change",
+  "goal": "Ready-made parts, a brand, a cover page and a clearer month, with nothing people do today lost",
+  "ticket": "",
+  "screens": "rework",
+  "from": "",
+  "created": "2026-12-30 20:46",
+  "updated": "2026-12-30 20:46",
+  "closed": "2026-12-30 20:46",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Decisions, user flow and brand",
+      "status": "done",
+      "check": "decisions.md, flow.md and brand.md are filled in",
+      "after": [],
+      "covers": [
+        "CR-2"
+      ],
+      "by": "",
+      "note": "three files written; the design check reads them"
+    },
+    {
+      "id": 2,
+      "title": "Screens from the component library",
+      "status": "done",
+      "check": "only listed exceptions are hand-made; every old test passes",
+      "after": [
+        1
+      ],
+      "covers": [
+        "CR-1",
+        "CR-5",
+        "CR-6",
+        "KEEP-1",
+        "KEEP-2",
+        "KEEP-3",
+        "KEEP-4",
+        "KEEP-5",
+        "KEEP-6"
+      ],
+      "by": "",
+      "note": "42 of 42 tests pass; 15 library parts in use"
+    },
+    {
+      "id": 3,
+      "title": "Months and biggest names",
+      "status": "done",
+      "check": "a press shows the right bills; a year of use fits the free plan",
+      "after": [
+        2
+      ],
+      "covers": [
+        "CR-4",
+        "KEEP-7"
+      ],
+      "by": "",
+      "note": "TS_004 and TS_013 pass; 32% of the free daily reads"
+    },
+    {
+      "id": 4,
+      "title": "Cover page in both languages",
+      "status": "done",
+      "check": "the way in shows without scrolling at 320 and 1440 px",
+      "after": [
+        1
+      ],
+      "covers": [
+        "CR-3"
+      ],
+      "by": "",
+      "note": "TS_003 passes at 320 px in Thai"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-30 20:46",
+      "text": "T1 done: three files written; the design check reads them"
+    },
+    {
+      "at": "2026-12-30 20:46",
+      "text": "T2 done: 42 of 42 tests pass; 15 library parts in use"
+    },
+    {
+      "at": "2026-12-30 20:46",
+      "text": "T3 done: TS_004 and TS_013 pass; 32% of the free daily reads"
+    },
+    {
+      "at": "2026-12-30 20:46",
+      "text": "T4 done: TS_003 passes at 320 px in Thai"
+    },
+    {
+      "at": "2026-12-30 20:46",
+      "text": "The user picked the layout and colours; name, mark, cover and library were chosen by the agent"
+    }
+  ],
+  "no_design": ""
+}

@@ -1,0 +1,21 @@
+{
+ "assumed": {
+  "billsPerDay": 200,
+  "daysStored": 365,
+  "timesTheListIsOpenedPerDay": 20
+ },
+ "billsInOneMonth": 6200,
+ "rowsReadPerOpen": 79801,
+ "use": {
+  "requests": 500,
+  "rowsRead": 1596020,
+  "rowsWritten": 800,
+  "storageMb": 25.726976
+ },
+ "percentOfFree": {
+  "requests": 0.5,
+  "rowsRead": 31.92,
+  "rowsWritten": 0.8,
+  "storageMb": 5.15
+ }
+}

@@ -1,0 +1,19 @@
+step,screenshot,seen,sha
+TS_001,list-1440.png,"yes: buttons, choices, search, table and cards in one style; month bars on the right",dccdc72c2cf5
+TS_002,brand-01.png,"yes: the slip mark and Slipbook top left on blue, headline and Open Slipbook button",01294115ad15
+TS_002-2,brand-02.png,yes: the same mark with สมุดสลิป and a Thai headline,6cae493d1079
+TS_003,brand-02.png,"yes: headline, text and the เปิดสมุดสลิป button above a slip, nothing past the edge",6cae493d1079
+TS_004,brand-03.png,"yes: October marked in the bars, one TEST SHOP bill of 700.00, dates 01/10 to 31/10",ec329fb1083f
+TS_005,brand-04.png,"yes: Slips to check with two rows on the left, New bill with its picture on the right",6c5c23f2f766
+TS_006,list-1440.png,"yes: twelve rows from 30 Dec to 19 Dec, all above the bottom edge",dccdc72c2cf5
+TS_007,many-01.png,"yes: five rows, 2 of 5 ready, picture 3 same as 1, pictures 4 and 5 linked",19d85e74033a
+TS_007-2,many-04.png,"yes: four rows, the last says Already saved",52694b1bcba8
+TS_007-3,many-03.png,"yes: one TEST SHOP row, 990.00 in red, and Saved.",9a8fb43aa7ee
+TS_008,screens-15.png,"yes: Thai form at phone width, amount, two choices, name field with focus ring, date",fc5760f07c03
+TS_008-2,many-07.png,"yes: two slips with names, amounts and Already saved, nothing past the edge",d879d6f742fc
+TS_009,screens-04.png,"yes: one saved bill of 1,234.56 with Kasikornbank and Saved.",21f4322456dd
+TS_010,reports-03.png,"yes: the slip and 1,234.56 in the form, and a red line saying there is no connection",4cccd5455196
+TS_011,reports-02.png,"yes: 60,081.23 left, 85,761.41 in, 25,680.18 out over a long December list",cd2463ce7efb
+TS_012,screens-12.png,"yes: Deleted., two rows, 25.05 in red and 1,234.56",6509f4ad9bd8
+TS_012-2,screens-16.png,yes: Thai list with a new row of 9.99 on top,73fd71535438
+TS_013,list-1440.png,yes: six months of bars and the totals the reads pay for,dccdc72c2cf5

@@ -1,0 +1,4 @@
+"reports-01","Excel report","feature","FR-9","pass","620 bills and the same totals as the database, dates as dates, long references whole","620 bills, 1783140.15 in, 598214.75 out, reference 0000000000000000359","","bills.xlsx"
+"reports-02","The list behind the PDF report","feature","FR-9","pass","Only bills from 1 December on, with totals","26 bills, 85,761.41 in, 25,680.18 out","reports-02.png",""
+"reports-03","Read a slip with no connection","feature","FR-11","pass","The app opens, fills 1234.56 and says to save again when online","1,234.56: No connection. What you typed is still here, so save again when you are online.","reports-03.png",""
+"reports-04","Save once the connection is back","feature","FR-11","pass","The bill is stored","123456 satang stored under reference 778","","offline.json"

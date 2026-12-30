@@ -1,0 +1,24 @@
+Imports of library parts in the screens:
+   7 components/ui/button
+   5 components/ui/card
+   1 components/ui/collapsible
+   1 components/ui/dropdown-menu
+   1 components/ui/empty
+   3 components/ui/field
+   3 components/ui/input
+   2 components/ui/native-select
+   1 components/ui/progress
+   1 components/ui/sheet
+   1 components/ui/table
+   2 components/ui/toggle-group
+
+Plain controls and drawings written by hand:
+web/src/app/Slips.jsx:39:<button
+web/src/app/Slips.jsx:41:<canvas
+web/src/app/BillForm.jsx:20:<button
+web/src/app/BillForm.jsx:60:<input
+web/src/app/Months.jsx:21:<button
+web/src/app/Names.jsx:22:<button
+web/src/app/Book.jsx:86:<button
+web/src/brand/Logo.jsx:3:<svg
+web/src/app/App.jsx:344:<input

@@ -1,0 +1,10 @@
+"ease-01","Last month in one press","feature","CR-4","pass","Two bills, from the first to the last day of last month","2 bills","ease-01.png",""
+"ease-02","Own dates","feature","CR-4","pass","Two date fields open and only the bill from six months ago is left","1 bill","ease-02.png",""
+"ease-03","The form starts with four fields","feature","CR-1","pass","Amount, in or out, name and date; the bank shows beside More details","3 boxes and one choice, More details
+Siam Commercial Bank","ease-03.png",""
+"ease-04","Every other field is one press away","feature","KEEP-2","pass","Bank, slip reference, payee, two references and note","6 more fields, note typed","ease-04.png",""
+"ease-05","Leaving does not lose unsaved typing","feature","CR-8","pass","The page asks to save or cancel first and the note is still there","Save or cancel this bill first.","ease-05.png",""
+"ease-06","A dropped picture is read","feature","CR-5","pass","The form fills with 1,234.56","1,234.56","ease-06.png",""
+"ease-07","The picture is beside the amount and grows on a press","feature","CR-2","pass","The slip is shown above the amount; a press makes it larger","192 px to 376 px high","ease-07.png",""
+"ease-08","Scan stays in reach on a phone","feature","CR-6","pass","The button sits at the bottom of the screen and does not cover the last bill","Button 12 px from the bottom, last bill in view","ease-08.png",""
+"ease-09","An open bill has the whole phone screen","feature","CR-6","pass","The list is out of the way and Save is in view","Save ends at 828 of 844 px","ease-09.png",""

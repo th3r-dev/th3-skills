@@ -1,0 +1,49 @@
+budget:
+  explainers: 0
+  fold_words: 40
+  longest_label: 3
+views[21]{view,width,words,fold_words,explainers,longest_label,findings,over}:
+  "http://127.0.0.1:8840/",390,159,31,4,2,0,explainers
+  "http://127.0.0.1:8840/",820,159,31,4,2,0,explainers
+  "http://127.0.0.1:8840/",1440,159,44,4,2,1,explainers|fold_words|empty-side
+  "http://127.0.0.1:8840/app/?state=login",390,6,6,0,2,0,-
+  "http://127.0.0.1:8840/app/?state=login",820,6,6,0,2,0,-
+  "http://127.0.0.1:8840/app/?state=login",1440,6,6,0,2,1,empty-side
+  "http://127.0.0.1:8840/app/?state=list",390,165,94,0,9,0,fold_words|longest_label
+  "http://127.0.0.1:8840/app/?state=list",820,172,134,0,6,0,fold_words|longest_label
+  "http://127.0.0.1:8840/app/?state=list",1440,172,172,0,6,0,fold_words|longest_label
+  "http://127.0.0.1:8840/app/?state=empty",390,38,38,0,3,0,-
+  "http://127.0.0.1:8840/app/?state=empty",820,39,39,0,3,0,-
+  "http://127.0.0.1:8840/app/?state=empty",1440,39,39,0,3,1,empty-side
+  "http://127.0.0.1:8840/app/?state=form",390,18,18,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=form",820,18,18,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=form",1440,18,18,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=scan",390,26,26,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=scan",820,26,26,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=scan",1440,26,26,0,3,1,box-crowd
+  "http://127.0.0.1:8840/app/?state=many",390,50,50,0,9,0,fold_words|longest_label
+  "http://127.0.0.1:8840/app/?state=many",820,50,50,0,9,0,fold_words|longest_label
+  "http://127.0.0.1:8840/app/?state=many",1440,50,50,0,9,0,fold_words|longest_label
+explainer_samples[12]{view,width,text}:
+  "http://127.0.0.1:8840/",390,"Add photos of slips and QR bills. Slipbook reads the amount, the name and the da"
+  "http://127.0.0.1:8840/",390,Add a whole day of pictures at once. Clear ones are saved with one press. The re
+  "http://127.0.0.1:8840/",390,"Money in, money out and what is left. Press a month to see its bills, then downl"
+  "http://127.0.0.1:8840/",390,They are read in your browser. Only the text of the bill is saved.
+  "http://127.0.0.1:8840/",820,"Add photos of slips and QR bills. Slipbook reads the amount, the name and the da"
+  "http://127.0.0.1:8840/",820,Add a whole day of pictures at once. Clear ones are saved with one press. The re
+  "http://127.0.0.1:8840/",820,"Money in, money out and what is left. Press a month to see its bills, then downl"
+  "http://127.0.0.1:8840/",820,They are read in your browser. Only the text of the bill is saved.
+  "http://127.0.0.1:8840/",1440,"Add photos of slips and QR bills. Slipbook reads the amount, the name and the da"
+  "http://127.0.0.1:8840/",1440,Add a whole day of pictures at once. Clear ones are saved with one press. The re
+  "http://127.0.0.1:8840/",1440,"Money in, money out and what is left. Press a month to see its bills, then downl"
+  "http://127.0.0.1:8840/",1440,They are read in your browser. Only the text of the bill is saved.
+findings[9]{view,width,id,where,note}:
+  "http://127.0.0.1:8840/",1440,empty-side,page,right half empty for 31% of the first screen
+  "http://127.0.0.1:8840/app/?state=login",1440,empty-side,page,right half empty for 43% of the first screen
+  "http://127.0.0.1:8840/app/?state=empty",1440,empty-side,page,right half empty for 66% of the first screen
+  "http://127.0.0.1:8840/app/?state=form",390,box-crowd,page,5 boxed actions in one screenful
+  "http://127.0.0.1:8840/app/?state=form",820,box-crowd,page,5 boxed actions in one screenful
+  "http://127.0.0.1:8840/app/?state=form",1440,box-crowd,page,5 boxed actions in one screenful
+  "http://127.0.0.1:8840/app/?state=scan",390,box-crowd,page,5 boxed actions in one screenful
+  "http://127.0.0.1:8840/app/?state=scan",820,box-crowd,page,5 boxed actions in one screenful
+  "http://127.0.0.1:8840/app/?state=scan",1440,box-crowd,page,5 boxed actions in one screenful

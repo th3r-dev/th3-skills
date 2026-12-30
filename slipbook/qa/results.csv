@@ -1,0 +1,19 @@
+step,title,kind,claim,status,expected,actual,screenshot,data
+TS_001,Where each control comes from,feature,CR-1,pass,Only the parts listed in decisions.md are hand-made,"15 library parts in the screens; by hand: month bars, logo, thumbnail, file picker, 4 row or picture buttons, 1 hidden value",list-1440.png,parts.txt
+TS_002,Name and mark in both languages,feature,CR-2,pass,Slipbook and สมุดสลิป with one mark,"Slipbook in English, สมุดสลิป in Thai, same slip mark",brand-01.png,
+TS_002-2,Name and mark in Thai,feature,CR-2,pass,สมุดสลิป with the same mark,สมุดสลิป beside the mark,brand-02.png,
+TS_003,Cover on a small phone,feature,CR-3,pass,"The way in without scrolling, nothing cut off",Open button in the first screen at 320 px wide,brand-02.png,
+TS_004,Press a month to see its bills,feature,CR-4,pass,Only that month's bills and totals,"1 bill, 700.00 in",brand-03.png,
+TS_005,Slips and the open bill side by side,feature,CR-5,pass,The list of slips stays beside the form,"2 slips beside 1,234.56",brand-04.png,
+TS_006,Bills on a laptop screen,feature,CR-6,pass,12 bills in view at 1440 by 900,12 rows fully in view,list-1440.png,
+TS_007,Five pictures at once,feature,KEEP-1,pass,Repeats and pairs are named,"1. Ready, 2. Ready, 3. Same as picture 1, 4. Paid by picture 5?, 5. Pays picture 4?",many-01.png,
+TS_007-2,Compared with saved bills too,feature,KEEP-1,pass,A slip that is saved is named,4. Already saved,many-04.png,
+TS_007-3,A pair is stored once,feature,KEEP-1,pass,One bill of 990.00 out,"1 stored, 990.00 out",many-03.png,
+TS_008,A 320 px phone screen,feature,KEEP-2,pass,"Nothing cut off, controls at least 44 px high and named","0 controls out of view, 0 too small, 0 without a name",screens-15.png,
+TS_008-2,Several pictures on a small phone,feature,KEEP-2,pass,No sideways scroll,Page fits 320 px,many-07.png,
+TS_009,What is sent,feature,KEEP-3,pass,"Text only, to the app's own address",1 request with 169 characters of text; no other address,screens-04.png,sent.json
+TS_010,Read a slip with no connection,feature,KEEP-4,pass,"Read, kept, and saved later","1,234.56 read; No connection. What you typed is still here",reports-03.png,offline.json
+TS_011,Totals behind Excel and PDF,feature,KEEP-5,pass,Files hold the same totals as the screen,"26 bills, 85,761.41 in, 25,680.18 out",reports-02.png,bills.xlsx;bills.pdf
+TS_012,Correct one bill and delete another,feature,KEEP-6,pass,"The change stays, the other is gone","25.05 out in the list, 2 bills stored",screens-12.png,
+TS_012-2,The session ends while typing,feature,KEEP-6,pass,The typed bill is still there after signing in,999 satang stored,screens-16.png,
+TS_013,A year at 200 bills a day,feature,KEEP-7,pass,Inside the free plan,"32% of the daily reads, 0.5% of requests, 5% of storage",list-1440.png,cost.json
