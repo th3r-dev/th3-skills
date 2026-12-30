@@ -30,8 +30,8 @@ SLIDE = 2.8
 SKILLS = [
     ("th3-skills", "the front door, routes the task",
      ["any job for this toolkit"], ["the skill that owns it,", "plans by default to build"]),
-    ("plans", "idea to a tested PR",
-     ["“prove this works”"], ["agent-kit, design, software-engineer,", "a PR built to a councilled spec"]),
+    ("plans", "a request to a tested result",
+     ["“build this big thing”,", "“change how it works”"], ["subtasks, tests with evidence,", "a report in your project"]),
     ("design", "screens, flows, banners, scored",
      ["a live page, a brief,", "an author's own 9.8"], ["a Figma screen and its flow,", "a banner; critic-scored 9.4"]),
     ("marketing", "prices, listings and posts",

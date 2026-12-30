@@ -26,7 +26,7 @@ REQUIRED = {
     "git": "install git, then re-run",
 }
 RECOMMENDED = {
-    "gh": "plans and agent-kit team open issues and PRs through it: https://cli.github.com, then `gh auth login`",
+    "gh": "only for tickets and PRs (plans when you ask for one, agent-kit team): https://cli.github.com, then `gh auth login`",
 }
 
 
@@ -61,7 +61,7 @@ def is_git_repo(root):
 def checks(root, which=shutil.which):
     rows = [(name, "required", bool(which(name)), hint) for name, hint in REQUIRED.items()]
     rows += [(name, "recommended", bool(which(name)), hint) for name, hint in RECOMMENDED.items()]
-    rows.append(("git repo", "recommended", is_git_repo(root), "plans, qa and devops expect a repo: `git init` or clone first"))
+    rows.append(("git repo", "recommended", is_git_repo(root), "work goes on a branch when there is one, qa and devops expect it: `git init` or clone first"))
     return rows
 
 

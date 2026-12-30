@@ -1,14 +1,16 @@
-<p align="center"><img src="assets/hero.svg" width="100%" alt="plans: one idea in, a tested PR out. Routes agent-kit, design, qa and devops through a spec-driven pipeline."></p>
+<p align="center"><img src="assets/hero.svg" width="100%" alt="plans: one request in, a tested result out. Sorts the request, writes the spec, splits it into tasks, checks the evidence with qa and reports in the project."></p>
 
 # plans
 
-Plan-then-build toolkit, one orchestrator over the other th3-skills.
+Plan the work, then do it: one orchestrator over the other th3-skills. It takes an idea to prove, a large request, or a change to a shipped feature. Tasks and results are tracked in the project, with no GitHub setup; a ticket and a PR are there when you ask for them.
 
 | Part | What it does |
 |---|---|
-| orchestrator ([SKILL.md](SKILL.md)) | Routes a loose idea through four phases: agent-kit sets up the team and model routing, design plus a councilled SRS cleans the requirement, flow-coder, qa and devops build it cheap and fast, with nothing hardcoded and with a `--selftest` on every script, then it ships as a ticket and a PR |
-| [`poc-spec-driven-builder`](poc-spec-driven-builder/SKILL.md) | The engine: research → SRS → five-advisor council → test matrix → build-to-green → report → PR, run autonomously without pausing for clarification |
-| [`templates/`](templates/) | The work bundle Phase 0 copies into a project's `.claude/`: a role-agent rule, a lead-loop command, a team board config and an MCP config stub |
+| orchestrator ([SKILL.md](SKILL.md)) | Sorts the request, asks once whether you want a ticket (default: no), then routes it: a councilled spec, subtasks with the riskiest idea first, code through flow-coder, tests designed and their evidence checked with qa, and a report |
+| [`scripts/track.py`](scripts/track.py) | Keeps the plan in `work/plans/<slug>/`: `track.json` for agents, `REPORT.md` for people. `close` passes only when every task is closed and the tests are verified |
+| [`templates/CHANGE.md`](templates/CHANGE.md) | The spec for changing a shipped feature: what it does today, what changes, what must not, who it touches, how to undo it |
+| [`poc-spec-driven-builder`](poc-spec-driven-builder/SKILL.md) | The engine: research → spec → five-advisor council → tasks → test plan → build → checked evidence → report, and a PR when there is a ticket. Runs without pausing for clarification |
+| [`templates/`](templates/) | For a standing team on GitHub, copied into a project's `.claude/`: a role-agent rule, a lead-loop command, a team board config and an MCP config stub |
 
 The agent's instructions are in [SKILL.md](SKILL.md); the background is in [references/best-practices.md](references/best-practices.md).
 
