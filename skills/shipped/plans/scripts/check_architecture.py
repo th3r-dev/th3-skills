@@ -245,7 +245,8 @@ def copy_checked(folder: Path, root: Path) -> str:
     if not source.is_dir() or not made.is_dir() or made.is_relative_to(source) or source.is_relative_to(made):
         return ""
     listed = ported(sections(text), made, False)[0]
-    if not (listed or any(compared(made, listed))) or copies(source, made, listed):
+    present = any((made / name).is_file() for name in listed) or any(compared(made, listed))
+    if not present or copies(source, made, listed):
         return ""
     return PurePosixPath(poc).as_posix()
 
@@ -453,6 +454,9 @@ def selftest() -> int:
         assert copy_checked(plan, root) == "", "a product that is a copy is not checked"
         (root / "src" / "cart.js").unlink()
         assert copy_checked(plan, root) == "", "an empty product has nothing checked"
+        (plan / DOC).write_text(good + "| src/cart.js | src/cart.js | orders | test/cart.js | same rules |\n", encoding="utf-8")
+        assert copy_checked(plan, root) == "", "a port that is only planned has nothing checked"
+        (plan / DOC).write_text(good, encoding="utf-8")
         (root / "src" / "cart.js").write_text(code.replace("item", "new"), encoding="utf-8")
         assert copy_checked(plan, root) == "../shop-poc"
         gone = SAMPLE.format(poc="../gone", product=".")
