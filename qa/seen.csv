@@ -1,0 +1,17 @@
+step,screenshot,seen,sha
+TS_001-2,screens-03.png,"yes: Form filled: name in Thai, 1234.56 marked to check, Kasikornbank, 015000000000001, 30/12/2026",ae2daa051c9b
+TS_003,screens-07.png,"yes: Money out, TEST SHOP, 3649.22, 099400000000001, INV1, ROOM9",a99e1f22a1d6
+TS_004,screens-08.png,"yes: QR code is damaged or was changed; payee, bank and reference empty; 55.20 marked to check",f77be3b62d9a
+TS_006,screens-01.png,"yes: Sign in form with the message That passcode is not right, no bills",1e9928c0af68
+TS_006-2,screens-02.png,"yes: Scan and Type buttons, empty list with No bills match",de67d575f114
+TS_006-3,screens-15.png,"yes: Three rows in Thai, the 9.99 bill saved, 1,244.55 in",2e4829bb3d13
+TS_007,screens-04.png,"yes: Saved. One row, Kasikornbank, 1,234.56, money in 1,234.56",fad81a31430e
+TS_008,screens-06.png,"yes: This slip is already saved, naming the first person and 30 Dec 2026; the second name is still in the form; one row",b638c12e45a2
+TS_009,screens-11.png,"yes: Two rows, 25.05 out and 1,234.56 in",8df7d270d84a
+TS_010,screens-09.png,yes: Nothing could be read from this picture; empty form open,d1159c2c8cf0
+TS_010-2,screens-10.png,"yes: Enter an amount such as 1,234.50, the 0 still in the field, one row",0dce25e6a919
+TS_011,screens-12.png,"yes: Name filter filled, one row, 1,234.56 in and 0.00 out",0c98f8370076
+TS_013,reports-02.png,"yes: Thai list from 01/12/2026, 85,761.41 in and 25,680.18 out",a09bdc01dfaf
+TS_014,screens-13.png,"yes: All labels in Thai, typed Thai text still in the form",f83828fbab82
+TS_015,reports-03.png,"yes: Form filled with 1234.56 and reference 778, No connection message, totals shown as dashes",6b65b468ac98
+TS_015-2,screens-14.png,"yes: Narrow Thai page, every row shows date, amount, name and both buttons",58907e76837d

@@ -1,0 +1,17 @@
+✔ checksum matches the published CRC-16/CCITT-FALSE check value (0.599625ms)
+✔ TS_003 payment patterns (2.624958ms)
+✔ a checksum with its leading zeros dropped still counts (1.716708ms)
+✔ TS_004 broken codes are refused with a reason (0.256625ms)
+✔ TS_016 one more pattern is a data change (0.145291ms)
+✔ money stays whole satang (0.102459ms)
+✔ amount, date and sender from slip text (6.29275ms)
+✔ amount above its label, and a label written with a split sara am (0.158375ms)
+✔ only two labelled readings that match are sure (0.165584ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.772167

@@ -1,0 +1,18 @@
+$ verify_evidence.py qa --claims qa/claims.txt
+# Evidence check: PASS
+
+$ track.py close scan-billing
+not done
+  - TS_006 is filed under FR-6, TEST_PLAN.md says FR-5
+  - TS_006-2 is filed under FR-6, TEST_PLAN.md says FR-5
+  - TS_006-3 is filed under FR-6, TEST_PLAN.md says FR-5
+  - TS_008 is filed under FR-7, TEST_PLAN.md says FR-6
+  - TS_009 is filed under FR-8, TEST_PLAN.md says FR-7
+  - TS_010-2 is filed under FR-5, TEST_PLAN.md says FR-7
+  - no task covers NFR-1, NFR-2, NFR-3
+exit 1
+
+# after correcting the labels and covering the three NFRs
+$ track.py close scan-billing
+closed, report at work/plans/scan-billing/REPORT.md
+exit 0

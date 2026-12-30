@@ -1,0 +1,4 @@
+30 slips | amount right 30 | shown as sure 16 | wrong but sure 0 | QR read 30, wrong 0 | sender right 30 | median 2.0 s, slowest 3.6 s
+30 slips | amount right 28 | shown as sure 20 | wrong but sure 0 | QR read 30, wrong 0 | sender right 30 | median 1.9 s, slowest 2.9 s
+30 slips | amount right 29 | shown as sure 17 | wrong but sure 0 | QR read 30, wrong 0 | sender right 29 | median 1.5 s, slowest 2.2 s
+30 slips | amount right 28 | shown as sure 18 | wrong but sure 0 | QR read 30, wrong 0 | sender right 30 | median 2.0 s, slowest 3.1 s

@@ -1,0 +1,26 @@
+step,title,kind,claim,status,expected,actual,screenshot,data
+TS_001,Amounts from 120 generated phone pictures,feature,FR-1,pass,At least 27 of every 30 amounts right and none wrong without a mark,"115 of 120 right, 28 or more in each set of 30; 0 wrong amounts shown as sure",,slips-summary.txt
+TS_001-2,A slip picture fills the form,feature,FR-1,pass,"Name, 1234.56, Kasikornbank, the slip reference and 30 Dec 2026 are filled in","{""party"":""นายทดสอบ นามสมมุติ"",""amount"":""1234.56"",""bank"":""004"",""reference"":""015000000000001"",""date"":""2026-12-30""}",screens-03.png,
+TS_002,Bank and reference from the same pictures,feature,FR-2,pass,Every code read gives the printed bank and reference,"120 of 120 read, 0 wrong",,slips-summary.txt
+TS_003,A bill payment code fills the payee,feature,FR-3,pass,"Money out, TEST SHOP, 3649.22, biller 099400000000001, INV1, ROOM9","out, TEST SHOP, 3649.22, 099400000000001, INV1, ROOM9",screens-07.png,
+TS_004,A changed code is not used,feature,FR-3,pass,The page says the QR code is damaged or changed and leaves the payee empty,"The QR code is damaged or was changed, so its details were not used.",screens-08.png,
+TS_005,The picture stays on the device,feature,FR-4,pass,"The only thing sent is the bill's text, to this app only","1 request, 169 characters of text, no other address contacted",,sent.json
+TS_006,A wrong passcode is refused,feature,FR-5,pass,The page says the passcode is not right and shows no bills,That passcode is not right.,screens-01.png,
+TS_006-2,The right passcode opens the bills,feature,FR-5,pass,The empty bill list and the scan button appear,No bills match. Change the dates or add a bill.,screens-02.png,
+TS_006-3,The session ends while typing,feature,FR-5,pass,After signing in again the typed bill is still there and saves,999 satang stored,screens-15.png,
+TS_007,The saved bill is in the list and the database,feature,FR-5,pass,"One row of 1,234.56 in the list and 123456 satang in the database","1,234.56 in the list, 123456 satang stored",screens-04.png,
+TS_008,The same slip is refused,feature,FR-6,pass,"A message names the saved bill, the form keeps its text, one bill stays stored","This slip is already saved: นายทดสอบ นามสมมุติ, 30 Dec 2026. 1 stored",screens-06.png,
+TS_009,Correct one bill and delete another,feature,FR-7,pass,25.05 out in the list and stored; the deleted bill is gone after a second press,"25.05 out in the list, 2 bills stored",screens-11.png,
+TS_010,A picture with nothing on it,feature,FR-7,pass,The page says nothing could be read and the amount stays empty,"Nothing could be read from this picture. Type the bill in, or try a straighter, brighter one.",screens-09.png,
+TS_010-2,An amount of 0 is refused,feature,FR-7,pass,The page asks for an amount and stores nothing,"Enter an amount such as 1,234.50. 1 stored",screens-10.png,
+TS_011,Filter by name,feature,FR-8,pass,"One row left, 1,234.56 in and 0.00 out","1,234.56 in, 0.00 out",screens-12.png,
+TS_012,Excel report,feature,FR-9,pass,"620 bills and the same totals as the database, dates as dates, long references whole","620 bills, 1783140.15 in, 598214.75 out, reference 0000000000000000359",,bills.xlsx
+TS_013,The list behind the PDF report,feature,FR-9,pass,"Only bills from 1 December on, with totals","26 bills, 85,761.41 in, 25,680.18 out",reports-02.png,bills.pdf
+TS_014,Switch to Thai with a form open,feature,FR-10,pass,Every label is Thai and the typed text is still there,บันทึกบิล / กำลังพิมพ์,screens-13.png,
+TS_015,Read a slip with no connection,feature,FR-11,pass,"The app opens, fills 1234.56 and says to save again when online","1234.56: No connection. What you typed is still here, so save again when you are online.",reports-03.png,
+TS_015-2,A 320 px phone screen,feature,FR-11,pass,"No sideways page scroll, every amount and button in view, every control at least 44 px high and named","Page width fits 320 px, 0 amounts or buttons out of view, 0 controls too small, 0 without a name",screens-14.png,
+TS_015-3,Save once the connection is back,feature,FR-11,pass,The bill is stored,123456 satang stored under reference 778,,offline.json
+TS_016,A made-up pattern as a data row,feature,FR-12,pass,A code nobody knows is read after one row is added to the data,"unknown before, bank 999 and 7.00 baht after",,unit.txt
+TS_017,Use of the free plan,feature,NFR-1,pass,Under 5% of each daily free limit at 200 bills a day,"0.48% of requests, 2.48% of rows read, 0.8% of rows written; storage 5.15% after a year",,cost.json
+TS_018,Time to read one slip,feature,NFR-2,pass,Under 15 seconds after the first load,"1.5 to 2.0 s in the middle, 3.6 s at worst, on this laptop",,slips-summary.txt
+TS_019,Money as whole satang,feature,NFR-3,pass,"1,234.56 is kept as 123456 and 1.234 is refused","123456 kept, 1.234 refused",,unit.txt

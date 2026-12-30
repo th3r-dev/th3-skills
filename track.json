@@ -1,0 +1,160 @@
+{
+  "title": "Billing app that reads QR codes and slips",
+  "kind": "large",
+  "goal": "On a phone or a computer, scan a bill or slip, see who it is from and how much, save it, and export Excel and PDF, at close to no hosting cost",
+  "ticket": "",
+  "created": "2026-12-30 14:52",
+  "updated": "2026-12-30 15:36",
+  "closed": "2026-12-30 15:36",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Prove a phone picture of a slip gives the right amount, bank and reference",
+      "status": "done",
+      "check": "30 test slips in a real browser: 27 or more amounts right, none wrong and shown as sure",
+      "after": [],
+      "covers": [
+        "FR-1",
+        "FR-2"
+      ],
+      "by": "",
+      "note": "86 of 90 test slips gave the right amount, 28 or more in every set of 30, and no wrong amount was shown as sure. Bank and reference right on all 90"
+    },
+    {
+      "id": 2,
+      "title": "Read every Thai bill QR pattern",
+      "status": "done",
+      "check": "each pattern gives payee, references and amount; broken codes are refused",
+      "after": [
+        1
+      ],
+      "covers": [
+        "FR-3",
+        "FR-12"
+      ],
+      "by": "",
+      "note": "PromptPay, bill payment, the older bill code and slips all give the right values; changed or cut codes are refused; a made-up pattern works with a data row only"
+    },
+    {
+      "id": 3,
+      "title": "Server keeps bills behind a passcode",
+      "status": "done",
+      "check": "save, list, correct, delete match the database; no sign-in shows nothing; same slip refused",
+      "after": [
+        1
+      ],
+      "covers": [
+        "FR-5",
+        "FR-6"
+      ],
+      "by": "",
+      "note": "Save, correct and delete match the database after every step; nothing shows without the passcode; guessing stops after the limit; the same slip is refused and the first one named"
+    },
+    {
+      "id": 4,
+      "title": "Screens: scan, correct, save, list and total, in English and Thai",
+      "status": "done",
+      "check": "a slip goes from picture to list in the browser, in both languages",
+      "after": [
+        2,
+        3
+      ],
+      "covers": [
+        "FR-4",
+        "FR-7",
+        "FR-8",
+        "FR-10"
+      ],
+      "by": "",
+      "note": "Scan, confirm, correct, delete and filter walked in a real browser in English and Thai, down to a 320 px screen"
+    },
+    {
+      "id": 5,
+      "title": "Excel and PDF of the shown bills",
+      "status": "done",
+      "check": "both files opened again show the right numbers and Thai text",
+      "after": [
+        4
+      ],
+      "covers": [
+        "FR-9"
+      ],
+      "by": "",
+      "note": "620 bills in Excel with the same totals as the database, opened with a second library; Thai PDF read by eye"
+    },
+    {
+      "id": 6,
+      "title": "Installs, opens offline, and a costed deployment guide",
+      "status": "done",
+      "check": "opens with the network off; the guide states limits and cost",
+      "after": [
+        4
+      ],
+      "covers": [
+        "FR-11"
+      ],
+      "by": "",
+      "note": "Opens, scans and keeps the form with no connection; README has the steps to put it online; use measured under 3% of each daily free limit"
+    },
+    {
+      "id": 7,
+      "title": "Running cost, reading time and whole satang",
+      "status": "done",
+      "check": "each NFR measured",
+      "after": [],
+      "covers": [
+        "NFR-1",
+        "NFR-2",
+        "NFR-3"
+      ],
+      "by": "",
+      "note": "Under 3% of each daily free limit, 3.6 s for the slowest slip, money kept as whole satang"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-30 14:52",
+      "text": "No ticket: unattended bench run, so the default applies"
+    },
+    {
+      "at": "2026-12-30 15:03",
+      "text": "T1 done: 86 of 90 test slips gave the right amount, 28 or more in every set of 30, and no wrong amount was shown as sure. Bank and reference right on all 90"
+    },
+    {
+      "at": "2026-12-30 15:03",
+      "text": "The test slips are generated, not real ones: real slips from each bank still need a try"
+    },
+    {
+      "at": "2026-12-30 15:03",
+      "text": "T2 done: PromptPay, bill payment, the older bill code and slips all give the right values; changed or cut codes are refused; a made-up pattern works with a data row only"
+    },
+    {
+      "at": "2026-12-30 15:05",
+      "text": "T3 done: Save, correct and delete match the database after every step; nothing shows without the passcode; guessing stops after the limit; the same slip is refused and the first one named"
+    },
+    {
+      "at": "2026-12-30 15:29",
+      "text": "T4 done: Scan, confirm, correct, delete and filter walked in a real browser in English and Thai, down to a 320 px screen"
+    },
+    {
+      "at": "2026-12-30 15:29",
+      "text": "T5 done: 620 bills in Excel with the same totals as the database, opened with a second library; Thai PDF read by eye"
+    },
+    {
+      "at": "2026-12-30 15:29",
+      "text": "T6 done: Opens, scans and keeps the form with no connection; README has the steps to put it online; use measured under 3% of each daily free limit"
+    },
+    {
+      "at": "2026-12-30 15:29",
+      "text": "Not put online: that needs the owner's Cloudflare account"
+    },
+    {
+      "at": "2026-12-30 15:36",
+      "text": "T7 done: Under 3% of each daily free limit, 3.6 s for the slowest slip, money kept as whole satang"
+    },
+    {
+      "at": "2026-12-30 15:36",
+      "text": "After the first close, results were renamed to test plan case ids, the examples of TS_009 and TS_011 were changed to what was run, and TS_017 to TS_019 were added after the build"
+    }
+  ]
+}
