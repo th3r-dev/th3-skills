@@ -9,8 +9,8 @@
   review.py --selftest
 
 Mark each question in the page: <dd data-ask="id" data-options="Recommended|Other">. Without data-options the user
-types the answer. The page is served on 127.0.0.1 under a one-time address, with the files beside and below it, and
-gets the answer fields added as it is served; the file on disk is not changed. The questions are numbered, with
+types the answer. The page is served on 127.0.0.1 under a one-time address, with the files beside and below it, all
+read once when the command starts; it gets the answer fields added and the file on disk is not changed. The questions are numbered, with
 Previous, Next, a button for each and one that jumps to those not answered. The user picks, adds notes and presses
 Approve (every question answered) or Ask for changes. The answers are printed and saved beside the page as
 <page>.answers.toon.
@@ -44,8 +44,11 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 VERDICTS = ("approved", "changes")
+SETTINGS_FILE = "review.toon"
+NOT_AN_ANSWER = "not an answer to this page"
 DEFAULTS = {"minutes": 120.0, "close": True}
 LIMIT = 200_000
+FOLDER_LIMIT = 100_000_000
 NUMBER = re.compile(r"-?\d+(\.\d+)?([eE][+-]?\d+)?")
 STYLE = """
 .rv-box{margin:12px 0 0;padding:10px 12px;border:2px dashed #b45309;border-radius:10px;background:#fff;color:#111;
@@ -207,7 +210,7 @@ SCRIPT = """
     if (reply && reply.ok) finish("Sent to the agent.", true);
     else status.textContent = reply ? await reply.text() : "Not sent: the agent has stopped waiting.";
   };
-  const end = Date.now() + settings.seconds * 1000;
+  const end = settings.end;
   const two = (n) => String(n).padStart(2, "0");
   const tick = () => {
     const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -256,7 +259,7 @@ def asked(text: str) -> dict[str, list[str]]:
 def settings(page: Path) -> dict:
     found = dict(DEFAULTS)
     for folder in reversed([page.parent, *page.parent.parents][:4]):
-        file = folder / "review.toon"
+        file = folder / SETTINGS_FILE
         if not file.is_file():
             continue
         for line in filter(str.strip, file.read_text(encoding="utf-8").splitlines()):
@@ -279,15 +282,15 @@ def toon(value: str) -> str:
 
 def answered(body: object, questions: dict[str, list[str]]) -> str:
     if not isinstance(body, dict):
-        raise ValueError("not an answer to this page")
+        raise ValueError(NOT_AN_ANSWER)
     verdict, answers, comment = body.get("verdict"), body.get("answers"), body.get("comment", "")
     if verdict not in VERDICTS or not isinstance(answers, dict) or not isinstance(comment, str) or set(answers) - set(questions):
-        raise ValueError("not an answer to this page")
+        raise ValueError(NOT_AN_ANSWER)
     rows = []
     for name, options in questions.items():
         given = answers.get(name, {})
         if not isinstance(given, dict):
-            raise ValueError("not an answer to this page")
+            raise ValueError(NOT_AN_ANSWER)
         choice, note = str(given.get("choice", "")).strip(), str(given.get("note", "")).strip()
         if choice and options and choice not in options:
             raise ValueError(f"{name}: not one of its options")
@@ -299,25 +302,41 @@ def answered(body: object, questions: dict[str, list[str]]) -> str:
     return "\n".join([*lines, f"comment: {toon(comment.strip())}"]) + "\n"
 
 
-def with_fields(text: str, seconds: int, close: bool) -> str:
-    added = f"<style>{STYLE}</style><script>{SCRIPT}({json.dumps({'seconds': seconds, 'close': close})});</script>"
+def with_fields(text: str, end: int, close: bool) -> str:
+    added = f"<style>{STYLE}</style><script>{SCRIPT}({json.dumps({'end': end, 'close': close})});</script>"
     before, closing, after = text.rpartition("</body>")
     return before + added + closing + after if closing else text + added
 
 
-def handler(page: Path, token: str, config: dict, done: list[str], stop: threading.Event) -> type[BaseHTTPRequestHandler]:
-    folder, base = page.parent, f"/{token}/"
-    deadline = time.monotonic() + config["minutes"] * 60
+def beside(page: Path, limit: int = FOLDER_LIMIT) -> dict[str, tuple[bytes, str]]:
+    folder, found, total = page.parent, {}, 0
+    for file in folder.rglob("*"):
+        name = file.relative_to(folder)
+        if not file.is_file() or any(part.startswith(".") for part in name.parts) or not file.resolve().is_relative_to(folder):
+            continue
+        total += file.stat().st_size
+        if total > limit:
+            raise ValueError(f"{folder}: too much beside the page to serve: give the page its own report folder")
+        found[name.as_posix()] = (file.read_bytes(), mimetypes.guess_type(file.name)[0] or "application/octet-stream")
+    return found
+
+
+def handler(page: str, token: str, files: dict[str, tuple[bytes, str]], questions: dict[str, list[str]],
+            done: list[str], stop: threading.Event) -> type[BaseHTTPRequestHandler]:
+    base = f"/{token}/"
 
     class Page(BaseHTTPRequestHandler):
         def log_message(self, *args) -> None:
-            pass
+            """Log nothing: a request line holds the one-time token."""
 
-        def reply(self, status: int, body: bytes, kind: str = "text/plain; charset=utf-8") -> None:
+        def reply(self, status: int, body: bytes, kind: str = "text/plain; charset=utf-8", policy: str = "") -> None:
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            if policy:
+                self.send_header("Content-Security-Policy", policy)
             self.end_headers()
             self.wfile.write(body)
 
@@ -332,15 +351,10 @@ def handler(page: Path, token: str, config: dict, done: list[str], stop: threadi
             name = self.inside()
             if name == "alive":
                 return self.reply(204, b"")
-            target = None if name is None else (folder / name).resolve()
-            if (target is None or not target.is_relative_to(folder) or not target.is_file()
-                    or any(part.startswith(".") for part in target.relative_to(folder).parts)):
+            found = files.get(name)
+            if found is None:
                 return self.reply(404, b"not found")
-            if target == page:
-                seconds = max(0, round(deadline - time.monotonic()))
-                text = with_fields(page.read_text(encoding="utf-8"), seconds, config["close"])
-                return self.reply(200, text.encode(), "text/html; charset=utf-8")
-            return self.reply(200, target.read_bytes(), mimetypes.guess_type(target.name)[0] or "application/octet-stream")
+            self.reply(200, *found, policy="" if name == page else "sandbox")
 
         def do_POST(self) -> None:
             if self.inside() != "answers":
@@ -351,7 +365,7 @@ def handler(page: Path, token: str, config: dict, done: list[str], stop: threadi
                 size = int(self.headers.get("Content-Length") or 0)
                 if not 0 < size <= LIMIT:
                     return self.reply(413, b"too long")
-                done.append(answered(json.loads(self.rfile.read(size)), asked(page.read_text(encoding="utf-8"))))
+                done.append(answered(json.loads(self.rfile.read(size)), questions))
             except ValueError as error:
                 return self.reply(400, str(error).encode())
             self.reply(200, b"sent")
@@ -361,14 +375,18 @@ def handler(page: Path, token: str, config: dict, done: list[str], stop: threadi
 
 
 def review(page: Path, minutes: float | None, show: bool) -> int:
-    asked(page.read_text(encoding="utf-8"))
+    text = page.read_text(encoding="utf-8")
+    questions = asked(text)
     config = settings(page)
     if minutes is not None:
         config["minutes"] = minutes
+    files = beside(page)
+    end = round((time.time() + config["minutes"] * 60) * 1000)
+    files[page.name] = (with_fields(text, end, config["close"]).encode(), "text/html; charset=utf-8")
     done: list[str] = []
     stop = threading.Event()
     token = secrets.token_urlsafe(16)
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler(page, token, config, done, stop)) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler(page.name, token, files, questions, done, stop)) as server:
         url = f"http://127.0.0.1:{server.server_address[1]}/{token}/{quote(page.name)}"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         print(f"Review page: {url}", file=sys.stderr, flush=True)
@@ -394,28 +412,34 @@ def selftest() -> int:
         (folder / "shot.png").write_bytes(b"png")
         (folder / ".env").write_text("secret", encoding="utf-8")
         (folder.parent / "outside.txt").write_text("secret", encoding="utf-8")
-        assert list(asked(page.read_text(encoding="utf-8")).items()) == [("db", ["SQLite, one file", "PostgreSQL"]), ("budget", [])]
+        (folder / "link.txt").symlink_to(folder.parent / "outside.txt")
+        choice, why = "SQLite, one file", "keep it low"
+        assert list(asked(page.read_text(encoding="utf-8")).items()) == [("db", [choice, "PostgreSQL"]), ("budget", [])]
+        assert sorted(beside(page)) == ["design.html", "shot.png"]
+        with contextlib.suppress(ValueError):
+            beside(page, limit=1)
+            raise AssertionError("an oversized folder was accepted")
         for bad in ("<body></body>", '<p data-ask=""></p>', '<p data-ask="a"></p><p data-ask="a"></p>'):
             with contextlib.suppress(ValueError):
                 asked(bad)
                 raise AssertionError(bad)
-        assert toon("500") == '"500"' and toon("keep it low") == "keep it low" and toon("a\nb") == '"a\\nb"'
+        assert toon("500") == '"500"' and toon(why) == why and toon("a\nb") == '"a\\nb"'
 
         assert settings(page) == {"minutes": 120.0, "close": True}
-        (folder.parent / "review.toon").write_text("minutes: 30\nclose: false\n", encoding="utf-8")
-        (folder / "review.toon").write_text("minutes: 5\n", encoding="utf-8")
+        (folder.parent / SETTINGS_FILE).write_text("minutes: 30\nclose: false\n", encoding="utf-8")
+        (folder / SETTINGS_FILE).write_text("minutes: 5\n", encoding="utf-8")
         assert settings(page) == {"minutes": 5.0, "close": False}
         for bad in ("minute: 5", "minutes: 0", "minutes: 99999", "minutes: soon", "close: yes"):
-            (folder / "review.toon").write_text(bad, encoding="utf-8")
+            (folder / SETTINGS_FILE).write_text(bad, encoding="utf-8")
             with contextlib.suppress(ValueError):
                 settings(page)
                 raise AssertionError(bad)
         with contextlib.redirect_stderr(io.StringIO()):
             assert main([str(page), "--no-open"]) == 2
-        (folder / "review.toon").unlink()
+        (folder / SETTINGS_FILE).unlink()
 
         good = {"verdict": "approved", "comment": "",
-                "answers": {"db": {"choice": "SQLite, one file"}, "budget": {"choice": "500", "note": "keep it low"}}}
+                "answers": {"db": {"choice": choice}, "budget": {"choice": "500", "note": why}}}
         err, out, result = io.StringIO(), io.StringIO(), []
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
             worker = threading.Thread(target=lambda: result.append(main([str(page), "--no-open", "--timeout", "1"])))
@@ -427,29 +451,31 @@ def selftest() -> int:
             url = urlsplit(err.getvalue().split("Review page: ")[1].split()[0])
             root = url.path.rsplit("/", 1)[0]
 
-            def ask(method: str, path: str, body: str | None = None, **headers: str) -> tuple[int, bytes]:
+            def ask(method: str, path: str, body: str | None = None, **headers: str) -> tuple[int, bytes, http.client.HTTPMessage]:
                 link = http.client.HTTPConnection(url.netloc, timeout=10)
                 link.request(method, path, body=body, headers=headers)
                 got = link.getresponse()
-                return got.status, got.read()
+                return got.status, got.read(), got.headers
 
             def send(payload: object, kind: str = "application/json", **headers: str) -> int:
                 return ask("POST", f"{root}/answers", json.dumps(payload), **{"Content-Type": kind}, **headers)[0]
 
-            status, text = ask("GET", url.path)
+            status, text, sent = ask("GET", url.path)
             assert status == 200 and b"data-ask" in text and b"rv-bar" in text
-            given = re.search(rb'\{"seconds": (\d+), "close": false\}', text)
-            assert given and 0 < int(given[1]) <= 60
+            given = re.search(rb'\{"end": (\d+), "close": false\}', text)
+            assert given and 0 < int(given[1]) / 1000 - time.time() <= 60
+            assert sent["X-Content-Type-Options"] == "nosniff" and sent["Content-Security-Policy"] is None
+            status, text, sent = ask("GET", f"{root}/shot.png")
+            assert (status, text, sent["Content-Security-Policy"]) == (200, b"png", "sandbox")
             assert "rv-bar" not in page.read_text(encoding="utf-8")
-            assert ask("GET", f"{root}/alive") == (204, b"")
-            assert ask("GET", f"{root}/shot.png") == (200, b"png")
-            for path in ("/design.html", f"{root}/.env", f"{root}/../outside.txt", f"{root}/%2e%2e/outside.txt", f"{root}/missing"):
+            assert ask("GET", f"{root}/alive")[:2] == (204, b"")
+            for path in ("/design.html", f"{root}/.env", f"{root}/../outside.txt", f"{root}/%2e%2e/outside.txt", f"{root}/missing", f"{root}/link.txt"):
                 assert ask("GET", path)[0] == 404, path
             for path in (url.path, f"{root}/alive"):
                 assert ask("GET", path, Host="evil.example")[0] == 404, path
             assert send(good, kind="text/plain") == 415
             assert send(good, Host="evil.example") == 404
-            assert send({**good, "answers": {"db": {"choice": "SQLite, one file"}}}) == 400
+            assert send({**good, "answers": {"db": {"choice": choice}}}) == 400
             assert send({**good, "answers": {"db": {"choice": "MySQL"}}, "verdict": "changes"}) == 400
             assert send({**good, "answers": {"nope": {}}}) == 400
             assert send([1]) == 400 and send({**good, "verdict": "yes"}) == 400
