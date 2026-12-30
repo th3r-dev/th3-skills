@@ -72,7 +72,9 @@ uv run --script <plans>/scripts/check_architecture.py work/plans/<slug> [--built
 empty section, a setup row without `user` or `assumed`, a requirement no part owns, a target without a number, product
 and PoC folders that contain each other, and a product source file that is mostly PoC lines and isn't listed as
 ported. A ported file brings its tests, unless it is markup or a `*.config.*` file. `PoC code` and `Product code`
-are read from the project root, and the files in the Code table from those two folders.
+are read from the project root, and the files in the Code table from those two folders. Files in dot folders and
+framework starter files (`*.config.*`, `*.d.ts`, `main.tsx`, `layout.tsx`, the starter stylesheets, Django's
+`manage.py`, `settings.py`, `wsgi.py`, `asgi.py`) are not compared.
 
 A product made with `--from` needs the PoC folder for that last check. Once it has passed with the folder there, the
 tracker remembers it, and a machine without the folder gets a caution in the report instead of a failure.

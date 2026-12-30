@@ -12,8 +12,10 @@ templates/ARCHITECTURE.md is the shape. It passes when the user approved it or i
 didn't write it challenged it (or it says why nobody did), every section is filled, each setup row says who decided,
 each requirement id in the plan's spec is owned by a part, each quality target has a number, the product and PoC
 folders are apart, and no product source file is mostly PoC lines without being listed as ported. A ported file brings
-its tests, unless it is markup or a *.config.* file. Tests, vendor and
-build folders, work/, design/ and files under 10 real lines are not compared. --built also needs the product folder
+its tests, unless it is markup or a *.config.* file. Tests, vendor and build folders, dot folders, work/, design/, files
+under 10 real lines and framework starter files are not compared: *.config.*, *.d.ts, main.jsx/tsx, layout.jsx/tsx,
+globals.css, index.css, App.css, reportWebVitals, setupTests, polyfills, and Django's manage.py, settings.py, wsgi.py
+and asgi.py. --built also needs the product folder
 and the tests of ported files to be there.
 
 A product made from a PoC needs the PoC folder for the copy check. Once that check has passed with the folder there,
@@ -42,6 +44,9 @@ CODE = {".astro", ".c", ".cjs", ".cpp", ".cs", ".css", ".dart", ".go", ".h", ".h
         ".luau", ".mjs", ".php", ".py", ".rb", ".rs", ".scss", ".sh", ".sql", ".svelte", ".swift", ".ts", ".tsx", ".vue"}
 MARKUP = {".css", ".html", ".scss"}
 CONFIG = re.compile(r"\.config\.\w+$")
+STARTER = re.compile(
+    r"\.config\.\w+$|\.d\.ts$|^(?:manage|wsgi|asgi|settings)\.py$|^(?:main|layout)\.[jt]sx$"
+    r"|^(?:globals|index|App)\.css$|^(?:reportWebVitals|setupTests|polyfills)\.[jt]s$")
 USER_APPROVED = re.compile(r"user\W+\d{4}-\d\d-\d\d\b", re.I)
 SKIPPED = {".git", ".next", ".nuxt", ".output", ".svelte-kit", ".turbo", ".venv", ".wrangler", "__pycache__", "build",
            "coverage", "dist", "node_modules", "target", "vendor", "venv"}
@@ -181,8 +186,9 @@ def ported(parts: dict, product: Path, built: bool) -> tuple[set[str], list[str]
 def code_files(base: Path):
     for here, folders, names in os.walk(base):
         skip = SKIPPED | RECORDS if Path(here) == base else SKIPPED
-        folders[:] = sorted(f for f in folders if f not in skip)
-        yield from (Path(here) / n for n in sorted(names) if Path(n).suffix.lower() in CODE and ".min." not in n)
+        folders[:] = sorted(f for f in folders if f not in skip and not f.startswith("."))
+        found = (Path(here) / n for n in sorted(names) if Path(n).suffix.lower() in CODE and ".min." not in n)
+        yield from (p for p in found if p.is_file())
 
 
 def real_lines(path: Path) -> list[str]:
@@ -193,7 +199,7 @@ def real_lines(path: Path) -> list[str]:
 def compared(product: Path, listed: set[str]):
     for path in code_files(product):
         inside = path.relative_to(product)
-        if inside.as_posix() in listed or TEST_FOLDERS & set(inside.parts[:-1]) or TEST_NAME.search(inside.name):
+        if inside.as_posix() in listed or TEST_FOLDERS & set(inside.parts[:-1]) or TEST_NAME.search(inside.name) or STARTER.search(inside.name):
             continue
         own = real_lines(path)
         if len(own) >= TINY:
@@ -418,6 +424,14 @@ def selftest() -> int:
         says("is not there", SAMPLE.format(poc="../shop-poc", product="app"), built=True)
         says("is not a folder", SAMPLE.format(poc="../gone", product="."))
         says(doc=SAMPLE.format(poc="none, there was no PoC", product="."))
+        for name in (".claude/scripts/tool.py", "src/main.tsx", "app/layout.tsx", "env.d.ts", "manage.py", "vite.config.ts"):
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(code, encoding="utf-8")
+        (root / "src" / "dangling.js").symlink_to(base / "gone.js")
+        says()
+        (root / "src" / "main.ts").write_text(code, encoding="utf-8")
+        says("src/main.ts: 100%")
+        (root / "src" / "main.ts").unlink()
         (plan / "track.json").write_text('{"from": "idea"}', encoding="utf-8")
         says("this plan was built from idea", SAMPLE.format(poc="none", product="."))
 
