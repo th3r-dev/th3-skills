@@ -44,8 +44,9 @@ th3-skill that already owns that job, so nothing here re-implements what another
    whatever its kind, gets [system design](../software-engineer/system-design/SKILL.md) before its first build task.
    A new request added to a finished plan says it too (`T add ... --system same|grows`). When the answer changes on the
    way, say it with `T system <slug> grows --why "<what>"`. After a change from `same`, on a finished plan, or with
-   `T add --system grows`, `ARCHITECTURE.md` and the design check count as stale until each one changes. Saying it for
-   the first time on a running plan, or saying it again, marks nothing: update them all the same.
+   `T add --system grows`, `ARCHITECTURE.md` and the design check count as stale until each one changes (for the design
+   check: bench again, score, verify). Saying it for the first time on a running plan, or saying it again, marks
+   nothing: update them all the same.
 
    A bug fix, or a change that is clear and fits in one file, needs no plan: use
    [`flow-coder`](../software-engineer/flow-coder/SKILL.md). When it changes how a screen looks, start at

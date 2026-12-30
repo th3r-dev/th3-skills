@@ -262,8 +262,10 @@ def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
     pictures = [r.get("step") for r in results(folder) if r.get("screenshot", "").lower().endswith(PICTURES)]
     if screens == "none" and pictures:
         return [f"the plan says it has no screens, but {pictures[0]} shows one: set same, new or rework"]
-    if needs_design(plan) and not skip and (verdict := design_verdict(folder, plan.get("stale", {}))) != "PASS":
-        return [f"design is {verdict}: run the design skill and its verify_design.py, or give --no-design a reason"]
+    if needs_design(plan) and not skip and (verdict := design_verdict(folder, stale := plan.get("stale", {}))) != "PASS":
+        todo = ("the plan grew, so bench it again with glance.py, score it under new critic names and run verify_design.py"
+                if stale.get(DESIGN_CHECK) == fingerprint(folder / DESIGN_CHECK) else "run the design skill and its verify_design.py")
+        return [f"design is {verdict}: {todo}, or give --no-design a reason"]
     if screens == "rework" and needs_design(plan) and not skip and not benched(folder / "design" / "before" / "glance.toon"):
         return ["a rework needs the old screens benched before the first edit, in design/before/glance.toon: run glance.py on the "
                 "old version with --out design/before, or give --no-design a reason"]
@@ -1171,7 +1173,7 @@ def selftest() -> int:
         expect(1, "no user flow for the new screens", "start", "sections", "1")
         (look / "design/flow.md").write_text("word " * SHORTEST, encoding="utf-8")
         expect(0, "in progress", "start", "sections", "1")
-        expect(1, "design is OUT OF DATE", "close", "sections", "--no-tests", "x")
+        expect(1, "design is OUT OF DATE: the plan grew, so bench it again", "close", "sections", "--no-tests", "x")
 
         spike = plan("spike", "--kind", "poc", "--screens", "none", "--system", "same")
         expect(0, "in progress", "start", "spike", "1")
