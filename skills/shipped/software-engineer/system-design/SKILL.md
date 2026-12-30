@@ -39,11 +39,12 @@ names the part it goes into, its tests come with it, and the reason is written.
    the spec, asked what breaks. Answer each objection under Challenge. No second reader possible: write
    `Challenged by: nobody, <why>`.
 5. **Show the main choices** before the first build task, the same way: what you took, instead of what, and why.
-   Record `Approved: user <date>, <what they picked>`, or `assumed, <why>` when nobody can answer.
+   Record `Approved: user <date>, <what they picked>`, or `assumed, <why>` when nobody can answer. Their approval of the
+   setup questions (step 2) is not this one.
 6. **Design the screens**, when there are any: design system and user flow
    ([design core](../../design/core/SKILL.md#build-from-a-short-prompt),
-   [product design](../../design/core/references/product-design.md)). New screens or sections need the plan's
-   `design/flow.md` before any code, server code included.
+   [product design](../../design/core/references/product-design.md)). New screens or sections need their
+   `design/flow.md`, in the plan or in the project, before any code, server code included.
 7. **Split into parts**, one task each. The first is the walking skeleton: starter, lint, test, CI, README, env
    example, and one thin slice through every layer, end to end.
 8. **Build one part at a time** with [flow-coder](../flow-coder/SKILL.md) and [qa](../qa/SKILL.md), each tested before
@@ -71,7 +72,13 @@ uv run --script <plans>/scripts/check_architecture.py work/plans/<slug> [--built
 [`check_architecture.py`](../../plans/scripts/check_architecture.py) fails on a missing approval or challenge, an
 empty section, a setup row without `user` or `assumed`, a requirement no part owns, a target without a number, product
 and PoC folders that contain each other, and a product source file that is mostly PoC lines and isn't listed as
-ported. A ported file brings its tests, unless it is markup or a `*.config.*` file.
+ported. A ported file brings its tests, unless it is markup or a `*.config.*` file. `PoC code` and `Product code`
+are read from the project root, and the files in the Code table from those two folders. Files in dot folders and
+framework starter files (`*.config.*`, `*.d.ts`, `main.tsx`, `layout.tsx`, the starter stylesheets, Django's
+`manage.py`, `settings.py`, `wsgi.py`, `asgi.py`) are not compared.
+
+A product made with `--from` needs the PoC folder for that last check. Once it has passed with the folder there, the
+tracker remembers it, and a machine without the folder gets a caution in the report instead of a failure.
 
 The plan tracker, `T` = `uv run --script <plans>/scripts/track.py`, runs this check on `T start` and `T close`.
 `--no-architecture "<why>"` records a skip, and the report says so at the top.
@@ -80,4 +87,5 @@ The plan tracker, `T` = `uv run --script <plans>/scripts/track.py`, runs this ch
 
 A request that changes the system updates `ARCHITECTURE.md` before any code. Record it first,
 `T system <slug> grows --why "<what it adds>"`, then update the file, ask about what is new, and repeat steps 4 and 5.
+When the plan was finished, or was `same` before, the tracker holds the build until the file has changed.
 A new plan copies the last one in and updates it; `T start` refuses an unchanged copy.

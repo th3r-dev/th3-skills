@@ -13,7 +13,9 @@ types the answer. The page is served on 127.0.0.1 under a one-time address, with
 read once when the command starts; it gets the answer fields added and the file on disk is not changed. The questions are numbered, with
 Previous, Next, a button for each and one that jumps to those not answered. The user picks, adds notes and presses
 Approve (every question answered) or Ask for changes. The answers are printed and saved beside the page as
-<page>.answers.toon.
+<page>.answers.toon; the file from an earlier round is deleted when the command starts. A page with a
+Content-Security-Policy <meta>, a <base href> or a data-ask inside <template> is refused, since the answer fields can't
+work on it.
 
 The page counts down to the timeout. It closes its tab after the answers are sent, and at zero if nothing was entered.
 review.toon sets both, in the page's folder or up to three folders above it; the nearest wins:
@@ -239,17 +241,32 @@ class Asks(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.found: list[tuple[str, list[str]]] = []
+        self.templates = 0
+        self.unusable = ""
 
     def handle_starttag(self, tag, attrs):
         given = dict(attrs)
+        self.templates += tag == "template"
+        if tag == "meta" and (given.get("http-equiv") or "").strip().lower() == "content-security-policy":
+            self.unusable = "its Content-Security-Policy <meta> blocks the added script"
+        if tag == "base" and given.get("href"):
+            self.unusable = "its <base href> sends the answers somewhere else"
         if "data-ask" in given:
+            if self.templates:
+                self.unusable = "a data-ask inside <template> is never shown"
             options = [o.strip() for o in (given.get("data-options") or "").split("|") if o.strip()]
             self.found.append(((given["data-ask"] or "").strip(), options))
+
+    def handle_endtag(self, tag):
+        if tag == "template" and self.templates:
+            self.templates -= 1
 
 
 def asked(text: str) -> dict[str, list[str]]:
     reader = Asks()
     reader.feed(text)
+    if reader.unusable:
+        raise ValueError(f"the answer fields cannot work on this page: {reader.unusable}")
     questions = dict(reader.found)
     if not questions or "" in questions or len(questions) < len(reader.found):
         raise ValueError('mark each question with its own data-ask="id" (none found, an empty id or one used twice)')
@@ -274,6 +291,7 @@ def settings(page: Path) -> dict:
 
 
 def toon(value: str) -> str:
+    value = value.encode("utf-8", "replace").decode("utf-8")
     clean = "".join(c for c in value if c >= " " or c in "\n\r\t")
     plain = (clean and clean == clean.strip() and not clean.startswith("-") and not any(c in clean for c in ',:"\\[]{}\n\r\t')
              and clean not in {"true", "false", "null"} and not NUMBER.fullmatch(clean))
@@ -376,6 +394,8 @@ def handler(page: str, token: str, files: dict[str, tuple[bytes, str]], question
 
 def review(page: Path, minutes: float | None, show: bool) -> int:
     text = page.read_text(encoding="utf-8")
+    saved = page.with_suffix(".answers.toon")
+    saved.unlink(missing_ok=True)
     questions = asked(text)
     config = settings(page)
     if minutes is not None:
@@ -397,8 +417,11 @@ def review(page: Path, minutes: float | None, show: bool) -> int:
     if not sent:
         print("no answer: the page was not sent before the timeout", file=sys.stderr)
         return 3
-    page.with_suffix(".answers.toon").write_text(done[0], encoding="utf-8")
     print(done[0], end="", flush=True)
+    try:
+        saved.write_text(done[0], encoding="utf-8")
+    except OSError as error:
+        print(f"could not save {saved.name}, the answers are above: {error}", file=sys.stderr)
     return 0
 
 
@@ -440,15 +463,18 @@ def selftest() -> int:
 
         good = {"verdict": "approved", "comment": "",
                 "answers": {"db": {"choice": choice}, "budget": {"choice": "500", "note": why}}}
+        def address(said: io.StringIO):
+            for _ in range(200):
+                if "Review page: " in said.getvalue():
+                    break
+                time.sleep(0.05)
+            return urlsplit(said.getvalue().split("Review page: ")[1].split()[0])
+
         err, out, result = io.StringIO(), io.StringIO(), []
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
             worker = threading.Thread(target=lambda: result.append(main([str(page), "--no-open", "--timeout", "1"])))
             worker.start()
-            for _ in range(200):
-                if "Review page: " in err.getvalue():
-                    break
-                time.sleep(0.05)
-            url = urlsplit(err.getvalue().split("Review page: ")[1].split()[0])
+            url = address(err)
             root = url.path.rsplit("/", 1)[0]
 
             def ask(method: str, path: str, body: str | None = None, **headers: str) -> tuple[int, bytes, http.client.HTTPMessage]:
@@ -486,8 +512,31 @@ def selftest() -> int:
         assert result == [0] and out.getvalue() == wanted, (result, out.getvalue())
         assert page.with_suffix(".answers.toon").read_text(encoding="utf-8") == wanted
 
+        err, out, result = io.StringIO(), io.StringIO(), []
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            worker = threading.Thread(target=lambda: result.append(main([str(page), "--no-open", "--timeout", "1"])))
+            worker.start()
+            url = address(err)
+            root = url.path.rsplit("/", 1)[0]
+            page.with_suffix(".answers.toon").unlink(missing_ok=True)
+            page.with_suffix(".answers.toon").mkdir()
+            assert send({**good, "comment": "lost \ud800"}) == 200
+            worker.join(10)
+        assert result == [0] and "comment: lost ?" in out.getvalue() and "could not save" in err.getvalue(), (result, err.getvalue())
+        page.with_suffix(".answers.toon").rmdir()
+
+        page.with_suffix(".answers.toon").write_text(wanted, encoding="utf-8")
+        for broken in ('<meta http-equiv="Content-Security-Policy" content="default-src \'self\'"><p data-ask="a">A</p>',
+                       '<base href="https://example.com/"><p data-ask="a">A</p>', '<template><p data-ask="a">A</p></template>'):
+            (folder / "broken.html").write_text(broken, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                assert main([str(folder / "broken.html"), "--no-open", "--timeout", "0.001"]) == 2, broken
+            assert "answer fields cannot work" in said.getvalue(), said.getvalue()
+        assert asked('<template></template><base target="_blank"><p data-ask="a">A</p>') == {"a": []}
+
         with contextlib.redirect_stderr(io.StringIO()):
             assert main([str(page), "--no-open", "--timeout", "0.001"]) == 3
+            assert not page.with_suffix(".answers.toon").exists(), "an earlier approval outlived a round with no answer"
             (folder / "empty.html").write_text("<body></body>", encoding="utf-8")
             assert main([str(folder / "empty.html"), "--no-open"]) == 2
             assert main([str(folder / "gone.html"), "--no-open"]) == 2

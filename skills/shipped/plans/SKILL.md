@@ -43,7 +43,10 @@ th3-skill that already owns that job, so nothing here re-implements what another
    deployment or new sections) or `same`. A throwaway poc answers `same`, since nothing in it is kept. A plan that grows,
    whatever its kind, gets [system design](../software-engineer/system-design/SKILL.md) before its first build task.
    A new request added to a finished plan says it too (`T add ... --system same|grows`). When the answer changes on the
-   way, say it with `T system <slug> grows --why "<what>"`.
+   way, say it with `T system <slug> grows --why "<what>"`. After a change from `same`, on a finished plan, or with
+   `T add --system grows`, `ARCHITECTURE.md` and the design check count as stale until each one changes (for the design
+   check: bench again, score, verify). Saying it for the first time on a running plan, or saying it again, marks
+   nothing: update them all the same.
 
    A bug fix, or a change that is clear and fits in one file, needs no plan: use
    [`flow-coder`](../software-engineer/flow-coder/SKILL.md). When it changes how a screen looks, start at
@@ -109,9 +112,12 @@ the answers back to this session, so the person answers beside the pictures with
    end your turn or go on with work that doesn't depend on the answers:
    `uv run --script <plans>/scripts/review.py work/plans/<slug>/report/design.html`
    It prints the address first: pass it on if no page opened.
-3. Read its output when it exits (also saved beside the page as `.answers.toon`). `approved`: every question is answered,
-   so record `Decided by: user` and `Approved: user <date>`. `changes`: make them, then ask again. Exit 3 is no answer:
-   never fill it in.
+3. Read its output when it exits (also saved beside the page as `.answers.toon`; the next round deletes that file as it
+   starts). `approved`: every question is answered, so record what was asked: `Decided by: user` on a setup row,
+   `approved: user <date> <pick>` in `system.toon` for a design direction, and `Approved: user <date>` in
+   `ARCHITECTURE.md` only when the page showed the architecture's own choices. Approving the setup questions is not
+   architecture approval. `changes`: make them, then ask again. Exit 3 is no answer: never fill it in. Exit 2 naming a
+   CSP `<meta>`, a `<base href>` or a `<template>`: take it out of the page, the answer fields can't work with it.
 
 **Countdown and closing.** The page counts down 120 minutes and closes its tab once the answers are sent. At zero nothing
 is approved or filled in, and a tab with nothing entered closes too. To change this, write `work/plans/review.toon` for
@@ -131,9 +137,9 @@ A test run that passes shows that a screen works, not that anyone designed it. S
 `verify_design.py` turns them into the verdict `T close` reads:
 
 1. **Before the first edit of a rework:** bench the old screens into `design/before/`, and list what people do there today as `KEEP`
-   rows. A rework changes the look, not what people can do.
+   rows. A rework changes the look, not what people can do. `T close` refuses a rework without that bench.
 2. **Before any code:** references, directions, the user's pick, `design/system.toon`. A plan that adds screens or sections
-   writes their user flow to `work/plans/<slug>/design/flow.md`. `T start` refuses a build task on new or reworked screens
+   writes their user flow to `work/plans/<slug>/design/flow.md` (the project's `design/flow.md` counts too). `T start` refuses a build task on new or reworked screens
    without an approved `system.toon`, and on new screens or sections without the flow. A product also needs `decisions.md`
    and `brand.md` beside `system.toon`, in the order of [product design](../design/core/references/product-design.md).
 3. **After the build:** `glance.py`, then critics who saw only the pictures.
@@ -147,7 +153,7 @@ skipped the check or let the build start first. Say the same in the hand-over.
 
 **A poc that works is where the product starts, not where the work ends.** As soon as its answer is yes and the user wants to keep it, or
 asks for one more thing on it, open the product plan and start system design without being asked. `T close` prints the command for a poc
-with screens, and `T add` refuses to grow any closed poc. In a `large` plan the same moment is right after task 1. `--from`
+with screens, and `T add` and `T system <slug> grows` refuse to grow any closed poc. In a `large` plan the same moment is right after task 1. `--from`
 takes a closed `poc`, or a closed `large` plan that was built as a proof.
 
 **PoC code is evidence, not the codebase.** Make a new, empty folder, and run there
@@ -174,7 +180,7 @@ T finish <slug> T2 --proof "<what the check showed>"
 T block | drop | reopen <slug> T2 --why "<reason>"
 T note  <slug> "<decision>"
 T screens <slug> rework --why "<reason>"    # the answer changed on the way
-T system <slug> grows --why "<what>"         # ARCHITECTURE.md must be updated after this
+T system <slug> grows --why "<what>"         # update ARCHITECTURE.md after this
 T close <slug>                              # exit 0 only when tasks, spec, test plan, architecture and verified results agree
 ```
 

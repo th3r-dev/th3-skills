@@ -31,7 +31,7 @@ Everything near the change that users or other systems rely on. Each row gets a 
 change and after it.
 
 - KEEP-1: <behaviour that stays exactly as it is>
-- KEEP-n, for each reworked screen: <what people can do there today, by mouse, touch and keyboard>
+- KEEP-n: <for each reworked screen, what people can do there today, by mouse, touch and keyboard>
 - KEEP-2: ...
 
 ## 5. Who and what it touches

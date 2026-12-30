@@ -1,6 +1,6 @@
 # Architecture: <product or system>
 
-Approved: <user DATE, what they picked; or assumed, why nobody could answer>
+Approved: <user YYYY-MM-DD, what they picked; or assumed, why nobody could answer>
 Challenged by: <fresh, who read it; or user; or nobody, why>
 
 Fill every section. Each requirement id in the spec is written out in one Owns cell. A PoC file is in the product only
@@ -59,6 +59,8 @@ when it is listed under Code.
 | <what they found> | <answer> |
 
 ## Code
+
+Both folders are read from the project root. Product file and Tests are read from the product folder, PoC file from the PoC's.
 
 PoC code: <folder of the PoC or spike, or none>
 Product code: <folder the product is built in, outside the PoC>
