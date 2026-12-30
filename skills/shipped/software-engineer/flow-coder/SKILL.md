@@ -25,6 +25,10 @@ comments, keep them and skip `no_comments.py`. Say in the report which of this f
 and why. The flow, the cases and the proof are never dropped: a repo skill that covers the git side does
 not cover them, so run these phases inside it.
 
+**A change to how a screen looks starts in [`design`](../../design/core/SKILL.md#build-from-a-short-prompt)**, before Phase 1: a new
+page, a new layout, a restyle, a new component. Its pick and its `design/system.toon` are inputs to the flow. One more field or
+button made from the components the screen already has is code, not design: carry on here.
+
 ## Phase 1: the flow (`flow.md`)
 
 Read the task and every file the change touches first. Then write `flow.md` next to the code (or in

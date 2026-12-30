@@ -33,7 +33,12 @@ th3-skill that already owns that job, so nothing here re-implements what another
    | new behaviour for something users already have | `change` | starts from [`templates/CHANGE.md`](templates/CHANGE.md) instead of an SRS; what must not change gets its own tests |
 
    A bug fix, or a change that is clear and fits in one file, needs no plan: use
-   [`flow-coder`](../software-engineer/flow-coder/SKILL.md).
+   [`flow-coder`](../software-engineer/flow-coder/SKILL.md). When it changes how a screen looks, start at
+   [`design`](../design/SKILL.md) instead, however small it is.
+
+   **And its screens?** `init` asks, because `close` acts on it: `none` (no UI), `same` (a UI is used and looks as before),
+   `new`, or `rework` (it looks different after). For `new` and `rework`, [the design phase](#screens-are-designed-not-only-built)
+   is part of done.
 3. **Ask about the ticket, once.** "Do you want a ticket for this? If not, I'll track it in `work/plans/<slug>/REPORT.md`
    in this project." Skip the question when the user already said, or another skill started this one (then: no ticket).
    No answer possible means no ticket.
@@ -62,18 +67,38 @@ colours and pictures. When the user wants it to run unattended until it's done, 
 [`templates/`](templates/) (`agents/`, `commands/`, `team.json`, `mcp.json`) into the repo's `.claude/` and follow
 [`agent-kit team`](../agent-kit/team/SKILL.md). `CHANGE.md` stays here; the engine copies it into the plan's folder.
 
+## Screens are designed, not only built
+
+A test run that passes shows that a screen works, not that anyone designed it. So a plan with `new` or `rework` screens leaves the
+[design core](../design/core/SKILL.md#build-from-a-short-prompt) steps' results in `work/plans/<slug>/design/`, and
+`verify_design.py` turns them into the verdict `T close` reads:
+
+1. **Before the first edit of a rework:** bench the old screens into `design/before/`, and list what people do there today as `KEEP`
+   rows. A rework changes the look, not what people can do.
+2. **Before any code:** references, directions, the user's pick, `design/system.toon`.
+3. **After the build:** `glance.py`, then critics who saw only the pictures.
+4. `uv run --script <design>/core/scripts/verify_design.py work/plans/<slug>/design --src <styles> [--rework]`, from the project root.
+
+The report says at the top when the user didn't pick the design, when only its author scored it, or when `--no-design "<why>"`
+skipped the check. Say the same in the hand-over.
+
+**From a poc to a product:** open a new plan with `T init <slug> --kind large --from <poc-slug> --screens new`. Carry over what the poc
+proved: its requirements, their tests, the core logic and what it learned. Its screens were made to answer a question, so design
+them again; don't restyle them. Then add what the poc left out on purpose: errors, empty lists, sign-in, real amounts of data.
+
 ## Tracking
 
 `track.py` keeps the tasks in `track.json` for agents and writes `REPORT.md` for people on every command.
 
 ```bash
-T init  <slug> --title "<what>" --kind poc|large|change --goal "<done means>"
+T init  <slug> --title "<what>" --kind poc|large|change --screens none|same|new|rework --goal "<done means>"
 T add   <slug> "<task>" --check "<how done is checked>" --after T1 --covers FR-2
 T next  <slug>                              # what can start now
 T start <slug> T2 --by "<agent>"
 T finish <slug> T2 --proof "<what the check showed>"
 T block | drop | reopen <slug> T2 --why "<reason>"
 T note  <slug> "<decision>"
+T screens <slug> rework --why "<reason>"    # the answer changed on the way
 T close <slug>                              # exit 0 only when tasks, spec, test plan and verified results agree
 ```
 
@@ -86,7 +111,7 @@ T close <slug>                              # exit 0 only when tasks, spec, test
 ## Rules every phase keeps
 
 - **No screen before an approved design system.** `design/system.toon` passes `system.py`, or says `approved: assumed` because
-  nobody could answer. A small tool (`kind: tool`) needs 3 to 5 references and two directions, not the full board.
+  nobody could answer, and then the report says the user hasn't picked it. A small tool (`kind: tool`) needs 3 to 5 references and two directions, not the full board.
 - **Cost is measured at real size.** On anything metered or capped, the spec has a running-cost requirement, tested with a year of
   data stored.
 - **The spec is the source of truth.** Build to the spec and the test plan, not to a running guess.

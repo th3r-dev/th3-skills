@@ -33,9 +33,9 @@ uv run --no-project python scripts/onboard.py
 
 | When the work is… | Route to |
 |---|---|
-| Plan then build: an idea to prove, a large request to split into subtasks, a change to a shipped feature that needs a spec, "track the tasks" (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
+| Plan then build: an idea to prove, a proven PoC to turn into a product, a large request to split into subtasks, a change to a shipped feature that needs a spec, "track the tasks" (the default for anything that ships) | [`plans`](../plans/SKILL.md) |
 | Write or change code inside an existing project: flow first, data-driven, no hardcoded values, no comments | [`flow-coder`](../software-engineer/flow-coder/SKILL.md) |
-| A screen, page, component, flow, UI copy, a banner, a look to learn from ("like Linear") | [`design`](../design/SKILL.md) |
+| A screen, page, component, flow, UI copy, a banner, a look to learn from ("like Linear"); making an existing UI look or work better ("rework the UI", "ปรับ UI", "ทำให้สวยขึ้น") | [`design`](../design/SKILL.md) |
 | Test evidence, a QA report, test-case design for an import, a pre-meeting answer review | [`qa`](../software-engineer/qa/SKILL.md) |
 | ssh / infra change, a root cause, what's in a release, a system or network diagram | [`devops`](../software-engineer/devops/SKILL.md) |
 | A game — idea to playable, Roblox, VFX, engine MCP, game UI, 3D models, its thumbnail or key art | moved to [th3 Game Studio](https://github.com/th3r-dev/th3-game-studio): use its `/game-dev` skill and commands there; nothing in th3-skills builds games |

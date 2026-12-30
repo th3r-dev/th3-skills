@@ -184,6 +184,8 @@ over the result with its bench.
    Glance ≥ 8 of 9, "not generic" ≥ 8 and **every one of the others ≥ 7**, medians; otherwise fix the top faults, at most three rounds. The score that counts
    is the one on the version being handed over: a fix after the last critic round has not passed
    until a critic sees it.
+   Save the scores as `critics.csv` and run [`scripts/verify_design.py`](scripts/verify_design.py) on the bench folder: it puts the system,
+   the bench and the scores into one verdict, and [`plans`](../../plans/SKILL.md) closes on it. Scores by `self` count and are shown as such.
    **Gate:** below the bar on any score, nothing is published, deployed or merged. After the third
    round, ask the user in one question: ship at the current score (name it and the faults left) or
    run another round. An earlier stop is the same question, never a silent hand-over.

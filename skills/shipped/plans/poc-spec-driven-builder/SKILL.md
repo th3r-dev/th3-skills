@@ -51,7 +51,7 @@ A request that is both large and a change is `large`, with a `CHANGE.md` for eac
 1. Ask once, together with the design question if there is one: *"Do you want a ticket for this? If not, I'll track it in `work/plans/<slug>/REPORT.md` in this project."* Skip it when the user already said, or when another skill started this one. No answer possible means no ticket.
 2. **No ticket (default):** run `scripts/check_prereqs.sh`. It needs `uv` only; git is used when it's there.
 3. **Ticket:** run `scripts/check_prereqs.sh --github`, and pick the tracker: the one the user named, else Jira or Monday.com when its MCP tools are connected, else GitHub Issues. If the check fails, don't stop the work: carry on without a ticket, tell the user the one command that fixes it, and put it in the report with `T note`.
-4. Open the plan: `T init <slug> --title "<what>" --kind <kind> --goal "<done means>"`. `<slug>` is short kebab-case, such as `csv-export`.
+4. Open the plan: `T init <slug> --title "<what>" --kind <kind> --screens <none|same|new|rework> --goal "<done means>"`, with `--from <poc-slug>` when it turns a closed `poc` into a product. The screens answer is explained in [the router](../SKILL.md#screens-are-designed-not-only-built). `<slug>` is short kebab-case, such as `csv-export`.
 5. No ticket and inside a git repo: run `scripts/ensure_branches.sh --local <slug>`. It stays on a feature branch you are already on, else cuts `feat/<slug>` from the current branch, and never pushes. With a ticket, the branch waits for Step 2.5.
 
 ### Step 1 — Research best practices
@@ -139,6 +139,9 @@ Add every task to the plan before building: `T add <slug> "<task>" --check "<how
 
 If ticket creation fails (auth expired, tracker down), don't let that block the work: `T note` it, run `scripts/ensure_branches.sh --local <slug>`, and carry on as if there were no ticket.
 
+### Step 2.7 — Design the screens (`new` or `rework`)
+Read [`design core`](../../design/core/SKILL.md#build-from-a-short-prompt) and do its steps 0 to 5 before any screen code: inventory, facts, references, directions, the user's pick, the glance plan. In a rework, bench the old screens first with `glance.py --out P/design/before`, one address per state; screens behind a sign-in are served with sample data. After the build come its steps 6 to 8, with their results in `P/design/`. A `poc` skips this: its screens are throwaway, and the report says so.
+
 ### Step 3 — Design the tests with qa (still before implementation)
 Read [`qa test-design`](../../software-engineer/qa/test-design/SKILL.md) and write the cases in `P/TEST_PLAN.md`, at least one per requirement, before writing implementation code. Prefer real executable tests over a prose plan when the stack is clear; the plan then names them.
 
@@ -180,13 +183,14 @@ Read [`qa evidence`](../../software-engineer/qa/evidence/SKILL.md). The report's
 1. `P/qa/claims.txt`: one requirement id per line (`FR-1`, `NFR-1`, `CR-2`, `KEEP-1`).
 2. `P/qa/results.csv`: one row per case, with columns `step,title,kind,claim,status,expected,actual,said,screenshot,data`. `step` is the case id from `TEST_PLAN.md` (`TS_003`, or `TS_003-2` for a second row of it), `claim` the requirement that case has there, `status` PASS / FAIL / BLOCKED, `said` the result in plain words. Every feature case has evidence: a screenshot, or for work with no screen the captured output, response or file in `data`. Both are paths inside `P/qa/`.
 3. From the project root: `uv run --script <qa>/evidence/scripts/verify_evidence.py P/qa --claims P/qa/claims.txt`. It writes `P/qa/verify.md`. Read back the screenshots it asks for, and fix what it fails. A real failure stays FAIL.
-4. `T close <slug>`. It exits 0 only when every task is closed, every requirement in a finished task's `--covers` has a passing case, the results match `TEST_PLAN.md`, every requirement in the spec has a task, and the evidence check says PASS and is newer than the results. When a result and the test plan disagree, look at what the case really checks and correct the one that is wrong; don't copy one onto the other to get past the gate. Work that truly can't be tested here (a real device, a third party) closes with `--no-tests "<why>"`, which the report shows. For a `large` plan do 1 to 3 for task 1 before starting the rest, then add the other cases as they are built.
+4. `T close <slug>`. It exits 0 only when every task is closed, every requirement in a finished task's `--covers` has a passing case, the results match `TEST_PLAN.md`, every requirement in the spec has a task, new or reworked screens have a passing design check (`verify_design.py`), and the evidence check says PASS and is newer than the results. When a result and the test plan disagree, look at what the case really checks and correct the one that is wrong; don't copy one onto the other to get past the gate. Work that truly can't be tested here (a real device, a third party) closes with `--no-tests "<why>"`, which the report shows. For a `large` plan do 1 to 3 for task 1 before starting the rest, then add the other cases as they are built.
 
 `REPORT.md` now has the tasks, the test results and the decisions. An `.xlsx` for a customer or a QA team is extra, only when asked: qa's `make_qa_report.py` reads its own layout (`index.csv` plus a `steps.csv` per case), so write those from `results.csv` first.
 
 Then tell the user, result first:
 - Whether "done means" was met: answer the actual question, don't just say "done".
 - Pass or fail per requirement, and anything blocked or dropped.
+- For `new` and `rework`: who picked the design and who scored it, with a before and after picture.
 - The assumptions, since these are the decisions they may want to overturn.
 - What isn't proven, and what a next step would need.
 - Where the report is and, without a ticket, which local branch holds the work.

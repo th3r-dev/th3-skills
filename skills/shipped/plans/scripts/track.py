@@ -5,7 +5,8 @@
 # ///
 """Track one plan inside the project: tasks for agents, one report for people. No GitHub needed.
 
-  track.py init SLUG --title "<what>" --kind poc|large|change [--goal "<done means>"] [--ticket ID]
+  track.py init SLUG --title "<what>" --kind poc|large|change --screens none|same|new|rework
+                [--goal "<done means>"] [--ticket ID] [--from POC-SLUG]
   track.py add SLUG "<task>" --check "<how done is checked>" [--after ID ...] [--covers FR-1 ...]
   track.py next SLUG                      # tasks that can start now
   track.py start SLUG ID [--by AGENT]
@@ -15,8 +16,9 @@
   track.py reopen SLUG ID --why "<reason>"
   track.py note SLUG "<decision or fact worth keeping>"
   track.py ticket SLUG ID                 # record a ticket opened after init
+  track.py screens SLUG none|same|new|rework --why "<reason>"
   track.py render SLUG                    # rewrite the report after new test results
-  track.py close SLUG [--no-tests "<why>"]
+  track.py close SLUG [--no-tests "<why>"] [--no-design "<why>"]
   track.py list
   track.py --selftest
 
@@ -28,6 +30,10 @@ Test results come from the qa skill: qa/results.csv, and qa/verify.md written by
 `close` exits 1 while a task is open, a requirement in the spec has no task, a requirement a finished task
 covers has no passing test, the results don't match TEST_PLAN.md (an unknown case, a case filed under another
 requirement, a planned case with no result), or the tests are not verified PASS.
+
+Screens: none (the work has no UI), same (a UI is used but looks as before), new, or rework (it looks different).
+new and rework also need design/verify.md, written by the design skill's verify_design.py, to say PASS. A poc is
+excused: its screens are throwaway, so a plan made --from it must draw them again.
 One writer: only the main session runs the commands that change a plan; workers report back to it.
 """
 from __future__ import annotations
@@ -56,13 +62,18 @@ MOVES = {
 }
 DOCUMENTS = {
     "SRS.md": "Requirements", "CHANGE.md": "Change spec", "TEST_PLAN.md": "Test plan", "gaps.md": "Test design gaps",
-    "flow.md": "Flow", "qa/verify.md": "Test evidence check",
+    "flow.md": "Flow", "qa/verify.md": "Test evidence check", "design/verify.md": "Design check",
 }
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERDICT = re.compile(r"^# Evidence check: (\w+)", re.M)
 CLOSED = {"done", "dropped"}
 REQUIREMENT = re.compile(r"\b(?:N?FR|CR|KEEP)-\d+\b")
 SPEC_ROW = re.compile(r"^\s*[-*|]\s*\**((?:N?FR|CR|KEEP)-\d+)\**\s*[:|]", re.M)
+SCREENS = {"none": "None", "same": "Used, look unchanged", "new": "New", "rework": "Reworked"}
+DESIGNED = {"new", "rework"}
+DESIGN_VERDICT = re.compile(r"^# Design check: (\w+)", re.M)
+DESIGN_FACTS = re.compile(r"^(Approved|Scored by): (.+)$", re.M)
+PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 NOT_A_CASE = {"setup", "teardown", "hygiene"}
 
 
@@ -155,6 +166,52 @@ def test_verdict(folder: Path) -> str:
         return "OUT OF DATE"
     found = VERDICT.search(checked.read_text(encoding="utf-8"))
     return found.group(1) if found else "NOT CHECKED"
+
+
+def design_verdict(folder: Path) -> str:
+    checked = folder / "design" / "verify.md"
+    if not checked.is_file():
+        return "NOT RUN"
+    inputs = [p for name in ("*.toon", "*.csv") for p in checked.parent.glob(name)]
+    if any(p.stat().st_mtime > checked.stat().st_mtime for p in inputs):
+        return "OUT OF DATE"
+    found = DESIGN_VERDICT.search(checked.read_text(encoding="utf-8"))
+    return found.group(1) if found else "NOT RUN"
+
+
+def needs_design(plan: dict) -> bool:
+    return plan.get("screens") in DESIGNED and plan["kind"] != "poc"
+
+
+def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
+    screens = plan.get("screens")
+    if screens not in SCREENS:
+        return [f"no word on screens: run `screens {folder.name} none|same|new|rework --why ...`"]
+    pictures = [r.get("step") for r in results(folder) if r.get("screenshot", "").lower().endswith(PICTURES)]
+    if screens == "none" and pictures:
+        return [f"the plan says it has no screens, but {pictures[0]} shows one: set same, new or rework"]
+    if needs_design(plan) and not skip and (verdict := design_verdict(folder)) != "PASS":
+        return [f"design is {verdict}: run the design skill and its verify_design.py, or give --no-design a reason"]
+    return []
+
+
+def design_warnings(folder: Path, plan: dict) -> list[str]:
+    if plan.get("screens") not in DESIGNED:
+        return []
+    if plan["kind"] == "poc":
+        return ["**Throwaway screens.** They were not designed. Draw them again before this becomes a product."]
+    if plan.get("no_design"):
+        return [f"**Design not checked:** {cell(plan['no_design'])}"]
+    checked = folder / "design" / "verify.md"
+    facts = dict(DESIGN_FACTS.findall(checked.read_text(encoding="utf-8"))) if checked.is_file() else {}
+    lines = []
+    if design_verdict(folder) != "PASS":
+        lines.append(f"**Design check: {design_verdict(folder)}.**")
+    if facts and not facts.get("Approved", "").startswith("user"):
+        lines.append("**The user has not picked this design.** The agent chose it.")
+    if facts and facts.get("Scored by") == "the author":
+        lines.append("**The design was scored only by whoever built it.**")
+    return lines
 
 
 def untested(folder: Path, plan: dict) -> list[str]:
@@ -259,8 +316,12 @@ def test_lines(folder: Path, plan: dict) -> list[str]:
 
 def report(folder: Path, plan: dict) -> str:
     lines = [f"# {cell(plan['title'])}", "", f"**{headline(folder, plan)}**", ""]
+    for warning in design_warnings(folder, plan):
+        lines += [f"> {warning}", ""]
     facts = [["Kind", KINDS[plan["kind"]]], ["Done means", plan["goal"] or "Not written yet"],
-             ["Ticket", plan["ticket"] or "None, tracked here"], ["Started", plan["created"]], ["Updated", plan["updated"]]]
+             ["Screens", SCREENS.get(plan.get("screens"), "Not said yet")], ["Ticket", plan["ticket"] or "None, tracked here"], ["Started", plan["created"]], ["Updated", plan["updated"]]]
+    if plan.get("from"):
+        facts.insert(1, ["Built from", f"[{plan['from']}](../{plan['from']}/REPORT.md)"])
     lines += table(["", ""], facts)
     blocked = [t for t in plan["tasks"] if t["status"] == "blocked"]
     if blocked:
@@ -279,11 +340,22 @@ def report(folder: Path, plan: dict) -> str:
     return "\n".join([*lines, "", "---", "", "Written by `track.py` from `track.json`. Edits here are overwritten.", ""])
 
 
+def check_origin(folder: Path, origin: str, screens: str) -> None:
+    earlier = load(plan_dir(folder.parents[2], origin))
+    if earlier["kind"] != "poc" or not earlier["closed"]:
+        raise PlanError(f"{origin} is not a closed poc")
+    if earlier.get("screens") in DESIGNED and screens in {"same", "rework"}:
+        raise PlanError(f"the screens of {origin} were throwaway: use --screens new, and design them")
+
+
 def cmd_init(folder: Path, args) -> str:
     if (folder / "track.json").exists():
         raise PlanError(f"{folder} already has a plan: continue it, or pick another slug")
+    if args.origin:
+        check_origin(folder, args.origin, args.screens)
     folder.mkdir(parents=True, exist_ok=True)
     plan = {"title": args.title, "kind": args.kind, "goal": args.goal, "ticket": args.ticket,
+            "screens": args.screens, "from": args.origin,
             "created": now(), "updated": now(), "closed": "", "tasks": [], "log": []}
     save(folder, plan)
     return f"{folder / 'REPORT.md'}"
@@ -341,6 +413,14 @@ def cmd_ticket(folder: Path, args) -> str:
     return f"ticket {args.ticket}"
 
 
+def cmd_screens(folder: Path, args) -> str:
+    plan = load(folder)
+    plan["screens"], plan["closed"] = args.screens, ""
+    log(plan, f"Screens: {SCREENS[args.screens].lower()}. {args.why}")
+    save(folder, plan)
+    return f"screens {args.screens}"
+
+
 def cmd_render(folder: Path, args) -> str:
     plan = load(folder)
     save(folder, plan)
@@ -361,12 +441,16 @@ def cmd_close(folder: Path, args) -> str:
         problems.append("no passing test for " + ", ".join(missing))
     if not args.no_tests:
         problems += off_plan(folder, plan)
+    problems += design_problems(folder, plan, args.no_design)
     if gaps := uncovered(folder, plan):
         problems.append("no task covers " + ", ".join(gaps))
     if problems:
         raise PlanError("not done\n" + "\n".join(f"  - {p}" for p in problems))
     if verdict != "PASS":
         log(plan, f"Closed without verified tests: {args.no_tests}")
+    plan["no_design"] = (needs_design(plan) and args.no_design) or ""
+    if plan["no_design"]:
+        log(plan, f"Closed without a design check: {args.no_design}")
     plan["closed"] = now()
     save(folder, plan)
     return f"closed, report at {folder / 'REPORT.md'}"
@@ -411,6 +495,11 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument("--kind", choices=KINDS, required=True)
     made.add_argument("--goal", default="")
     made.add_argument("--ticket", default="")
+    made.add_argument("--screens", choices=SCREENS, required=True)
+    made.add_argument("--from", dest="origin", default="")
+    made = command("screens", cmd_screens)
+    made.add_argument("screens", choices=SCREENS)
+    made.add_argument("--why", type=words, required=True)
     made = command("add", cmd_add)
     made.add_argument("task", type=words)
     made.add_argument("--check", type=words, required=True)
@@ -427,7 +516,9 @@ def parser() -> argparse.ArgumentParser:
     command("note", cmd_note).add_argument("text", type=words)
     command("ticket", cmd_ticket).add_argument("ticket", type=words)
     command("render", cmd_render)
-    command("close", cmd_close).add_argument("--no-tests", type=words)
+    made = command("close", cmd_close)
+    made.add_argument("--no-tests", type=words)
+    made.add_argument("--no-design", type=words)
     command("list", None, slug=False)
     return ap
 
@@ -466,10 +557,10 @@ def selftest() -> int:
         folder = Path(tmp) / "work" / "plans" / "shop"
         page = lambda: (folder / "REPORT.md").read_text(encoding="utf-8")
         expect(0, "no plans yet", "list")
-        expect(1, "not a slug", "init", "../out", "--title", "x", "--kind", "poc")
+        expect(1, "not a slug", "init", "../out", "--title", "x", "--kind", "poc", "--screens", "none")
         expect(1, "run init first", "next", "shop")
-        expect(0, "REPORT.md", "init", "shop", "--title", "Shop | orders", "--kind", "large")
-        expect(1, "already has a plan", "init", "shop", "--title", "again", "--kind", "poc")
+        expect(0, "REPORT.md", "init", "shop", "--title", "Shop | orders", "--kind", "large", "--screens", "none")
+        expect(1, "already has a plan", "init", "shop", "--title", "again", "--kind", "poc", "--screens", "none")
         assert "# Shop \\| orders" in page() and "None, tracked here" in page() and "no tasks yet" in page()
         expect(1, "has no tasks", "close", "shop", "--no-tests", "x")
         expect(0, "T1", "add", "shop", "Prove two buyers cannot take one item", "--check", "race test passes", "--covers", "FR-1")
@@ -509,6 +600,10 @@ def selftest() -> int:
         os.utime(tests / "verify.md", (1, 1))
         expect(1, "tests are OUT OF DATE", "close", "shop")
         os.utime(tests / "verify.md")
+        expect(1, "TS_001 shows one", "close", "shop")
+        expect(2, "required: --screens", "init", "bare", "--title", "x", "--kind", "poc")
+        expect(0, "screens same", "screens", "shop", "same", "--why", "it only fills them")
+        assert "| Screens | Used, look unchanged |" in page() and "it only fills them" in page()
         expect(1, "no passing test for FR-2", "close", "shop")
         expect(0, "3 of 3", "render", "shop")
         assert "no passing test yet: FR-2." in page()
@@ -543,20 +638,63 @@ def selftest() -> int:
         assert "2 of 3 tasks closed" in page() and "wrong column order" in page()
         expect(0, "shop: Shop", "list")
 
-        expect(0, "REPORT.md", "init", "tidy", "--title", "Tidy", "--kind", "large")
+        expect(0, "REPORT.md", "init", "tidy", "--title", "Tidy", "--kind", "large", "--screens", "none")
         expect(0, "T1", "add", "tidy", "Risk", "--check", "x")
         expect(0, "T2", "add", "tidy", "Rest", "--check", "x")
         expect(0, "dropped", "drop", "tidy", "1", "--why", "skipped")
         expect(0, "nothing can start", "next", "tidy")
         expect(1, "instead of proven", "close", "tidy", "--no-tests", "x")
 
-        expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change")
+        expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change", "--screens", "none")
         expect(0, "T1", "add", "fix", "Copy", "--check", "text shows")
         expect(0, "in progress", "start", "fix", "1")
         expect(0, "done", "finish", "fix", "1", "--proof", "shown")
         expect(0, "closed", "close", "fix", "--no-tests", "text only")
         report_text = (Path(tmp) / "work/plans/fix/REPORT.md").read_text(encoding="utf-8")
         assert "แก้รายงาน" in report_text and "Closed without verified tests: text only" in report_text
+        def small(slug: str, *more: str) -> Path:
+            expect(0, "REPORT.md", "init", slug, "--title", slug, *more)
+            expect(0, "T1", "add", slug, "Page", "--check", "it shows")
+            expect(0, "in progress", "start", slug, "1")
+            expect(0, "done", "finish", slug, "1", "--proof", "shown")
+            return Path(tmp) / "work" / "plans" / slug
+
+        look = small("look", "--kind", "change", "--screens", "rework")
+        expect(1, "design is NOT RUN", "close", "look", "--no-tests", "x")
+        (look / "design").mkdir()
+        verdict, bench = look / "design" / "verify.md", look / "design" / "glance.toon"
+        verdict.write_text("# Design check: FAIL\n", encoding="utf-8")
+        expect(1, "design is FAIL", "close", "look", "--no-tests", "x")
+        verdict.write_text("# Design check: PASS\n\nApproved: assumed\n\nScored by: the author\n", encoding="utf-8")
+        bench.write_text("x", encoding="utf-8")
+        os.utime(verdict, (1, 1))
+        expect(1, "design is OUT OF DATE", "close", "look", "--no-tests", "x")
+        os.utime(verdict)
+        expect(0, "closed", "close", "look", "--no-tests", "x")
+        top = (look / "REPORT.md").read_text(encoding="utf-8").split("## Tasks")[0]
+        assert "has not picked this design" in top and "only by whoever built it" in top and "| Screens | Reworked |" in top
+        verdict.write_text("# Design check: PASS\n\nApproved: user 2026-12-30, A\n\nScored by: a fresh critic\n", encoding="utf-8")
+        expect(0, "Closed", "render", "look")
+        assert "> **" not in (look / "REPORT.md").read_text(encoding="utf-8")
+
+        skipped = small("skipped", "--kind", "large", "--screens", "new")
+        expect(0, "closed", "close", "skipped", "--no-tests", "x", "--no-design", "no browser here")
+        assert "> **Design not checked:** no browser here" in (skipped / "REPORT.md").read_text(encoding="utf-8")
+
+        old = small("old", "--kind", "change", "--screens", "none")
+        state = json.loads((old / "track.json").read_text(encoding="utf-8"))
+        del state["screens"], state["from"]
+        (old / "track.json").write_text(json.dumps(state), encoding="utf-8")
+        expect(1, "screens old none|same|new|rework", "close", "old", "--no-tests", "x")
+
+        idea = small("idea", "--kind", "poc", "--screens", "new")
+        product = ("init", "product", "--title", "Product", "--kind", "large", "--from", "idea", "--screens")
+        expect(1, "not a closed poc", *product, "new")
+        expect(0, "closed", "close", "idea", "--no-tests", "x")
+        assert "> **Throwaway screens.**" in (idea / "REPORT.md").read_text(encoding="utf-8")
+        expect(1, "were throwaway", *product, "rework")
+        expect(0, "REPORT.md", *product, "new")
+        assert "[idea](../idea/REPORT.md)" in (Path(tmp) / "work/plans/product/REPORT.md").read_text(encoding="utf-8")
         (Path(tmp) / "work/plans/fix/track.json").write_text("{", encoding="utf-8")
         expect(1, "not valid JSON", "next", "fix")
     print("selftest ok")

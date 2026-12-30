@@ -12,6 +12,8 @@ What the feature does now, checked in the code or the running app, not from memo
 |---|---|---|
 | <what happens> | <screen, API, file> | <file:line, or the screenshot> |
 
+Screens it changes: <none, or a picture of each one as it is now, taken before the first edit>
+
 Original spec: <link, or "none found">
 
 ## 3. After the change
@@ -29,6 +31,7 @@ Everything near the change that users or other systems rely on. Each row gets a 
 change and after it.
 
 - KEEP-1: <behaviour that stays exactly as it is>
+- KEEP-n, for each reworked screen: <what people can do there today, by mouse, touch and keyboard>
 - KEEP-2: ...
 
 ## 5. Who and what it touches
@@ -37,7 +40,7 @@ change and after it.
 | Existing data | <none, or which records> | <none, or the migration> |
 | Other callers, APIs, exports | | |
 | Roles and permissions | | |
-| Screens and translations | | |
+| Screens and translations | <none, same, new or rework> | <none, or the design steps, and the words in every language> |
 | Docs and training | | |
 | Running cost, with a year of data stored | <none, or what it uses a day against which limit> | <none, or a CR that caps it> |
 
