@@ -1,6 +1,6 @@
 # Architecture: <product or system>
 
-Approved: <user DATE, what they picked; or assumed, why nobody could answer>
+Approved: <user YYYY-MM-DD, what they picked; or assumed, why nobody could answer>
 Challenged by: <fresh, who read it; or user; or nobody, why>
 
 Fill every section. Each requirement id in the spec is written out in one Owns cell. A PoC file is in the product only

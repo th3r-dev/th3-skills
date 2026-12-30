@@ -39,6 +39,7 @@ CODE = {".astro", ".c", ".cjs", ".cpp", ".cs", ".css", ".dart", ".go", ".h", ".h
         ".luau", ".mjs", ".php", ".py", ".rb", ".rs", ".scss", ".sh", ".sql", ".svelte", ".swift", ".ts", ".tsx", ".vue"}
 MARKUP = {".css", ".html", ".scss"}
 CONFIG = re.compile(r"\.config\.\w+$")
+USER_APPROVED = re.compile(r"user\W+\d{4}-\d\d-\d\d\b", re.I)
 SKIPPED = {".git", ".next", ".nuxt", ".output", ".svelte-kit", ".turbo", ".venv", ".wrangler", "__pycache__", "build",
            "coverage", "dist", "node_modules", "target", "vendor", "venv"}
 RECORDS = {"design", "work"}
@@ -115,8 +116,8 @@ def state(folder: Path) -> dict:
 
 
 def sign_off(text: str, parts: dict) -> list[str]:
-    found = []
-    if not re.match(r"(?:user|assumed)\b", field(text, "Approved"), re.I):
+    found, approved = [], field(text, "Approved")
+    if not (USER_APPROVED.match(approved) or re.match(r"assumed\b", approved, re.I)):
         found.append("Approved: must say user <date> once they answered the main choices, or assumed <why> when nobody could")
     reader = field(text, "Challenged by")
     if re.match(r"(?:fresh|user)\b", reader, re.I):
@@ -246,7 +247,7 @@ def cautions(folder: Path) -> list[str]:
         return []
     text = page.read_text(encoding="utf-8")
     approved, found = field(text, "Approved"), []
-    if approved and not approved.lower().startswith("user"):
+    if approved and not USER_APPROVED.match(approved):
         found.append("**The user has not approved this architecture.** The agent chose it.")
     if field(text, "Challenged by").lower().startswith("nobody"):
         found.append("**Only its author has checked this architecture.**")
@@ -348,6 +349,9 @@ def selftest() -> int:
                      "no part owns FR-1, FR-2", "has no number", "needs the lines"):
             says(text, template)
         changed("Approved: user", "Approved: the agent,", "Approved: must say")
+        for said in ("user pending", "not yet", "pending", "user, soon"):
+            changed("Approved: user 2026-01-01", f"Approved: {said}", "Approved: must say")
+            assert any("not approved" in c for c in cautions(plan)), said
         changed("Approved: user", "**Approved:** assumed,", "")
         assert any("not approved" in c for c in cautions(plan)) and any("Stack, UI languages" in c for c in cautions(plan))
         changed("Challenged by: fresh", "Challenged by: self", "Challenged by: must say")

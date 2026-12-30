@@ -92,6 +92,7 @@ DESIGN_VERDICT = re.compile(r"^# Design check: (\w+)", re.M)
 DESIGN_FACTS = re.compile(r"^(Approved|Scored by): (.+)$", re.M)
 PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 NOT_A_CASE = {"setup", "teardown", "hygiene"}
+APPROVED = re.compile(r"user \d{4}-\d\d-\d\d\W+\w|assumed")
 
 
 class PlanError(Exception):
@@ -401,7 +402,8 @@ def product_command(folder: Path, plan: dict) -> str:
 
 def design_picked(folder: Path) -> bool:
     system = folder.parents[2] / "design" / "system.toon"
-    return system.is_file() and re.search(r"^approved: *\S", system.read_text(encoding="utf-8"), re.M) is not None
+    found = re.search(r"^approved: *(.*)$", system.read_text(encoding="utf-8"), re.M) if system.is_file() else None
+    return bool(found and APPROVED.match(found[1]))
 
 
 def design_next(folder: Path, plan: dict) -> str:
@@ -969,6 +971,9 @@ def selftest() -> int:
         (made / "design/flow.md").write_text("word " * SHORTEST, encoding="utf-8")
         system.unlink()
         expect(1, "no design/system.toon with an approved direction", "start", "product", "T1")
+        for said in ("pending", "not yet", "user, tomorrow"):
+            system.write_text(f"approved: {said}\n", encoding="utf-8")
+            expect(1, "no design/system.toon with an approved direction", "start", "product", "T1")
         approve()
         expect(0, "in progress", "start", "product", "T1")
         assert "[Architecture](ARCHITECTURE.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
