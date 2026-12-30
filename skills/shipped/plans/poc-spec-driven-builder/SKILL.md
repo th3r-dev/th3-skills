@@ -31,7 +31,8 @@ Default behavior for this skill is autonomous execution. When something is unspe
 
 Two questions come before this rule starts, in one message: whether the user wants a ticket (Step 0.5), and, for a build
 with screens and no approved design system, the design direction
-([design system first](../../design/core/references/design-system.md)).
+([design system first](../../design/core/references/design-system.md); a small tool takes its
+[short way](../../design/core/references/design-system.md#a-small-tool-takes-the-short-way)).
 
 Only break this rule if the user's message contains an explicit, irreversible constraint that's actually contradictory (e.g., they named two mutually exclusive databases) — then state the conflict plainly and pick one anyway, noting it's an assumption to revisit, rather than stopping.
 
@@ -95,6 +96,11 @@ Every value that can differ between runs, machines, clients or releases, and eve
 ## 5. Non-Functional Requirements
 Only the ones that matter for THIS PoC's core question (performance, data volume, latency, concurrency, security boundary). Skip categories that aren't relevant — don't pad.
 
+### Running cost
+Only when the request names a cost, or the work runs on something metered or capped (a free tier, an API quota, a paid model). One row per action that uses it, and an NFR for the total: "NFR-n: at <size>, with a year of data stored, <system> shall use under <x>% of <limit>".
+| Action | Times a day at the expected size | Uses each time, with a year of data stored | A day | Limit |
+|---|---|---|---|---|
+
 ## 6. Assumptions
 Every unspecified decision made autonomously, with a one-line rationale. This is the log of everything that wasn't asked about.
 
@@ -124,7 +130,7 @@ Add every task to the plan before building: `T add <slug> "<task>" --check "<how
 - **Each task is one slice that works on its own** and can be checked: a screen with its data, not "the database layer". If its check needs an "and", it's two tasks. A `poc` or a small `change` often has two or three; don't pad.
 - **`--check` is something to run or look at**, with the result that means yes.
 - **`--after` only where the work really depends on it.** Tasks that don't can run at the same time.
-- Every FR, CR and KEEP is covered by at least one task.
+- Every FR, NFR, CR and KEEP is covered by at least one task; `T close` names the ones that aren't.
 
 **With a ticket**, also:
 1. Create one ticket in the chosen tracker (`createJiraIssue`, `create_item`, or `gh issue create`), titled after the plan, body = the spec's purpose and scope (`CHANGE.md`: §1 and §3). One ticket for the whole request; the subtasks stay in the report unless the user asks for a ticket each.
@@ -153,7 +159,8 @@ When the feature has states, or conditions that combine, also write the model as
 Coverage rules:
 - Every FR and CR gets at least a happy-path test AND at least one edge/failure-path test (empty input, boundary value, invalid state, concurrent access — whichever apply).
 - Pull edge cases from Step 1's "known failure modes" research, not just from imagination.
-- Every NFR that's testable gets a test (e.g., a latency budget gets a timed test, not just a comment).
+- Every NFR gets a test (e.g., a latency budget gets a timed test, not just a comment).
+- A running-cost NFR is measured with a year of data stored, counting what the limit counts: rows read, tokens, bytes. An empty store hides what grows with the data, such as a list that reloads every record after each save.
 - Every KEEP row gets a regression test, run once **before** the change to show it passes today. One that fails before you touch anything is a wrong "Today" or an existing bug: fix the spec, or report the bug.
 - Requirements with no corresponding test are a spec bug — go back and add the test, don't skip it.
 - If the stack supports it, write these as actual runnable test files (pytest/jest/etc.) in a `tests/` directory so Step 4 has something to run against, not just prose to eyeball.
@@ -170,10 +177,10 @@ Run the test suite after every task, not only at the end: a finished task that a
 ### Step 5 — Check the evidence, write the report
 Read [`qa evidence`](../../software-engineer/qa/evidence/SKILL.md). The report's test section comes from its files:
 
-1. `P/qa/claims.txt`: one requirement id per line (`FR-1`, `CR-2`, `KEEP-1`).
-2. `P/qa/results.csv`: one row per case, with columns `step,title,kind,claim,status,expected,actual,said,screenshot,data`. `step` is the case id, `claim` the requirement id exactly as in `claims.txt`, `status` PASS / FAIL / BLOCKED, `said` the result in plain words. Every feature case has evidence: a screenshot, or for work with no screen the captured output, response or file in `data`. Both are paths inside `P/qa/`.
+1. `P/qa/claims.txt`: one requirement id per line (`FR-1`, `NFR-1`, `CR-2`, `KEEP-1`).
+2. `P/qa/results.csv`: one row per case, with columns `step,title,kind,claim,status,expected,actual,said,screenshot,data`. `step` is the case id from `TEST_PLAN.md` (`TS_003`, or `TS_003-2` for a second row of it), `claim` the requirement that case has there, `status` PASS / FAIL / BLOCKED, `said` the result in plain words. Every feature case has evidence: a screenshot, or for work with no screen the captured output, response or file in `data`. Both are paths inside `P/qa/`.
 3. From the project root: `uv run --script <qa>/evidence/scripts/verify_evidence.py P/qa --claims P/qa/claims.txt`. It writes `P/qa/verify.md`. Read back the screenshots it asks for, and fix what it fails. A real failure stays FAIL.
-4. `T close <slug>`. It exits 0 only when every task is closed, every requirement in a finished task's `--covers` has a passing case, and the evidence check says PASS and is newer than the results. Work that truly can't be tested here (a real device, a third party) closes with `--no-tests "<why>"`, which the report shows. For a `large` plan do 1 to 3 for task 1 before starting the rest, then add the other cases as they are built.
+4. `T close <slug>`. It exits 0 only when every task is closed, every requirement in a finished task's `--covers` has a passing case, the results match `TEST_PLAN.md`, every requirement in the spec has a task, and the evidence check says PASS and is newer than the results. When a result and the test plan disagree, look at what the case really checks and correct the one that is wrong; don't copy one onto the other to get past the gate. Work that truly can't be tested here (a real device, a third party) closes with `--no-tests "<why>"`, which the report shows. For a `large` plan do 1 to 3 for task 1 before starting the rest, then add the other cases as they are built.
 
 `REPORT.md` now has the tasks, the test results and the decisions. An `.xlsx` for a customer or a QA team is extra, only when asked: qa's `make_qa_report.py` reads its own layout (`index.csv` plus a `steps.csv` per case), so write those from `results.csv` first.
 

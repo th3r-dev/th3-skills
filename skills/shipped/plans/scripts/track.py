@@ -25,8 +25,9 @@ folder). track.json is the state; REPORT.md is written from it on every command,
 
 In a `large` plan the first task proves the riskiest idea: nothing else starts until it is done.
 Test results come from the qa skill: qa/results.csv, and qa/verify.md written by verify_evidence.py.
-`close` exits 1 while a task is open, a requirement a finished task covers has no passing test, or the
-tests are not verified PASS.
+`close` exits 1 while a task is open, a requirement in the spec has no task, a requirement a finished task
+covers has no passing test, the results don't match TEST_PLAN.md (an unknown case, a case filed under another
+requirement, a planned case with no result), or the tests are not verified PASS.
 One writer: only the main session runs the commands that change a plan; workers report back to it.
 """
 from __future__ import annotations
@@ -60,6 +61,9 @@ DOCUMENTS = {
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERDICT = re.compile(r"^# Evidence check: (\w+)", re.M)
 CLOSED = {"done", "dropped"}
+REQUIREMENT = re.compile(r"\b(?:N?FR|CR|KEEP)-\d+\b")
+SPEC_ROW = re.compile(r"^\s*[-*|]\s*\**((?:N?FR|CR|KEEP)-\d+)\**\s*[:|]", re.M)
+NOT_A_CASE = {"setup", "teardown", "hygiene"}
 
 
 class PlanError(Exception):
@@ -159,6 +163,54 @@ def untested(folder: Path, plan: dict) -> list[str]:
     return sorted(wanted - passed)
 
 
+def specified(folder: Path) -> set[str]:
+    specs = [folder / "SRS.md", *folder.glob("CHANGE*.md")]
+    return {found for path in specs if path.is_file() for found in SPEC_ROW.findall(path.read_text(encoding="utf-8"))}
+
+
+def uncovered(folder: Path, plan: dict) -> list[str]:
+    return sorted(specified(folder) - {claim for t in plan["tasks"] for claim in t["covers"]})
+
+
+def planned_cases(folder: Path) -> dict[str, set[str]]:
+    path = folder / "TEST_PLAN.md"
+    cases: dict[str, set[str]] = {}
+    columns = None
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        if not line.lstrip().startswith("|"):
+            columns = None
+            continue
+        cells = [c.strip(" *`") for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+        names = [c.lower() for c in cells]
+        if "case" in names and "requirement" in names:
+            columns = names.index("case"), names.index("requirement")
+        elif columns and len(cells) > max(columns) and cells[columns[0]].strip("-: "):
+            cases.setdefault(cells[columns[0]], set()).update(REQUIREMENT.findall(cells[columns[1]]))
+    return cases
+
+
+def off_plan(folder: Path, plan: dict) -> list[str]:
+    rows = [r for r in results(folder) if r.get("kind", "").lower() not in NOT_A_CASE]
+    if not rows:
+        return []
+    cases = planned_cases(folder)
+    if not cases:
+        return ["TEST_PLAN.md has no table with Case and Requirement columns"]
+    problems, ran = [], set()
+    for row in rows:
+        step, claim = row.get("step", ""), row.get("claim", "")
+        case = next((c for c in sorted(cases, key=len, reverse=True) if re.match(re.escape(c) + r"(?![A-Za-z0-9])", step)), None)
+        if case is None:
+            problems.append(f"result {step or '(no step)'} is not a case in TEST_PLAN.md")
+            continue
+        ran.add(case)
+        if claim not in cases[case]:
+            problems.append(f"{step} is filed under {claim or 'nothing'}, TEST_PLAN.md says {', '.join(sorted(cases[case])) or 'nothing'}")
+    wanted = {claim for t in plan["tasks"] if t["status"] == "done" for claim in t["covers"]}
+    problems += [f"{case} is planned but has no result" for case, claims in cases.items() if case not in ran and claims & wanted]
+    return problems
+
+
 def cell(text: object) -> str:
     return " ".join(str(text or "").split()).replace("|", "\\|")
 
@@ -191,6 +243,8 @@ def test_lines(folder: Path, plan: dict) -> list[str]:
         lines += ["", f"Finished work with no passing test yet: {', '.join(missing)}."]
     if not rows:
         return lines
+    if mismatches := off_plan(folder, plan):
+        lines += ["", "Results that don't match the test plan:", "", *(f"- {cell(m)}" for m in mismatches)]
     passed = sum(r.get("status", "").upper() == "PASS" for r in rows)
     evidence = [
         " ".join(f"[{Path(p.strip()).name}](<qa/{p.strip()}>)" for f in ("screenshot", "data") for p in r.get(f, "").split(";") if p.strip())
@@ -305,6 +359,10 @@ def cmd_close(folder: Path, args) -> str:
         problems.append(f"tests are {verdict}: run the qa evidence check, or give --no-tests a reason")
     if not args.no_tests and (missing := untested(folder, plan)):
         problems.append("no passing test for " + ", ".join(missing))
+    if not args.no_tests:
+        problems += off_plan(folder, plan)
+    if gaps := uncovered(folder, plan):
+        problems.append("no task covers " + ", ".join(gaps))
     if problems:
         raise PlanError("not done\n" + "\n".join(f"  - {p}" for p in problems))
     if verdict != "PASS":
@@ -458,6 +516,25 @@ def selftest() -> int:
         rows = (tests / "results.csv").read_text(encoding="utf-8")
         (tests / "results.csv").write_text(rows + "TS_003,Export opens,FR-2,PASS,2 rows,2 rows,,,\n", encoding="utf-8")
         os.utime(tests / "verify.md")
+        expect(1, "TEST_PLAN.md has no table", "close", "shop")
+        plan_page = folder / "TEST_PLAN.md"
+        head = "| Case | Requirement | Expected |\n|---|:---:|---|\n| TS_001 | FR-1 | a \\| b |\n| TS_002 | FR-1 | sold out |\n"
+        plan_page.write_text(head + "| TS_003 | FR-1 | 2 rows |\n| TS_004 | FR-2 | empty |\n| TS_005 | FR-9 | later |\n", encoding="utf-8")
+        expect(1, "TS_003 is filed under FR-2, TEST_PLAN.md says FR-1", "close", "shop")
+        expect(1, "TS_004 is planned but has no result", "close", "shop")
+        assert "TS_005" not in call("close", "shop")[1]
+        expect(0, "3 of 3", "render", "shop")
+        assert "- TS_004 is planned but has no result" in page()
+        plan_page.write_text(head.replace("TS_002", "`TS_00`"), encoding="utf-8")
+        expect(1, "result TS_002 is not a case", "close", "shop")
+        plan_page.write_text(head + "\nMore\n\n| Requirement | Case |\n|---|---|\n| FR-1, FR-2 | TS_003 |\n", encoding="utf-8")
+        rows = (tests / "results.csv").read_text(encoding="utf-8")
+        (tests / "results.csv").write_text(rows + "TS_003-2,Export again,FR-1,PASS,2 rows,2 rows,,,\n", encoding="utf-8")
+        os.utime(tests / "verify.md")
+        (folder / "SRS.md").write_text("- FR-1: a\n- **FR-2**: b\n| NFR-1 | cost |\n- FR-7 came up in review\n", encoding="utf-8")
+        expect(1, "no task covers NFR-1", "close", "shop")
+        assert "FR-7" not in call("close", "shop")[1]
+        (folder / "SRS.md").write_text("- FR-1: a\n- **FR-2**: b\n", encoding="utf-8")
         expect(0, "ticket 42", "ticket", "shop", "42")
         expect(0, "closed", "close", "shop")
         assert "[Change spec, cart](CHANGE-cart.md)" in page()

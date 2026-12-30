@@ -39,6 +39,7 @@ change and after it.
 | Roles and permissions | | |
 | Screens and translations | | |
 | Docs and training | | |
+| Running cost, with a year of data stored | <none, or what it uses a day against which limit> | <none, or a CR that caps it> |
 
 ## 6. Release and undo
 - **Release:** <all at once, or behind a setting, and who switches it on>

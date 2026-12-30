@@ -74,7 +74,7 @@ T start <slug> T2 --by "<agent>"
 T finish <slug> T2 --proof "<what the check showed>"
 T block | drop | reopen <slug> T2 --why "<reason>"
 T note  <slug> "<decision>"
-T close <slug>                              # exit 0 only when every task is closed and every requirement has a verified test
+T close <slug>                              # exit 0 only when tasks, spec, test plan and verified results agree
 ```
 
 - **One writer.** Only the main session runs the commands that change a plan. A worker gets its task's title, check and spec in the
@@ -86,7 +86,9 @@ T close <slug>                              # exit 0 only when every task is clo
 ## Rules every phase keeps
 
 - **No screen before an approved design system.** `design/system.toon` passes `system.py`, or says `approved: assumed` because
-  nobody could answer.
+  nobody could answer. A small tool (`kind: tool`) needs 3 to 5 references and two directions, not the full board.
+- **Cost is measured at real size.** On anything metered or capped, the spec has a running-cost requirement, tested with a year of
+  data stored.
 - **The spec is the source of truth.** Build to the spec and the test plan, not to a running guess.
 - **Nothing hardcoded.** No code before `flow.md` exists. Every value that can differ has a source in the spec's data table, and one
   more item of any list needs a data change only. A small PoC gets a small `flow.md`, not none.
