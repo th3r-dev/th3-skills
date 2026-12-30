@@ -2,10 +2,11 @@
 
 # software-engineer
 
-Software engineering toolkit, one skill with seven groups of sub-skills under one rule set.
+Software engineering toolkit, one skill with eight groups of sub-skills under one rule set.
 
 | Group | What it does |
 |---|---|
+| [`system-design`](system-design/SKILL.md) | For a PoC that becomes a product or a system that grows: a light, trusted stack picked from [listed sources](system-design/references/stack.md), setup questions, a challenged and approved `ARCHITECTURE.md`, a walking skeleton, then one part at a time |
 | [`devops`](devops/README.md) | Infra changes on real machines in a fixed order with a before / steps / after / rollback report, what goes up in a release, the system diagram |
 | [`qa`](qa/README.md) | Test evidence for web portals: Q&A answer review, export evidence, Excel-import test sets, the result on the Jira ticket |
 | [`containers`](containers/README.md) | Container tool setup, images from a best-practices reference, a container security audit, Podman disk reclaim |

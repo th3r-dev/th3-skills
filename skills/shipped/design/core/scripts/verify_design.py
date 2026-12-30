@@ -16,6 +16,7 @@
   before/glance.toon  the same bench on the old screens, taken before the first edit (--rework)
 
 --product is for a whole product: decisions.md, flow.md and brand.md must sit beside system.toon, each with real content.
+flow.md may sit in <dir> instead, where track.py wants it before the first screen is built.
 
 Dimensions: glance and fit (not generic) need 8, actions, composition, type, spacing and widths need 7, and motion
 needs 7 unless the system says kind: tool.
@@ -116,9 +117,13 @@ def check_age(folder: Path, sources: list[Path]) -> list[str]:
     return problems
 
 
-def check_product(place: Path) -> list[str]:
+def written(path: Path) -> bool:
+    return path.is_file() and len(path.read_text(encoding="utf-8").strip()) >= SHORTEST
+
+
+def check_product(place: Path, folder: Path) -> list[str]:
     return [f"{name} is missing or nearly empty: {holds}" for name, holds in PRODUCT.items()
-            if not (place / name).is_file() or len((place / name).read_text(encoding="utf-8").strip()) < SHORTEST]
+            if not written(place / name) and not (name == "flow.md" and written(folder / name))]
 
 
 def compare(folder: Path) -> list[str]:
@@ -137,7 +142,7 @@ def verify(folder: Path, path: Path, sources: list[Path], rework: bool, product:
     if rework and not read_bench(folder / "before" / "glance.toon")[1].get("views"):
         problems.append("no bench of the old screens: before/glance.toon")
     if product:
-        problems += check_product(path.parent)
+        problems += check_product(path.parent, folder)
     scored = " and ".join(SCORERS[name] for name in SCORERS if name in scorers) or "nobody"
     lines = [f"# Design check: {'FAIL' if problems else 'PASS'}", "", f"Approved: {meta.get('approved', 'nobody')}", "", f"Scored by: {scored}", "", *(["Checked as: a product", ""] if product else [])]
     lines += [f"- {p}" for p in problems]
@@ -188,6 +193,8 @@ def selftest() -> int:
             says("- flow.md is missing", product=True)
             for name in PRODUCT:
                 (root / name).write_text("word " * SHORTEST, encoding="utf-8")
+            says("Checked as: a product", ok=True, product=True)
+            (root / "flow.md").rename(place / "flow.md")
             says("Checked as: a product", ok=True, product=True)
             (root / "brand.md").write_text("# Brand", encoding="utf-8")
             says("- brand.md is missing or nearly empty", product=True)

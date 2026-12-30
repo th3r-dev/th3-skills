@@ -5,11 +5,11 @@
 # ///
 """Track one plan inside the project: tasks for agents, one report for people. No GitHub needed.
 
-  track.py init SLUG --title "<what>" --kind poc|large|change --screens none|same|new|rework
-                [--goal "<done means>"] [--ticket ID] [--from POC-SLUG]
-  track.py add SLUG "<task>" --check "<how done is checked>" [--after ID ...] [--covers FR-1 ...]
+  track.py init SLUG --title "<what>" --kind poc|large|change --screens none|same|new|rework --system same|grows
+                [--goal "<done means>"] [--ticket ID] [--from POC-SLUG | POC-PLAN-FOLDER]
+  track.py add SLUG "<task>" --check "<how done is checked>" [--after ID ...] [--covers FR-1 ...] [--system same|grows]
   track.py next SLUG                      # tasks that can start now
-  track.py start SLUG ID [--by AGENT]
+  track.py start SLUG ID [--by AGENT] [--no-architecture "<why>"] [--no-design "<why>"]
   track.py finish SLUG ID --proof "<what the check showed>"
   track.py block SLUG ID --why "<what is missing>"
   track.py drop SLUG ID --why "<reason>"
@@ -17,8 +17,9 @@
   track.py note SLUG "<decision or fact worth keeping>"
   track.py ticket SLUG ID                 # record a ticket opened after init
   track.py screens SLUG none|same|new|rework --why "<reason>"
+  track.py system SLUG same|grows --why "<what it adds>"
   track.py render SLUG                    # rewrite the report after new test results
-  track.py close SLUG [--no-tests "<why>"] [--no-design "<why>"]
+  track.py close SLUG [--no-tests "<why>"] [--no-design "<why>"] [--no-architecture "<why>"]
   track.py list
   track.py --selftest
 
@@ -35,6 +36,14 @@ Screens: none (the work has no UI), same (a UI is used but looks as before), new
 new and rework also need design/verify.md, written by the design skill's verify_design.py, to say PASS. A poc is
 excused: its screens are throwaway, so a plan made --from it must draw them again, and closes only when
 verify_design.py ran with --product: decisions, flow and brand are written down too.
+
+System: grows when the plan adds a part, stored data, sign-in or roles, deployment or new sections; same when it
+doesn't. A plan that grows, one opened --from a poc, and a large one with new screens need ARCHITECTURE.md to pass
+check_architecture.py before the first build task and at close. In a large plan without --from, task 1 (the risk)
+may start first. A new request added to a finished plan says --system on add.
+Design comes before the first build task too: new or reworked screens need design/system.toon with an approved
+direction, and new screens or sections (rework that grows) their design/flow.md in the plan. --no-architecture and
+--no-design record why, and the report says so at the top.
 One writer: only the main session runs the commands that change a plan; workers report back to it.
 """
 from __future__ import annotations
@@ -47,10 +56,14 @@ import io
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
+
+from check_architecture import DOC as ARCHITECTURE
+from check_architecture import REQUIREMENT, SAMPLE, cautions, project_root, specified
+from check_architecture import problems as architecture_problems
 
 KINDS = {"poc": "Prove an idea", "large": "Large request, riskiest idea first", "change": "Change to a shipped feature"}
 STATUS_WORDS = {"todo": "To do", "doing": "In progress", "blocked": "Blocked", "done": "Done", "dropped": "Dropped"}
@@ -63,13 +76,14 @@ MOVES = {
 }
 DOCUMENTS = {
     "SRS.md": "Requirements", "CHANGE.md": "Change spec", "TEST_PLAN.md": "Test plan", "gaps.md": "Test design gaps",
+    "ARCHITECTURE.md": "Architecture", "design/flow.md": "User flow",
     "flow.md": "Flow", "qa/verify.md": "Test evidence check", "design/verify.md": "Design check",
 }
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 VERDICT = re.compile(r"^# Evidence check: (\w+)", re.M)
 CLOSED = {"done", "dropped"}
-REQUIREMENT = re.compile(r"\b(?:N?FR|CR|KEEP)-\d+\b")
-SPEC_ROW = re.compile(r"^\s*[-*|]\s*\**((?:N?FR|CR|KEEP)-\d+)\**\s*[:|]", re.M)
+SYSTEM = {"same": "Stays as it is", "grows": "Grows"}
+SHORTEST = 200
 SCREENS = {"none": "None", "same": "Used, look unchanged", "new": "New", "rework": "Reworked"}
 DESIGNED = {"new", "rework"}
 AS_PRODUCT = "Checked as: a product"
@@ -81,15 +95,6 @@ NOT_A_CASE = {"setup", "teardown", "hygiene"}
 
 class PlanError(Exception):
     pass
-
-
-def project_root(given: str | None) -> Path:
-    if given:
-        return Path(given).resolve()
-    with contextlib.suppress(OSError, subprocess.CalledProcessError):
-        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True)
-        return Path(top.stdout.strip()).resolve()
-    return Path.cwd().resolve()
 
 
 def plans_dir(root: Path) -> Path:
@@ -170,12 +175,12 @@ def test_verdict(folder: Path) -> str:
     return found.group(1) if found else "NOT CHECKED"
 
 
-def design_verdict(folder: Path) -> str:
+def design_verdict(folder: Path, since: float = 0) -> str:
     checked = folder / "design" / "verify.md"
     if not checked.is_file():
         return "NOT RUN"
     inputs = [p for name in ("*.toon", "*.csv") for p in checked.parent.glob(name)]
-    if any(p.stat().st_mtime > checked.stat().st_mtime for p in inputs):
+    if checked.stat().st_mtime < since or any(p.stat().st_mtime > checked.stat().st_mtime for p in inputs):
         return "OUT OF DATE"
     found = DESIGN_VERDICT.search(checked.read_text(encoding="utf-8"))
     return found.group(1) if found else "NOT RUN"
@@ -192,7 +197,7 @@ def design_problems(folder: Path, plan: dict, skip: str | None) -> list[str]:
     pictures = [r.get("step") for r in results(folder) if r.get("screenshot", "").lower().endswith(PICTURES)]
     if screens == "none" and pictures:
         return [f"the plan says it has no screens, but {pictures[0]} shows one: set same, new or rework"]
-    if needs_design(plan) and not skip and (verdict := design_verdict(folder)) != "PASS":
+    if needs_design(plan) and not skip and (verdict := design_verdict(folder, plan.get("grew", 0))) != "PASS":
         return [f"design is {verdict}: run the design skill and its verify_design.py, or give --no-design a reason"]
     if needs_design(plan) and not skip and plan.get("from") and AS_PRODUCT not in (folder / "design" / "verify.md").read_text(encoding="utf-8"):
         return ["this plan turns a poc into a product: run verify_design.py again with --product"]
@@ -210,8 +215,8 @@ def design_warnings(folder: Path, plan: dict) -> list[str]:
     checked = folder / "design" / "verify.md"
     facts = dict(DESIGN_FACTS.findall(checked.read_text(encoding="utf-8"))) if checked.is_file() else {}
     lines = []
-    if design_verdict(folder) != "PASS":
-        lines.append(f"**Design check: {design_verdict(folder)}.**")
+    if (verdict := design_verdict(folder, plan.get("grew", 0))) != "PASS":
+        lines.append(f"**Design check: {verdict}.**")
     if facts and not facts.get("Approved", "").startswith("user"):
         lines.append("**The user has not picked this design.** The agent chose it.")
     if facts and facts.get("Scored by") == "the author":
@@ -219,15 +224,89 @@ def design_warnings(folder: Path, plan: dict) -> list[str]:
     return lines
 
 
+def needs_architecture(plan: dict) -> bool:
+    return bool(plan.get("from")) or plan.get("system") == "grows" or (plan["kind"] == "large" and plan.get("screens") == "new")
+
+
+def risk_open(plan: dict) -> bool:
+    return plan["kind"] == "large" and not plan.get("from") and not (plan["tasks"] and plan["tasks"][0]["status"] == "done")
+
+
+def architecture_gaps(folder: Path, plan: dict, built: bool = False) -> list[str]:
+    if not needs_architecture(plan):
+        return []
+    found = architecture_problems(folder, folder.parents[2], built)
+    page = folder / ARCHITECTURE
+    if page.is_file() and page.stat().st_mtime < plan.get("grew", 0):
+        found.append(f"{ARCHITECTURE} is older than what this plan now adds: update it, then have it challenged and approved again")
+    copied = [p.parent.name for p in folder.parent.glob(f"*/{ARCHITECTURE}")
+              if page.is_file() and p != page and p.read_bytes() == page.read_bytes()]
+    if copied:
+        found.append(f"{ARCHITECTURE} is {copied[0]}'s, unchanged: add what this plan brings, then have it challenged and approved again")
+    return found
+
+
+def flow_missing(folder: Path, plan: dict) -> bool:
+    screens = plan.get("screens")
+    adds = screens == "new" or (screens == "rework" and plan.get("system") == "grows")
+    flow = folder / "design" / "flow.md"
+    return (adds and plan["kind"] != "poc"
+            and not (flow.is_file() and len(flow.read_text(encoding="utf-8").strip()) >= SHORTEST))
+
+
+def system_unsaid(folder: Path, plan: dict) -> list[str]:
+    if plan.get("system") in SYSTEM:
+        return []
+    return [f"no word on whether the system grows: run `system {folder.name} same|grows --why ...`"]
+
+
+def check_start(folder: Path, plan: dict, task: dict, args) -> None:
+    if unsaid := system_unsaid(folder, plan):
+        raise PlanError(unsaid[0])
+    if risk_open(plan) and task is plan["tasks"][0]:
+        return
+    if gaps := architecture_gaps(folder, plan):
+        if not args.no_architecture:
+            raise PlanError("\n".join([
+                f"T{task['id']} waits for the architecture, a plan document and not a task (software-engineer system-design):",
+                *(f"  - {gap}" for gap in gaps), '  or start with --no-architecture "<why>"']))
+        plan["no_architecture"] = args.no_architecture
+        log(plan, f"T{task['id']} started without a passing architecture: {args.no_architecture}")
+    if gaps := design_gaps(folder, plan):
+        if not args.no_design:
+            raise PlanError("\n".join([
+                f"T{task['id']} waits for the design, a plan step and not a task (design core):",
+                *(f"  - {gap}" for gap in gaps), '  or start with --no-design "<why>"']))
+        plan["built_early"] = args.no_design
+        log(plan, f"T{task['id']} started before its design: {args.no_design}")
+
+
+def design_gaps(folder: Path, plan: dict) -> list[str]:
+    gaps = []
+    if needs_design(plan) and not design_picked(folder):
+        gaps.append("no design/system.toon with an approved direction")
+    if flow_missing(folder, plan):
+        gaps.append(f"no user flow for the new screens in {folder / 'design' / 'flow.md'}")
+    return gaps
+
+
+def architecture_warnings(folder: Path, plan: dict) -> list[str]:
+    lines = [f"**Architecture not checked:** {cell(plan['no_architecture'])}"] if plan.get("no_architecture") else []
+    if plan.get("built_early"):
+        lines.append(f"**Built before its design:** {cell(plan['built_early'])}")
+    return [*lines, *cautions(folder)]
+
+
+def architecture_next(folder: Path, plan: dict) -> str:
+    if plan["closed"] or risk_open(plan) or not architecture_gaps(folder, plan):
+        return ""
+    return f"ARCHITECTURE NEXT: {folder.name} needs a passing {ARCHITECTURE} (software-engineer system-design) before it builds"
+
+
 def untested(folder: Path, plan: dict) -> list[str]:
     passed = {r.get("claim") for r in results(folder) if r.get("status", "").upper() == "PASS"}
     wanted = {claim for t in plan["tasks"] if t["status"] == "done" for claim in t["covers"]}
     return sorted(wanted - passed)
-
-
-def specified(folder: Path) -> set[str]:
-    specs = [folder / "SRS.md", *folder.glob("CHANGE*.md")]
-    return {found for path in specs if path.is_file() for found in SPEC_ROW.findall(path.read_text(encoding="utf-8"))}
 
 
 def uncovered(folder: Path, plan: dict) -> list[str]:
@@ -281,8 +360,15 @@ def table(head: list[str], rows: list[list[object]]) -> list[str]:
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *("| " + " | ".join(map(cell, r)) + " |" for r in rows)]
 
 
-def grown(folder: Path) -> bool:
-    return any(load(p.parent).get("from") == folder.name for p in folder.parent.glob("*/track.json"))
+def grown(folder: Path, plan: dict) -> bool:
+    return bool(plan.get("grown_into")) or any(load(p.parent).get("from") == folder.name for p in folder.parent.glob("*/track.json"))
+
+
+def product_command(folder: Path, plan: dict) -> str:
+    slug = folder.name
+    screens = "new" if plan.get("screens") in DESIGNED else "<none|new>"
+    return (f"in a new folder beside this one run `init {slug}-product --title ... --kind large "
+            f"--from ../{folder.parents[2].name}/work/plans/{slug} --screens {screens} --system grows`")
 
 
 def design_picked(folder: Path) -> bool:
@@ -293,20 +379,23 @@ def design_picked(folder: Path) -> bool:
 def design_next(folder: Path, plan: dict) -> str:
     slug = folder.name
     if plan["kind"] == "poc":
-        if plan["closed"] and plan.get("screens") in DESIGNED and not grown(folder):
-            return (f"DESIGN NEXT: {slug} works, but nobody designed its screens. Before anything else is built on it, run "
-                    f"`init {slug}-product --title ... --kind large --from {slug} --screens new` and then the design skill")
+        if plan["closed"] and plan.get("screens") in DESIGNED and not grown(folder, plan):
+            return (f"DESIGN NEXT: {slug} works, but nobody designed its screens and its code is throwaway. Don't build on it "
+                    f"or copy it: {product_command(folder, plan)}, then system design, then the design skill")
         return ""
     if plan["closed"]:
-        return "" if plan.get("screens") in SCREENS else f"DESIGN NEVER CHECKED: say so with `screens {slug} none|same|new|rework --why ...`"
+        if plan.get("screens") in SCREENS or grown(folder, plan):
+            return ""
+        keep = "" if plan["kind"] == "change" else f"; to turn it into a product instead, leave it closed and {product_command(folder, plan)}"
+        return f"DESIGN NEVER CHECKED: say so with `screens {slug} none|same|new|rework --why ...`{keep}"
     proven = plan["kind"] != "large" or (plan["tasks"] and plan["tasks"][0]["status"] == "done")
     if needs_design(plan) and proven and not design_picked(folder):
         return "DESIGN NEXT: no design/system.toon with an approved direction. Run the design skill before any task that draws a screen"
     return ""
 
 
-def with_design(folder: Path, plan: dict, text: str) -> str:
-    return "\n".join(line for line in (text, design_next(folder, plan)) if line)
+def with_next(folder: Path, plan: dict, text: str) -> str:
+    return "\n".join(line for line in (text, architecture_next(folder, plan), design_next(folder, plan)) if line)
 
 
 def headline(folder: Path, plan: dict) -> str:
@@ -349,12 +438,15 @@ def test_lines(folder: Path, plan: dict) -> list[str]:
 
 def report(folder: Path, plan: dict) -> str:
     lines = [f"# {cell(plan['title'])}", "", f"**{headline(folder, plan)}**", ""]
-    for warning in design_warnings(folder, plan):
+    for warning in [*design_warnings(folder, plan), *architecture_warnings(folder, plan)]:
         lines += [f"> {warning}", ""]
     facts = [["Kind", KINDS[plan["kind"]]], ["Done means", plan["goal"] or "Not written yet"],
-             ["Screens", SCREENS.get(plan.get("screens"), "Not said yet")], ["Ticket", plan["ticket"] or "None, tracked here"], ["Started", plan["created"]], ["Updated", plan["updated"]]]
+             ["Screens", SCREENS.get(plan.get("screens"), "Not said yet")], ["System", SYSTEM.get(plan.get("system"), "Not said yet")],
+             ["Ticket", plan["ticket"] or "None, tracked here"], ["Started", plan["created"]], ["Updated", plan["updated"]]]
     if plan.get("from"):
-        facts.insert(1, ["Built from", f"[{plan['from']}](../{plan['from']}/REPORT.md)"])
+        source = origin_folder(folder, plan["from"])
+        link = os.path.relpath(source / "REPORT.md", folder).replace(" ", "%20")
+        facts.insert(1, ["Built from", f"[{source.name}]({link})"])
     lines += table(["", ""], facts)
     blocked = [t for t in plan["tasks"] if t["status"] == "blocked"]
     if blocked:
@@ -373,40 +465,69 @@ def report(folder: Path, plan: dict) -> str:
     return "\n".join([*lines, "", "---", "", "Written by `track.py` from `track.json`. Edits here are overwritten.", ""])
 
 
-def check_origin(folder: Path, origin: str, screens: str) -> None:
-    earlier = load(plan_dir(folder.parents[2], origin))
-    if earlier["kind"] != "poc" or not earlier["closed"]:
-        raise PlanError(f"{origin} is not a closed poc")
+def origin_folder(folder: Path, origin: str) -> Path:
+    root = folder.parents[2]
+    if "/" in origin or os.sep in origin:
+        return (root / origin).resolve()
+    return plan_dir(root, origin)
+
+
+def check_origin(folder: Path, origin: str, screens: str) -> tuple[Path, dict]:
+    source = origin_folder(folder, origin)
+    earlier = load(source)
+    if earlier["kind"] == "change" or not earlier["closed"]:
+        raise PlanError(f"{origin} is not a closed poc or large plan")
     if earlier.get("screens") in DESIGNED and screens in {"same", "rework"}:
         raise PlanError(f"the screens of {origin} were throwaway: use --screens new, and design them")
+    return source, earlier
+
+
+def earlier_architecture(folder: Path) -> str:
+    found = sorted((p for p in folder.parent.glob(f"*/{ARCHITECTURE}") if p.parent != folder), key=lambda p: p.stat().st_mtime)
+    if not found:
+        return ""
+    return (f"This project's architecture is {found[-1].relative_to(folder.parents[2]).as_posix()}: if this plan changes it, "
+            "say --system grows, copy it into this plan and update it first")
 
 
 def cmd_init(folder: Path, args) -> str:
     if (folder / "track.json").exists():
         raise PlanError(f"{folder} already has a plan: continue it, or pick another slug")
-    if args.origin:
-        check_origin(folder, args.origin, args.screens)
+    source, earlier = check_origin(folder, args.origin, args.screens) if args.origin else (None, None)
     folder.mkdir(parents=True, exist_ok=True)
     plan = {"title": args.title, "kind": args.kind, "goal": args.goal, "ticket": args.ticket,
-            "screens": args.screens, "from": args.origin,
+            "screens": args.screens, "system": args.system, "from": args.origin,
             "created": now(), "updated": now(), "closed": "", "tasks": [], "log": []}
     save(folder, plan)
-    return f"{folder / 'REPORT.md'}"
+    if source:
+        earlier["grown_into"] = os.path.relpath(folder, source.parents[2])
+        log(earlier, f"Product plan started: {earlier['grown_into']}")
+        with contextlib.suppress(OSError):
+            save(source, earlier)
+    return with_next(folder, plan, "\n".join(filter(None, [str(folder / "REPORT.md"), earlier_architecture(folder)])))
 
 
 def cmd_add(folder: Path, args) -> str:
     plan = load(folder)
-    if plan["kind"] == "poc" and plan["closed"] and plan.get("screens") in DESIGNED:
-        raise PlanError(f"{folder.name} is a closed poc and its screens were throwaway: don't grow it into the product. "
-                        f"Run `init {folder.name}-product --title ... --kind large --from {folder.name} --screens new`, then the design skill")
+    if plan["kind"] == "poc" and plan["closed"]:
+        raise PlanError(f"{folder.name} is a closed poc: its code is evidence, so don't grow it into the product. Another "
+                        f"question is another poc. To keep it, {product_command(folder, plan)}, then system design")
+    if plan["closed"] and not args.system:
+        raise PlanError(f"{folder.name} is finished: say whether this new request grows the system (a part, stored data, "
+                        "sign-in or roles, deployment or sections): --system same|grows")
+    extending = not args.system and plan["kind"] != "poc" and any(t["status"] == "done" for t in plan["tasks"])
     for earlier in args.after:
         find(plan, earlier)
     task = {"id": len(plan["tasks"]) + 1, "title": args.task, "status": "todo", "check": args.check,
             "after": args.after, "covers": [c for given in args.covers for c in given.split(",") if c], "by": "", "note": ""}
     plan["tasks"].append(task)
     plan["closed"] = ""
+    if args.system == "grows" or (args.system and not plan.get("system")):
+        record_system(plan, args.system, args.task)
     save(folder, plan)
-    return f"T{task['id']}"
+    reminder = (f"\nIf this adds a part, stored data, sign-in or roles, deployment or sections, record it before it starts: "
+                f"`system {folder.name} grows --why \"<what>\"`") if extending else ""
+    return with_next(folder, plan, f"T{task['id']}{reminder}")
 
 
 def cmd_move(folder: Path, args) -> str:
@@ -415,8 +536,10 @@ def cmd_move(folder: Path, args) -> str:
     allowed, target = MOVES[args.command]
     if task["status"] not in allowed:
         raise PlanError(f"T{task['id']} is {STATUS_WORDS[task['status']].lower()}: cannot {args.command} it")
-    if args.command == "start" and (waits := waiting_for(plan, task)):
-        raise PlanError(f"T{task['id']} waits for " + ", ".join(f"T{i}" for i in waits))
+    if args.command == "start":
+        if waits := waiting_for(plan, task):
+            raise PlanError(f"T{task['id']} waits for " + ", ".join(f"T{i}" for i in waits))
+        check_start(folder, plan, task, args)
     task["status"] = target
     if args.command == "start":
         task["by"], task["note"] = args.by, ""
@@ -426,13 +549,13 @@ def cmd_move(folder: Path, args) -> str:
     if args.command == "reopen":
         plan["closed"] = ""
     save(folder, plan)
-    return with_design(folder, plan, f"T{task['id']} {STATUS_WORDS[target].lower()}")
+    return with_next(folder, plan, f"T{task['id']} {STATUS_WORDS[target].lower()}")
 
 
 def cmd_next(folder: Path, args) -> str:
     plan = load(folder)
     tasks = "\n".join(f"T{t['id']} {t['title']} | done when: {t['check']}" for t in ready(plan)) or "nothing can start now"
-    return with_design(folder, plan, tasks)
+    return with_next(folder, plan, tasks)
 
 
 def cmd_note(folder: Path, args) -> str:
@@ -458,6 +581,21 @@ def cmd_screens(folder: Path, args) -> str:
     return f"screens {args.screens}"
 
 
+def record_system(plan: dict, system: str, why: str) -> None:
+    plan["system"] = system
+    if system == "grows":
+        plan["grew"] = time.time()
+    log(plan, f"System: {SYSTEM[system].lower()}. {why}")
+
+
+def cmd_system(folder: Path, args) -> str:
+    plan = load(folder)
+    plan["closed"] = ""
+    record_system(plan, args.system, args.why)
+    save(folder, plan)
+    return with_next(folder, plan, f"system {args.system}")
+
+
 def cmd_render(folder: Path, args) -> str:
     plan = load(folder)
     save(folder, plan)
@@ -479,6 +617,9 @@ def cmd_close(folder: Path, args) -> str:
     if not args.no_tests:
         problems += off_plan(folder, plan)
     problems += design_problems(folder, plan, args.no_design)
+    problems += system_unsaid(folder, plan)
+    if not args.no_architecture and (gaps := architecture_gaps(folder, plan, built=True)):
+        problems += [f"architecture: {gap}" for gap in gaps] + ["architecture: fix these, or give --no-architecture a reason"]
     if gaps := uncovered(folder, plan):
         problems.append("no task covers " + ", ".join(gaps))
     if problems:
@@ -488,16 +629,19 @@ def cmd_close(folder: Path, args) -> str:
     plan["no_design"] = (needs_design(plan) and args.no_design) or ""
     if plan["no_design"]:
         log(plan, f"Closed without a design check: {args.no_design}")
+    plan["no_architecture"] = (needs_architecture(plan) and args.no_architecture) or ""
+    if plan["no_architecture"]:
+        log(plan, f"Closed without a passing architecture: {args.no_architecture}")
     plan["closed"] = now()
     save(folder, plan)
-    return with_design(folder, plan, f"closed, report at {folder / 'REPORT.md'}")
+    return with_next(folder, plan, f"closed, report at {folder / 'REPORT.md'}")
 
 
 def list_plans(root: Path) -> str:
     rows = []
     for path in sorted(plans_dir(root).glob("*/track.json")):
         plan = load(path.parent)
-        rows.append(with_design(path.parent, plan, f"{path.parent.name}: {plan['title']} | {headline(path.parent, plan)}"))
+        rows.append(with_next(path.parent, plan, f"{path.parent.name}: {plan['title']} | {headline(path.parent, plan)}"))
     return "\n".join(rows) or "no plans yet"
 
 
@@ -533,18 +677,25 @@ def parser() -> argparse.ArgumentParser:
     made.add_argument("--goal", default="")
     made.add_argument("--ticket", default="")
     made.add_argument("--screens", choices=SCREENS, required=True)
+    made.add_argument("--system", choices=SYSTEM, required=True)
     made.add_argument("--from", dest="origin", default="")
     made = command("screens", cmd_screens)
     made.add_argument("screens", choices=SCREENS)
+    made.add_argument("--why", type=words, required=True)
+    made = command("system", cmd_system)
+    made.add_argument("system", choices=SYSTEM)
     made.add_argument("--why", type=words, required=True)
     made = command("add", cmd_add)
     made.add_argument("task", type=words)
     made.add_argument("--check", type=words, required=True)
     made.add_argument("--after", type=task_number, nargs="+", default=[])
     made.add_argument("--covers", nargs="+", default=[])
+    made.add_argument("--system", choices=SYSTEM)
     made = command("start", cmd_move)
     made.add_argument("id", type=task_number)
     made.add_argument("--by", default="")
+    made.add_argument("--no-architecture", type=words)
+    made.add_argument("--no-design", type=words)
     for name in ("finish", "block", "drop", "reopen"):
         made = command(name, cmd_move)
         made.add_argument("id", type=task_number)
@@ -556,6 +707,7 @@ def parser() -> argparse.ArgumentParser:
     made = command("close", cmd_close)
     made.add_argument("--no-tests", type=words)
     made.add_argument("--no-design", type=words)
+    made.add_argument("--no-architecture", type=words)
     command("list", None, slug=False)
     return ap
 
@@ -594,10 +746,10 @@ def selftest() -> int:
         folder = Path(tmp) / "work" / "plans" / "shop"
         page = lambda: (folder / "REPORT.md").read_text(encoding="utf-8")
         expect(0, "no plans yet", "list")
-        expect(1, "not a slug", "init", "../out", "--title", "x", "--kind", "poc", "--screens", "none")
+        expect(1, "not a slug", "init", "../out", "--title", "x", "--kind", "poc", "--screens", "none", "--system", "same")
         expect(1, "run init first", "next", "shop")
-        expect(0, "REPORT.md", "init", "shop", "--title", "Shop | orders", "--kind", "large", "--screens", "none")
-        expect(1, "already has a plan", "init", "shop", "--title", "again", "--kind", "poc", "--screens", "none")
+        expect(0, "REPORT.md", "init", "shop", "--title", "Shop | orders", "--kind", "large", "--screens", "none", "--system", "same")
+        expect(1, "already has a plan", "init", "shop", "--title", "again", "--kind", "poc", "--screens", "none", "--system", "same")
         assert "# Shop \\| orders" in page() and "None, tracked here" in page() and "no tasks yet" in page()
         expect(1, "has no tasks", "close", "shop", "--no-tests", "x")
         expect(0, "T1", "add", "shop", "Prove two buyers cannot take one item", "--check", "race test passes", "--covers", "FR-1,")
@@ -675,14 +827,14 @@ def selftest() -> int:
         assert "2 of 3 tasks closed" in page() and "wrong column order" in page()
         expect(0, "shop: Shop", "list")
 
-        expect(0, "REPORT.md", "init", "tidy", "--title", "Tidy", "--kind", "large", "--screens", "none")
+        expect(0, "REPORT.md", "init", "tidy", "--title", "Tidy", "--kind", "large", "--screens", "none", "--system", "same")
         expect(0, "T1", "add", "tidy", "Risk", "--check", "x")
         expect(0, "T2", "add", "tidy", "Rest", "--check", "x")
         expect(0, "dropped", "drop", "tidy", "1", "--why", "skipped")
         expect(0, "nothing can start", "next", "tidy")
         expect(1, "instead of proven", "close", "tidy", "--no-tests", "x")
 
-        expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change", "--screens", "none")
+        expect(0, "REPORT.md", "init", "fix", "--title", "แก้รายงาน", "--kind", "change", "--screens", "none", "--system", "same")
         expect(0, "T1", "add", "fix", "Copy", "--check", "text shows")
         expect(0, "in progress", "start", "fix", "1")
         expect(0, "done", "finish", "fix", "1", "--proof", "shown")
@@ -690,12 +842,16 @@ def selftest() -> int:
         report_text = (Path(tmp) / "work/plans/fix/REPORT.md").read_text(encoding="utf-8")
         assert "แก้รายงาน" in report_text and "Closed without verified tests: text only" in report_text
         def small(slug: str, *more: str) -> Path:
-            expect(0, "REPORT.md", "init", slug, "--title", slug, *more)
+            expect(0, "REPORT.md", "init", slug, "--title", slug, "--system", "same", *more)
             expect(0, "T1", "add", slug, "Page", "--check", "it shows")
             expect(0, "in progress", "start", slug, "1")
             expect(0, "done", "finish", slug, "1", "--proof", "shown")
             return Path(tmp) / "work" / "plans" / slug
 
+        system = Path(tmp) / "design" / "system.toon"
+        system.parent.mkdir()
+        approve = lambda: system.write_text("approved: user 2026-12-30, A\n", encoding="utf-8")
+        approve()
         look = small("look", "--kind", "change", "--screens", "rework")
         expect(1, "design is NOT RUN", "close", "look", "--no-tests", "x")
         (look / "design").mkdir()
@@ -715,18 +871,31 @@ def selftest() -> int:
         assert "> **" not in (look / "REPORT.md").read_text(encoding="utf-8")
 
         skipped = small("skipped", "--kind", "large", "--screens", "new")
-        expect(0, "closed", "close", "skipped", "--no-tests", "x", "--no-design", "no browser here")
-        assert "> **Design not checked:** no browser here" in (skipped / "REPORT.md").read_text(encoding="utf-8")
+        expect(1, "architecture: no ARCHITECTURE.md", "close", "skipped", "--no-tests", "x", "--no-design", "no browser here")
+        expect(0, "closed", "close", "skipped", "--no-tests", "x", "--no-design", "no browser here", "--no-architecture", "spike only")
+        said = (skipped / "REPORT.md").read_text(encoding="utf-8")
+        assert "> **Design not checked:** no browser here" in said and "> **Architecture not checked:** spike only" in said
 
         old = small("old", "--kind", "change", "--screens", "none")
         state = json.loads((old / "track.json").read_text(encoding="utf-8"))
-        del state["screens"], state["from"]
+        del state["screens"], state["from"], state["system"]
         (old / "track.json").write_text(json.dumps(state), encoding="utf-8")
         expect(1, "screens old none|same|new|rework", "close", "old", "--no-tests", "x")
+        expect(1, "system old same|grows", "close", "old", "--no-tests", "x")
+        expect(0, "T2", "add", "old", "Six new sections", "--check", "they show")
+        expect(1, "system old same|grows", "start", "old", "2")
         (old / "track.json").write_text(json.dumps({**state, "closed": "2026-12-29 10:00"}), encoding="utf-8")
 
+        legacy = small("legacy", "--kind", "large", "--screens", "none")
+        state = json.loads((legacy / "track.json").read_text(encoding="utf-8"))
+        del state["screens"]
+        (legacy / "track.json").write_text(json.dumps({**state, "closed": "2026-12-29 10:00"}), encoding="utf-8")
+        expect(0, "leave it closed and in a new folder", "next", "legacy")
+        expect(0, "REPORT.md", "init", "kept", "--title", "Kept", "--kind", "large", "--screens", "new", "--system", "grows", "--from", "legacy")
+        assert "screens legacy" not in call("list")[1]
+
         idea = small("idea", "--kind", "poc", "--screens", "new")
-        product = ("init", "product", "--title", "Product", "--kind", "large", "--from", "idea", "--screens")
+        product = ("init", "product", "--title", "Product", "--kind", "large", "--system", "grows", "--from", "idea", "--screens")
         expect(1, "not a closed poc", *product, "new")
         expect(0, "DESIGN NEXT: idea works", "close", "idea", "--no-tests", "x")
         expect(0, "init idea-product", "list")
@@ -735,22 +904,114 @@ def selftest() -> int:
         assert "> **Throwaway screens.**" in (idea / "REPORT.md").read_text(encoding="utf-8")
         assert "> **Next:** idea works" in (idea / "REPORT.md").read_text(encoding="utf-8")
         expect(1, "were throwaway", *product, "rework")
-        expect(0, "REPORT.md", *product, "new")
+        expect(0, "ARCHITECTURE NEXT: product", *product, "new")
         assert "idea works" not in call("list")[1]
-        expect(0, "T1", "add", "product", "Prove it", "--check", "it runs")
+        expect(0, "T1", "add", "product", "Prove it", "--check", "it runs", "--covers", "FR-1", "FR-2")
         assert "DESIGN NEXT" not in call("next", "product")[1]
-        call("start", "product", "T1")
+        made = Path(tmp) / "work" / "plans" / "product"
+        expect(1, "T1 waits for the architecture", "start", "product", "T1")
+        for folder in (Path(tmp) / "poc", Path(tmp) / "app", made / "design"):
+            folder.mkdir(parents=True)
+        (made / "SRS.md").write_text("- FR-1: a\n- FR-2: b\n", encoding="utf-8")
+        (made / "ARCHITECTURE.md").write_text(SAMPLE.format(poc="poc", product="app"), encoding="utf-8")
+        expect(1, "no user flow for the new screens", "start", "product", "T1")
+        (made / "design/flow.md").write_text("word " * SHORTEST, encoding="utf-8")
+        system.unlink()
+        expect(1, "no design/system.toon with an approved direction", "start", "product", "T1")
+        approve()
+        expect(0, "in progress", "start", "product", "T1")
+        assert "[Architecture](ARCHITECTURE.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
+        system.unlink()
         expect(0, "DESIGN NEXT: no design/system.toon", "finish", "product", "T1", "--proof", "ran")
-        (Path(tmp) / "design").mkdir()
-        (Path(tmp) / "design/system.toon").write_text("approved: user 2026-12-30, A\n", encoding="utf-8")
+        approve()
         assert "DESIGN NEXT" not in call("next", "product")[1]
         checked = Path(tmp) / "work/plans/product/design/verify.md"
-        checked.parent.mkdir()
+        checked.parent.mkdir(exist_ok=True)
         checked.write_text("# Design check: PASS\n\nApproved: user 2026-12-30, A\n", encoding="utf-8")
         expect(1, "verify_design.py again with --product", "close", "product", "--no-tests", "x")
         checked.write_text("# Design check: PASS\n\nChecked as: a product\n", encoding="utf-8")
         expect(0, "closed", "close", "product", "--no-tests", "x")
-        assert "[idea](../idea/REPORT.md)" in (Path(tmp) / "work/plans/product/REPORT.md").read_text(encoding="utf-8")
+        assert "[idea](../idea/REPORT.md)" in (made / "REPORT.md").read_text(encoding="utf-8")
+        expect(1, "say whether this new request grows the system", "add", "product", "Sign-in", "--check", "it asks")
+        expect(0, "ARCHITECTURE NEXT: product", "add", "product", "Sign-in", "--check", "it asks", "--system", "grows")
+        expect(0, "record it before it starts", "add", "product", "Export", "--check", "a file")
+        rebuild = ("--title", "x", "--kind", "large", "--screens", "new", "--system", "grows", "--from")
+        expect(1, "not a closed poc or large plan", "init", "refused", *rebuild, "look")
+        expect(0, "ARCHITECTURE NEXT: rebuilt", "init", "rebuilt", *rebuild, "skipped")
+
+        def plan(slug: str, *more: str) -> Path:
+            expect(0, "REPORT.md", "init", slug, "--title", slug, *more)
+            expect(0, "T1", "add", slug, "Build", "--check", "it runs")
+            return Path(tmp) / "work" / "plans" / slug
+
+        def document(folder: Path, spec: str = "CHANGE.md") -> None:
+            (folder / spec).write_text("- CR-1: a\n", encoding="utf-8")
+            doc = SAMPLE.format(poc="none", product=".").replace("FR-1, FR-2", "CR-1")
+            (folder / "ARCHITECTURE.md").write_text(doc.replace("Architecture: shop", folder.name), encoding="utf-8")
+
+        grow = plan("grow", "--kind", "change", "--screens", "none", "--system", "grows")
+        expect(1, "T1 waits for the architecture", "start", "grow", "1")
+        assert "This project's architecture is work/plans/product/ARCHITECTURE.md" in call(
+            "init", "later", "--title", "x", "--kind", "change", "--screens", "none", "--system", "same")[1]
+        document(grow)
+        expect(0, "in progress", "start", "grow", "1")
+        expect(0, "blocked", "block", "grow", "1", "--why", "a second subsystem turned up")
+        os.utime(grow / "ARCHITECTURE.md", (1, 1))
+        expect(0, "ARCHITECTURE NEXT: grow", "system", "grow", "grows", "--why", "sign-in too")
+        expect(1, "older than what this plan now adds", "start", "grow", "1")
+        os.utime(grow / "ARCHITECTURE.md")
+        expect(0, "in progress", "start", "grow", "1")
+
+        again = plan("again", "--kind", "change", "--screens", "none", "--system", "grows")
+        (again / "CHANGE.md").write_text("- CR-1: another\n", encoding="utf-8")
+        (again / "ARCHITECTURE.md").write_bytes((grow / "ARCHITECTURE.md").read_bytes())
+        expect(1, "is grow's, unchanged", "start", "again", "1")
+        document(again)
+        expect(0, "in progress", "start", "again", "1")
+
+        bare = plan("bare", "--kind", "change", "--screens", "none", "--system", "same")
+        expect(0, "ARCHITECTURE NEXT: bare", "system", "bare", "grows", "--why", "it stores bills now")
+        expect(1, "waits for the architecture", "start", "bare", "1")
+        expect(0, "in progress", "start", "bare", "1", "--no-architecture", "the user said skip it")
+        assert "> **Architecture not checked:** the user said skip it" in (bare / "REPORT.md").read_text(encoding="utf-8")
+
+        big = plan("big", "--kind", "large", "--screens", "new", "--system", "grows")
+        expect(0, "T2", "add", "big", "Rest", "--check", "x")
+        expect(0, "in progress", "start", "big", "1")
+        assert "ARCHITECTURE NEXT" not in call("next", "big")[1]
+        expect(0, "ARCHITECTURE NEXT: big", "finish", "big", "1", "--proof", "risk holds")
+        expect(1, "T2 waits for the architecture", "start", "big", "2")
+        document(big, "CHANGE-shop.md")
+        expect(1, "no user flow for the new screens", "start", "big", "2")
+        expect(0, "in progress", "start", "big", "2", "--no-design", "no browser here")
+        assert "> **Built before its design:** no browser here" in (big / "REPORT.md").read_text(encoding="utf-8")
+
+        look = plan("sections", "--kind", "change", "--screens", "rework", "--system", "grows")
+        document(look)
+        (look / "design").mkdir()
+        (look / "design/verify.md").write_text("# Design check: PASS\n", encoding="utf-8")
+        os.utime(look / "design/verify.md", (1, 1))
+        expect(1, "no user flow for the new screens", "start", "sections", "1")
+        (look / "design/flow.md").write_text("word " * SHORTEST, encoding="utf-8")
+        expect(0, "system grows", "system", "sections", "grows", "--why", "six sections")
+        os.utime(look / "ARCHITECTURE.md")
+        expect(0, "in progress", "start", "sections", "1")
+        expect(1, "design is OUT OF DATE", "close", "sections", "--no-tests", "x")
+
+        spike = plan("spike", "--kind", "poc", "--screens", "none", "--system", "same")
+        expect(0, "in progress", "start", "spike", "1")
+        expect(0, "done", "finish", "spike", "1", "--proof", "ran")
+        expect(0, "closed", "close", "spike", "--no-tests", "x")
+        expect(1, "don't grow it into the product", "add", "spike", "More", "--check", "x")
+
+        with tempfile.TemporaryDirectory() as beside:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = run(["--root", beside, "init", "real", "--title", "Real", "--kind", "large", "--screens", "none",
+                            "--system", "grows", "--from", os.path.relpath(spike, Path(beside).resolve())])
+            assert code == 0 and "ARCHITECTURE NEXT: real" in out.getvalue(), out.getvalue()
+            assert "[spike](" in (Path(beside) / "work/plans/real/REPORT.md").read_text(encoding="utf-8")
+        assert "Product plan started" in (spike / "REPORT.md").read_text(encoding="utf-8")
         (Path(tmp) / "work/plans/fix/track.json").write_text("{", encoding="utf-8")
         expect(1, "not valid JSON", "next", "fix")
     print("selftest ok")

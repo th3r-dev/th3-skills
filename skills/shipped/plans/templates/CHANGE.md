@@ -44,6 +44,9 @@ change and after it.
 | Docs and training | | |
 | Running cost, with a year of data stored | <none, or what it uses a day against which limit> | <none, or a CR that caps it> |
 
+Does the system grow (a part, stored data, sign-in or roles, deployment, new sections)? <no; or what, and then
+`--system grows` and `ARCHITECTURE.md` before any code>
+
 ## 6. Release and undo
 - **Release:** <all at once, or behind a setting, and who switches it on>
 - **Undo:** <the steps back, and what happens to data written in the meantime>

@@ -3,12 +3,16 @@
 A poc proves an idea. A product also needs a reason for each choice, a path through it, a name, and a page that says what it is.
 Screens come fifth here. Do the steps in order and leave the file each one names; the next step reads it.
 
+**From a poc, system design comes first.** The product starts in a new folder from its stack's starter, and the poc's code is
+evidence, not the codebase. Follow [system design](../../../software-engineer/system-design/SKILL.md): the setup questions and an
+approved `ARCHITECTURE.md` come before any product code, server code included.
+
 | Step | Question it answers | Leaves |
 |---|---|---|
 | 1. Review | What is wrong with it today, seen as the person using it? | the top faults, each with a picture |
-| 2. System | What is it made of, where does it run, what must it never do? | requirements and `KEEP` rows in the plan's spec |
+| 2. System | What is it made of, where does it run, what must it never do? | requirements and `KEEP` rows in the plan's spec, `ARCHITECTURE.md` |
 | 3. Decisions | Which options were open, what was taken, and why? | `design/decisions.md` |
-| 4. Flow | What does the person come to do, and what happens at each turn? | `design/flow.md` |
+| 4. Flow | What does the person come to do, and what happens at each turn? | the plan's `design/flow.md` |
 | 5. Look and parts | Which direction, and which ready-made parts carry it? | `design/system.toon` |
 | 6. Brand | What is it called, and how is it recognised? | `design/brand.md` |
 | 7. Build | The hardest screen first, shown to the user, then the rest | the app and its cover page |
@@ -21,6 +25,9 @@ An approval the user already gave still holds: a new brand or a new library buil
 Open the running product and do its main job. Say what cost time, what was empty, what had to be remembered. Then write what the
 rebuild stands on: where it runs, what a year of use costs there, what data leaves the device, the security rules of the page.
 A new screen that adds a query to every save can use up a free plan that the old one never touched, so measure it again.
+
+For a product made from a poc, or one that gains a part, stored data, sign-in or new sections, this step is
+[system design](../../../software-engineer/system-design/SKILL.md), and its file is `ARCHITECTURE.md` in the plan folder.
 
 ## 3. Decisions
 
@@ -35,7 +42,8 @@ Mark which rows the user picked. Always answer these:
 
 Start from moments, not pages: the end of the day with a pile of slips, the same slip twice, a phone call halfway through.
 Draw one flowchart from opening the app to being done, and a table with four columns: the moment, what the person wants, what the
-screen does, what it must never do. The last column becomes tests. For the flowchart beside real screens in Figma, use
+screen does, what it must never do. The last column becomes tests. It goes in `work/plans/<slug>/design/flow.md`: `track.py` starts
+no build task on new screens or sections without it. For the flowchart beside real screens in Figma, use
 [`flow`](../../flow/SKILL.md).
 
 ## 5. Look and parts

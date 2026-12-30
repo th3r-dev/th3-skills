@@ -23,7 +23,7 @@ description: >-
 
 | When the work is… | Read | Scripts |
 |---|---|---|
-| a poc or working app that has to become a product, a rebrand, a cover or landing page, "design the whole thing" | [`core/references/product-design.md`](core/references/product-design.md) | `core/scripts/verify_design.py --product` |
+| a poc or working app that has to become a product, a rebrand, a cover or landing page, "design the whole thing". A poc gets [system design](../software-engineer/system-design/SKILL.md) first | [`core/references/product-design.md`](core/references/product-design.md) | `core/scripts/verify_design.py --product` |
 | build a page, screen or component from a short prompt ("create a login page", "make a settings screen", "ทำหน้า login") | [`core/SKILL.md`](core/SKILL.md#build-from-a-short-prompt) | `core/scripts/inventory.py` (what the project has), `core/scripts/glance.py` (page bench), `core/scripts/seed.py` |
 | "review this design", "looks generic", design principles, UI copy, reference-first variants, a cook loop, a cutaway | [`core/SKILL.md`](core/SKILL.md) | `core/cutaway/check_page.mjs`, `core/assets/hero.py` |
 | a figma.com/design URL, "flow beside the screen", capture a page into Figma, screens lacking a flow | [`flow/SKILL.md`](flow/SKILL.md) + [`flow/README.md`](flow/README.md) Part 3 | `flow/scripts/*.py` (bridge, capture, flow_review) |

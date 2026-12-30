@@ -25,6 +25,11 @@ comments, keep them and skip `no_comments.py`. Say in the report which of this f
 and why. The flow, the cases and the proof are never dropped: a repo skill that covers the git side does
 not cover them, so run these phases inside it.
 
+**A change to the system starts in [system design](../system-design/SKILL.md)**: a new part, stored data, sign-in or
+roles, deployment or new sections, or a PoC that has to become a product. `ARCHITECTURE.md` is updated and approved
+first, then the code goes into the part that owns the requirement. PoC code enters a product only when
+`ARCHITECTURE.md` lists the file.
+
 **A change to how a screen looks starts in [`design`](../../design/core/SKILL.md#build-from-a-short-prompt)**, before Phase 1: a new
 page, a new layout, a restyle, a new component. Its pick and its `design/system.toon` are inputs to the flow. One more field or
 button made from the components the screen already has is code, not design: carry on here.

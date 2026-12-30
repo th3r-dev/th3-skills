@@ -91,8 +91,8 @@ SKILLS = {
         ["a change record with", "its SEV level and timeline"]),
     "software-engineer": (
         ["Build, test, ship", "and run it."],
-        ["Seven groups, one rule set:", "no comments, proof before done."],
-        [("devops", "infra change, report, rollback"), ("qa", "evidence that holds up in review"),
+        ["Eight groups, one rule set:", "no comments, proof before done."],
+        [("system-design", "architecture before code"), ("devops", "infra change, report, rollback"), ("qa", "evidence that holds up in review"),
          ("containers", "tools, small image, security audit"), ("vuln", "does this CVE reach you?"),
          ("release-docs", "one PDF for PM, BA and QA"), ("i18n", "English and Thai from day one")],
         ["a change, a test run, an image,", "a release: each one proven"]),
