@@ -293,7 +293,7 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
 READ_ONLY = re.compile(r"(cd|ls|pwd|cat|head|tail|wc|grep|rg|which|echo|stat|file|du|df|ps|pgrep|lsof|"
                        r"git (status|diff|log|show|fetch|branch --list|rev-parse|ls-files|worktree list)|"
                        r"gh (issue|pr|run) (view|list|diff|checks))(\s[^<>`$()]*)?")
-WRITES = re.compile(r"(^|\s)(-exec|-delete|-o|--output|-i|--in-place|tee)(\s|=|$)")
+WRITES = re.compile(r"(^|\s)(-exec|-delete|-o|--output|-i|--in-place|--pre|tee)(\s|=|$)")
 DEFAULT_COMMAND_MS = 10_000
 CLOCK_SLACK_SECONDS = 2
 
@@ -310,7 +310,7 @@ def added_line_numbers(root, base, name):
 
 def read_only(command):
     """True when every part of the command only reads, so it cannot have added a comment to a file."""
-    parts = [p.strip() for p in re.split(r"&&|\|\||[;|\n]", command)]
+    parts = [p.strip() for p in re.split(r"&&|\|\||[;&|\n]", command)]
     return all(p and READ_ONLY.fullmatch(p) and not WRITES.search(p) for p in parts)
 
 
@@ -430,7 +430,8 @@ def selftest():
     for command in ("ls -la", "git status && git diff --stat", "cd /tmp && grep -rn x . | head", "gh pr view 3"):
         assert read_only(command), command
     for command in ("ls > out.txt", "cat <<EOF > a.py", "sed -i s/a/b/ f.py", "find . -delete", "cat a | tee b.py",
-                    "echo $(touch x)", "git diff --output=x.py", "uv run x.py", "git commit -m x", ""):
+                    "echo $(touch x)", "git diff --output=x.py", "uv run x.py", "git commit -m x", "",
+                    "ls & uv run x.py", "git status & sh x.sh", "rg --pre ./x.sh y ."):
         assert not read_only(command), command
     assert hook(io.StringIO(json.dumps({"tool_input": {"file_path": "README.md"}}))) == 0
     import tempfile
