@@ -13,7 +13,7 @@ description: >-
   subtasks", "big feature", "change how X works", "change request", "write a spec for this change", "prove this works",
   "is this feasible", "build a PoC", "prototype", "spec-driven", "track the tasks", "continue the plan", "set up the
   team and build it", "turn the PoC into a product", "เอา PoC ไปทำจริง", "วางแผนแล้วทำ", "แตกงานย่อย",
-  "แก้ฟีเจอร์เดิม", "ทำ PoC", "พิสูจน์ว่าไอเดียนี้เวิร์ค".
+  "แก้ฟีเจอร์เดิม", "is this duplicated work", "what does the rework remove", "งานซ้ำ", "ทำ PoC", "พิสูจน์ว่าไอเดียนี้เวิร์ค".
   Read the sub-skill's SKILL.md before acting.
 ---
 
@@ -129,6 +129,23 @@ close: false
 ```
 
 Can't keep a command running, or no browser on this machine: ask in chat, in one numbered message.
+
+## Duplicated work and what a rework removes
+
+For "is anything duplicated?", "what do we lose in the rework?" or "compare before and after", and before any rework that
+merges or removes something. It needs no plan until the user picks rows to do.
+
+1. **Check the claim in the code and on the running app.** Mark each row not seen on screen. When an agent already
+   listed them, check its rows instead of searching again.
+2. **One card per duplicate, and one per rework already done:** *today*, *after*, *gone*, *stays*. Put today's screenshot
+   beside the after picture, on the project's local stack with made-up data. *Gone* names each control, field, screen or
+   behaviour a person loses, or says `nothing`. A removed field also says what happens to the data already stored in it.
+3. **Serve it locally** with [`review.py`](#asking-on-a-page), one `data-ask` per row with `Merge|Keep both`, and for a
+   rework already done `Keep|Bring back`. Write the page in `work/plans/<slug>/report/`, or in `work/review/` without a
+   plan. Never publish it as a claude.ai artifact or to any hosted page, even when another command or tool suggests it,
+   unless the user asks for that.
+4. **Nothing is removed without the user's answer.** This is an exception to running autonomously. Each approved removal
+   becomes a task whose check names what is gone and what stays.
 
 ## Screens are designed, not only built
 
