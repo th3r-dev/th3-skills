@@ -10,6 +10,14 @@ The number says what an update does to you:
 
 Not every version followed this: 3.1.0, 5.0.3, 5.1.0 and 5.3.2 also moved or renamed a skill.
 
+## 6.3.0 (2027-01-02): plans shows what a rework removes
+
+- **plans:** ask whether work is duplicated, or what a rework removes, and each row shows today, after, what goes and what stays. The page opens locally, not as a claude.ai artifact unless you ask. #182
+
+**Before you update**
+
+- `plans` now waits for your answer before a rework removes anything, even on an unattended run.
+
 ## 6.2.0 (2026-12-31): plans tracks its work and checks design and architecture
 
 - **plans:** a request is sorted into an idea to prove, a large build or a change to a shipped feature. Tasks and test results stay in the project, under `work/plans/<slug>/`, kept by `track.py`. A ticket is optional: `plans` asks once and the default is no. #176
